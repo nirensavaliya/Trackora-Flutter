@@ -24,6 +24,7 @@ class HomeProvider extends ChangeNotifier {
   double netPay = 0;
   double monthlySalary = 0;
   String attendanceStatus = 'ABSENT';
+  String? _stateUserId;
 
   List<LeaveBalance> leaveBalances = [];
   List<LeaveModel> recentLeaves = [];
@@ -163,6 +164,15 @@ class HomeProvider extends ChangeNotifier {
     teamPunchedInCount = 0;
     _clock?.cancel();
     _clock = null;
+    notifyListeners();
+  }
+
+  void resetForNewUser() {
+    isPunchedIn = false;
+    punchedInAt = null;
+    punchedOutAt = null;
+    attendanceStatus = 'ABSENT';
+    _clock?.cancel();
     notifyListeners();
   }
 
@@ -400,6 +410,11 @@ class HomeProvider extends ChangeNotifier {
   Future<void> loadTodayAttendance() async {
     try {
       final headers = _authHeaders();
+      final uid = GetStorageData.readString(GetStorageData.userId)?.toString();
+      if (_stateUserId != uid) {
+        resetForNewUser();
+        _stateUserId = uid;
+      }
       if (headers == null) return;
       final response = await ApiService().getRequest(
         ApiConstants.attendanceToday,

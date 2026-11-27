@@ -22,17 +22,20 @@ class LoginScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: const Color(0xFFF9FAFB),
         body: Stack(
-          clipBehavior: Clip.hardEdge,
+          // fit: StackFit.expand,
+          clipBehavior: Clip.none,
           children: [
             const Positioned(
               top: -26,
               right: -28,
               child: _TopRightDecor(),
             ),
-            const Positioned(
+            Positioned(
               left: 0,
-              bottom: 0,
-              child: _BottomLeftDecor(),
+              bottom: -MediaQuery.of(context).viewInsets.bottom,
+              child: const IgnorePointer(
+                child: _BottomLeftDecor(),
+              ),
             ),
             SafeArea(
           child: LayoutBuilder(

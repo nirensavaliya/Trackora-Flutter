@@ -4,31 +4,31 @@ import 'package:trackora/core/face/face_constants.dart';
 
 class FaceMatchResult {
   const FaceMatchResult({
-    required this.distance,
+    required this.similarity,
     required this.matchPercent,
     required this.passed,
   });
 
-  final double distance;
+  final double similarity;
   final double matchPercent;
   final bool passed;
 }
 
 class FaceMatcher {
-  double euclideanDistance(List<double> a, List<double> b) {
-    if (a.length != b.length || a.isEmpty) return double.infinity;
-    var sum = 0.0;
+  /// Dono L2-normalized hain, to dot product = cosine similarity
+  double cosine(List<double> a, List<double> b) {
+    if (a.length != b.length || a.isEmpty) return -1;
+    var s = 0.0;
     for (var i = 0; i < a.length; i++) {
-      final d = a[i] - b[i];
-      sum += d * d;
+      s += a[i] * b[i];
     }
-    return sqrt(sum);
+    return s;
   }
 
-  double distanceToPercent(double distance) {
-    if (distance.isInfinite || distance.isNaN) return 0;
-    final scale = FaceConstants.distancePercentScale;
-    final raw = (1.0 - distance / scale) * 100.0;
+  double similarityToPercent(double sim) {
+    final raw = sim /
+        FaceConstants.cosineMatchThreshold *
+        FaceConstants.matchPercentThreshold;
     return max(0.0, min(100.0, raw));
   }
 
@@ -36,20 +36,16 @@ class FaceMatcher {
     required List<List<double>> liveEmbeddings,
     required List<List<double>> enrolledEmbeddings,
   }) {
-    var bestDist = double.infinity;
+    var best = -1.0;
     for (final live in liveEmbeddings) {
       for (final enrolled in enrolledEmbeddings) {
-        final d = euclideanDistance(live, enrolled);
-        if (d < bestDist) bestDist = d;
+        best = max(best, cosine(live, enrolled));
       }
     }
-
-    final percent = distanceToPercent(bestDist);
     return FaceMatchResult(
-      distance: bestDist,
-      matchPercent: percent,
-      passed: bestDist <= FaceConstants.euclideanMatchThreshold &&
-          percent >= FaceConstants.matchPercentThreshold,
+      similarity: best,
+      matchPercent: similarityToPercent(best),
+      passed: best >= FaceConstants.cosineMatchThreshold,
     );
   }
 }

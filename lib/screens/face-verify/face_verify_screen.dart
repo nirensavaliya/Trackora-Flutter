@@ -48,6 +48,14 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
       return;
     }
 
+    ///for back camera test:-
+ /*   const testBackCamera = true;
+    final front = cameras.firstWhere(
+          (c) => c.lensDirection ==
+          (testBackCamera ? CameraLensDirection.back : CameraLensDirection.front),
+      orElse: () => cameras.first,
+    );*/
+
     final front = cameras.firstWhere(
       (c) => c.lensDirection == CameraLensDirection.front,
       orElse: () => cameras.first,
@@ -131,7 +139,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
       );
       final embedding = await facePipeline
           .embeddingFromImageFile(File(shot.path))
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 15));
       if (!mounted) return;
 
       final home = context.read<HomeProvider>();
@@ -147,7 +155,8 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
       if (ok && mounted) {
         await _goToSuccess(forPunchIn: forPunchIn);
       }
-    } catch (e) {
+    } catch (e,stack) {
+      debugPrint('CAPTURE VERIFY ERROR: $e\n$stack');
       if (mounted) _verify.fail('Could not verify — try again');
     }
   }
@@ -351,7 +360,9 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
                 verify.phase == FaceVerifyPhase.scanning
                     ? (verify.activeDirection == 'CENTER'
                         ? 'Look CENTER'
-                        : verify.activeDirection == 'DONE'
+                        : verify.tracker.needsBlink
+                            ? 'Blink once'
+                            :verify.activeDirection == 'DONE'
                             ? 'Keep moving slowly'
                             : 'Look ${verify.activeDirection}')
                     : verify.title,

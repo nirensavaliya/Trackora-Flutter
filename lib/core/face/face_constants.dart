@@ -1,18 +1,16 @@
 class FaceConstants {
-  /// Euclidean distance must be <= this to count as a match (~80% UI).
-  static const double euclideanMatchThreshold = 0.64;
+  /// Cosine similarity is se upar ho to match (embeddings L2-normalized hain).
+  /// 0.40 se start karo, apne data pe 0.35 se 0.50 ke beech tune karo.
+  static const double cosineMatchThreshold = 0.40;
 
-  /// Maps distance → UI %. Threshold distance maps to 80%.
-  static const double distancePercentScale = euclideanMatchThreshold / 0.20;
-
-  /// Display pass line (aligned with [euclideanMatchThreshold]).
+  /// UI mein threshold pe 80% dikhega.
   static const double matchPercentThreshold = 80.0;
 
-  static const int embeddingSize = 192;
+  static const int embeddingSize = 512;
   static const int modelInputSize = 112;
-  static const String modelAsset = 'assets/models/mobilefacenet.tflite';
+  static const String modelAsset = 'assets/models/face_512.tflite';
 
-  static const int embeddingSchemaVersion = 2;
-  static const String profilePrefsKey = 'trackora_face_profile_v2';
+  static const int embeddingSchemaVersion = 3;
+  static const String profilePrefsKey = 'trackora_face_profile_v3';
   static const String schemaPrefsKey = 'trackora_face_schema';
 }

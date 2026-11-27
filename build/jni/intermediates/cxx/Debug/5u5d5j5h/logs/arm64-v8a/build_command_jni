@@ -1,0 +1,4 @@
+/Users/dreamworld/Library/Android/sdk/cmake/3.22.1/bin/ninja \
+  -C \
+  /Users/dreamworld/.pub-cache/hosted/pub.dev/jni-1.0.3/android/.cxx/Debug/5u5d5j5h/arm64-v8a \
+  jni

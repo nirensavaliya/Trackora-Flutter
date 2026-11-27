@@ -8,6 +8,8 @@ import 'package:trackora/core/face/face_matcher.dart';
 import 'package:trackora/core/face/face_profile_store.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 
+import '../../../core/face/face_services.dart';
+
 enum FaceVerifyPhase {
   scanning,
   capturing,
@@ -100,7 +102,9 @@ class FaceVerifyProvider extends ChangeNotifier {
     subtitle = tracker.update(faces.first);
     title = !tracker.centerLocked
         ? 'Look CENTER'
-        : tracker.activeDirection == 'DONE'
+        : tracker.needsBlink
+         ? 'Blink once'
+         :tracker.activeDirection == 'DONE'
             ? 'Keep moving slowly'
             : 'Look ${tracker.activeDirection}';
     notifyListeners();
@@ -128,7 +132,10 @@ class FaceVerifyProvider extends ChangeNotifier {
     notifyListeners();
 
     if (live.isEmpty) {
-      fail('Could not capture face — try again');
+      fail(facePipeline.lastSpoofRejected
+          ? 'Please look straight at the camera in good light.\n'
+          'Photos or screens are not allowed.'
+          : 'Could not capture face — try again');
       return false;
     }
 
@@ -174,7 +181,7 @@ class FaceVerifyProvider extends ChangeNotifier {
       enrolledEmbeddings: enrolled,
     );
     matchPercent = result.matchPercent;
-    matchDistance = result.distance.isFinite ? result.distance : 0;
+    matchDistance = result.similarity;
 
     print(
       'FACE MATCH accuracy=${matchPercent.toStringAsFixed(1)}% '

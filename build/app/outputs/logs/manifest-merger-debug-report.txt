@@ -1,0 +1,685 @@
+-- Merging decision tree log ---
+application
+INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:6:5-40:19
+INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+MERGED from [:google_maps_flutter_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_maps_flutter_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:7:5-11:19
+MERGED from [:google_maps_flutter_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_maps_flutter_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:7:5-11:19
+MERGED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:23:5-34:19
+MERGED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:23:5-34:19
+MERGED from [androidx.camera:camera-core:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/efb78908c4e80ac946876fed911239a8/transformed/camera-core-1.6.1/AndroidManifest.xml:23:5-34:19
+MERGED from [androidx.camera:camera-core:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/efb78908c4e80ac946876fed911239a8/transformed/camera-core-1.6.1/AndroidManifest.xml:23:5-34:19
+MERGED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:23:5-37:19
+MERGED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:23:5-37:19
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:31:5-32:19
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:31:5-32:19
+MERGED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:8:5-16:19
+MERGED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:8:5-16:19
+MERGED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:8:5-16:19
+MERGED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:8:5-16:19
+MERGED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:8:5-24:19
+MERGED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:8:5-24:19
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:4:5-6:19
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:4:5-6:19
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4fe62c6f50eac79308e1542444d096aa/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:4:5-20
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4fe62c6f50eac79308e1542444d096aa/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:4:5-20
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ac39e587a7f859cf395c398709bd87b/transformed/play-services-basement-18.9.0/AndroidManifest.xml:20:5-24:19
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ac39e587a7f859cf395c398709bd87b/transformed/play-services-basement-18.9.0/AndroidManifest.xml:20:5-24:19
+MERGED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:22:5-29:19
+MERGED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:22:5-29:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.startup:startup-runtime:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0f697c2653ff046b1d25efd8fcf8fb25/transformed/startup-runtime-1.2.0/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.startup:startup-runtime:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0f697c2653ff046b1d25efd8fcf8fb25/transformed/startup-runtime-1.2.0/AndroidManifest.xml:23:5-29:19
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:28:5-36:19
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:28:5-36:19
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:25:5-39:19
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:25:5-39:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c4a5e41d7ff1e686e0dbc29c6da1e036/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c4a5e41d7ff1e686e0dbc29c6da1e036/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [com.google.ai.edge.litert:litert:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6e4e6ee5dfb39bb8ee73703ed11e9d43/transformed/litert-1.4.0/AndroidManifest.xml:9:5-20
+MERGED from [com.google.ai.edge.litert:litert:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6e4e6ee5dfb39bb8ee73703ed11e9d43/transformed/litert-1.4.0/AndroidManifest.xml:9:5-20
+MERGED from [com.google.ai.edge.litert:litert-gpu:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/edb9c982821afbdbe8534bcb0be82be3/transformed/litert-gpu-1.4.0/AndroidManifest.xml:9:5-20
+MERGED from [com.google.ai.edge.litert:litert-gpu:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/edb9c982821afbdbe8534bcb0be82be3/transformed/litert-gpu-1.4.0/AndroidManifest.xml:9:5-20
+MERGED from [com.google.android.odml:image:1.0.0-beta1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/68b7d2a438b532922f61120bb14d2696/transformed/image-1.0.0-beta1/AndroidManifest.xml:7:5-20
+MERGED from [com.google.android.odml:image:1.0.0-beta1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/68b7d2a438b532922f61120bb14d2696/transformed/image-1.0.0-beta1/AndroidManifest.xml:7:5-20
+MERGED from [com.google.ai.edge.litert:litert-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/990276d5360ac4ffa446b7c84865513c/transformed/litert-api-1.4.0/AndroidManifest.xml:9:5-20
+MERGED from [com.google.ai.edge.litert:litert-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/990276d5360ac4ffa446b7c84865513c/transformed/litert-api-1.4.0/AndroidManifest.xml:9:5-20
+MERGED from [com.google.ai.edge.litert:litert-gpu-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8ea7de96e0f0c15cfc013fd7ca0bea70/transformed/litert-gpu-api-1.4.0/AndroidManifest.xml:5:5-19:19
+MERGED from [com.google.ai.edge.litert:litert-gpu-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8ea7de96e0f0c15cfc013fd7ca0bea70/transformed/litert-gpu-api-1.4.0/AndroidManifest.xml:5:5-19:19
+	android:extractNativeLibs
+		INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:28:18-86
+	android:name
+		INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml
+manifest
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:1:1-52:12
+MERGED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:1:1-52:12
+INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml:1:1-7:12
+INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml:1:1-7:12
+INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml:1:1-7:12
+MERGED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-15:12
+MERGED from [:google_maps_flutter_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_maps_flutter_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-13:12
+MERGED from [:flutter_plugin_android_lifecycle] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/flutter_plugin_android_lifecycle/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [:google_mlkit_face_detection] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_mlkit_face_detection/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [:google_mlkit_commons] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_mlkit_commons/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [:jni_flutter] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/jni_flutter/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [:jni] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/jni/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [:permission_handler_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/permission_handler_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [:shared_preferences_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/shared_preferences_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [:tflite_flutter] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/tflite_flutter/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.camera:camera-camera2-pipe:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f20779dd33f968a724bbba241eeaa925/transformed/camera-camera2-pipe-1.6.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.camera:camera-video:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/cde66c1afc6612f737780c451643ad40/transformed/camera-video-1.6.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.camera:camera-lifecycle:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/04021d77f55b28a6e4fd2be0d9a60c4c/transformed/camera-lifecycle-1.6.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:17:1-36:12
+MERGED from [androidx.camera:camera-core:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/efb78908c4e80ac946876fed911239a8/transformed/camera-core-1.6.1/AndroidManifest.xml:17:1-36:12
+MERGED from [:fluttertoast] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/fluttertoast/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:17:1-39:12
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:16:1-33:12
+MERGED from [com.google.mlkit:face-detection:16.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/50d581d424cd6d8073dab19351caf280/transformed/face-detection-16.1.7/AndroidManifest.xml:2:1-8:12
+MERGED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:2:1-18:12
+MERGED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:2:1-18:12
+MERGED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:2:1-26:12
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.mlkit:vision-interfaces:16.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/15268b2a2617a20508d855068649215d/transformed/vision-interfaces-16.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4fe62c6f50eac79308e1542444d096aa/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:2:1-5:12
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ac39e587a7f859cf395c398709bd87b/transformed/play-services-basement-18.9.0/AndroidManifest.xml:16:1-26:12
+MERGED from [androidx.preference:preference:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8e5aa20b43f7eb6172a9238354d84ebd/transformed/preference-1.2.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.appcompat:appcompat-resources:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e9e64faa67317f9fb40f5cb4f6ef764b/transformed/appcompat-resources-1.7.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.appcompat:appcompat:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c1b6c3b5a3cfe8b6f58ba784eae5a85f/transformed/appcompat-1.7.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.fragment:fragment-ktx:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f6592fe269755db92fab1a90970a564d/transformed/fragment-ktx-1.7.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.fragment:fragment:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4468ab5882dd1272bc7ad32bed1ed172/transformed/fragment-1.7.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-ktx:1.8.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ca8a7c819f688b3e051b9d00a47ed66/transformed/activity-ktx-1.8.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity:1.8.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f7597662ef162853371b4eb4e53f6d87/transformed/activity-1.8.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.recyclerview:recyclerview:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/dc6a664bd5828b6769114e942390f56a/transformed/recyclerview-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.legacy:legacy-support-core-ui:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a7a0184a14ca25564422c2f134920fcd/transformed/legacy-support-core-ui-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c620704f2e41b1b160f64951790619c8/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.loader:loader:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/21f2be8eaddac87c93febca32ff6ec4c/transformed/loader-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/12aa73b4f91e023c48686b0e71c3aa62/transformed/lifecycle-runtime-ktx-2.7.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3d5a1d372faf85fc78d45d8c2ec71de6/transformed/lifecycle-viewmodel-ktx-2.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/331d5895e467148b1ca346c05817de35/transformed/lifecycle-livedata-core-ktx-2.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e5fea4016ad8c9a1a0312e554ba7c927/transformed/lifecycle-viewmodel-savedstate-2.7.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b1ca5047c20024400a90122b8f4eaee9/transformed/lifecycle-viewmodel-2.7.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/2fef622b1dc6cb2302eeaf99b3542a55/transformed/lifecycle-livedata-core-2.7.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/d251de3ff110ce2c36291da40dc41716/transformed/lifecycle-livedata-2.7.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5a431e713105b45c743be704d4193d89/transformed/slidingpanelayout-1.2.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.window:window-java:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/cbf0468ab2cf431302105c83b33c5f33/transformed/window-java-1.2.0/AndroidManifest.xml:17:1-21:12
+MERGED from [androidx.core:core-ktx:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3088a1d904a63d870690865b6468d3fd/transformed/core-ktx-1.17.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/bcaabf799bbeea30f51794784cd34d27/transformed/viewpager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5ecd288f8b29128b84138d8a9ede6943/transformed/drawerlayout-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e71d3e3a4808c32e9c4b5c03b7a32944/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0238d04ba528805a85d6ed74e8f5febf/transformed/coordinatorlayout-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/d643ea407d7602dc155dc32738d9c0d4/transformed/customview-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.transition:transition:1.4.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/dbc218c69347847502d11cb42c6822b5/transformed/transition-1.4.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c0736acf93f2c19239eff57d3dc95ef4/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4db63e7a7970a995b182a246fd0ae9e9/transformed/vectordrawable-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.swiperefreshlayout:swiperefreshlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a8b46cdd2c43d43c72fdee6b7d8d87af/transformed/swiperefreshlayout-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.asynclayoutinflater:asynclayoutinflater:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8d437467d549a04b08c0202aa7fc2a4d/transformed/asynclayoutinflater-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7f6db21b20eea9e5bb652867d7e3a621/transformed/lifecycle-runtime-2.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6d635c4339b83a923c3ad9730c105dac/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8a17b2cfb7d118195a6789e142abfccc/transformed/savedstate-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-muxer:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/40ada2baede577c38bd44c1f417ca833/transformed/media3-muxer-1.9.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-container:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/41d322d84d242c233feab7ec30c7089d/transformed/media3-container-1.9.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-common:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5624731be2a93916227ee94a74d19d69/transformed/media3-common-1.9.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b46378518f7ad514f42faccf512d745c/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core-backported-fixes:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0bd95a8b9e60898b7666a1e69b48731c/transformed/core-backported-fixes-1.0.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.exifinterface:exifinterface:1.4.2] /Users/dreamworld/.gradle/caches/9.1.0/transforms/ebb3c256b7f27abe02509799a5a9f415/transformed/exifinterface-1.4.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/aae293baf5baff3b28d70483f0a43cb7/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.startup:startup-runtime:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0f697c2653ff046b1d25efd8fcf8fb25/transformed/startup-runtime-1.2.0/AndroidManifest.xml:17:1-31:12
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:15:1-38:12
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:15:1-41:12
+MERGED from [com.google.android.datatransport:transport-api:2.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/286604498a0d0c3b2b9e113563bd1999/transformed/transport-api-2.2.1/AndroidManifest.xml:15:1-22:12
+MERGED from [com.google.firebase:firebase-components:16.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/28a143bbe212257aff864cfbca674019/transformed/firebase-components-16.1.0/AndroidManifest.xml:15:1-23:12
+MERGED from [com.google.firebase:firebase-encoders-json:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b6376c781148e5098cc9a4a28621c705/transformed/firebase-encoders-json-17.1.0/AndroidManifest.xml:15:1-23:12
+MERGED from [androidx.datastore:datastore-preferences-core-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c3ca50af8dc3d08c0698ec7e5eb502bf/transformed/datastore-preferences-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.datastore:datastore-core-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9770c964f7dfbecdb0b9ee9e3bfe49ac/transformed/datastore-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f07bf4fc8f3ef4cf7e52900d5a850a23/transformed/datastore-preferences-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.datastore:datastore-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/72b46c597b3f89d0f05c0dab1c3bdc3c/transformed/datastore-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.tracing:tracing-ktx:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/2a87c0a6c6c04db5a272ef0c1b4c29b8/transformed/tracing-ktx-1.3.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.tracing:tracing-android:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/eebcd5d7116f5ae8b1f987a5bdb2590f/transformed/tracing/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.camera.featurecombinationquery:featurecombinationquery:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5dc730731b76163ff431de64af405cc1/transformed/featurecombinationquery-1.6.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/bd60c38b9e56c77ab43e5f54c6944e56/transformed/cursoradapter-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.window.extensions.core:core:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c24913196f7358298bb99545766519e3/transformed/core-1.0.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8c3c4f3b7094e3dc81a61fe5262f8da6/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c4a5e41d7ff1e686e0dbc29c6da1e036/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.documentfile:documentfile:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9845602a03dccd21c9b769a594c5e24e/transformed/documentfile-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5ec0e0213fc256ce3666b58357acfbe3/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.print:print:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/273e3750de282b14b92cfc3630bc6076/transformed/print-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.core:core-viewtree:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3bc228b4e7bd4dbaf094af72898ebb4b/transformed/core-viewtree-1.0.0/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.ai.edge.litert:litert:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6e4e6ee5dfb39bb8ee73703ed11e9d43/transformed/litert-1.4.0/AndroidManifest.xml:2:1-11:12
+MERGED from [com.google.ai.edge.litert:litert-gpu:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/edb9c982821afbdbe8534bcb0be82be3/transformed/litert-gpu-1.4.0/AndroidManifest.xml:2:1-11:12
+MERGED from [com.getkeepsafe.relinker:relinker:1.4.5] /Users/dreamworld/.gradle/caches/9.1.0/transforms/80d317b107ed56995ee97fec311b8dae/transformed/relinker-1.4.5/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.android.odml:image:1.0.0-beta1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/68b7d2a438b532922f61120bb14d2696/transformed/image-1.0.0-beta1/AndroidManifest.xml:2:1-9:12
+MERGED from [com.google.ai.edge.litert:litert-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/990276d5360ac4ffa446b7c84865513c/transformed/litert-api-1.4.0/AndroidManifest.xml:2:1-11:12
+MERGED from [com.google.ai.edge.litert:litert-gpu-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8ea7de96e0f0c15cfc013fd7ca0bea70/transformed/litert-gpu-api-1.4.0/AndroidManifest.xml:2:1-21:12
+	package
+		INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+	android:versionName
+		INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:1:11-69
+uses-permission#android.permission.INTERNET
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:2:5-66
+MERGED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:2:5-66
+MERGED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:2:5-66
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:21:5-66
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:21:5-66
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:26:5-67
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:26:5-67
+	android:name
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:2:22-64
+uses-permission#android.permission.CAMERA
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:3:5-64
+MERGED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:9:5-65
+MERGED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:9:5-65
+	android:name
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:3:22-62
+uses-feature#android.hardware.camera
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:4:5-84
+	android:required
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:4:58-82
+	android:name
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:4:19-57
+uses-feature#android.hardware.camera.front
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:5:5-90
+	android:required
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:5:64-88
+	android:name
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:5:19-63
+queries
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:46:5-51:15
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:27:5-30:15
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:27:5-30:15
+intent#action:name:android.intent.action.PROCESS_TEXT+data:mimeType:text/plain
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:47:9-50:18
+action#android.intent.action.PROCESS_TEXT
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:48:13-72
+	android:name
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:48:21-70
+data
+ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:49:13-50
+	android:mimeType
+		ADDED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/main/AndroidManifest.xml:49:19-48
+uses-sdk
+INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+MERGED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:google_maps_flutter_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_maps_flutter_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:google_maps_flutter_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_maps_flutter_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:flutter_plugin_android_lifecycle] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/flutter_plugin_android_lifecycle/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:flutter_plugin_android_lifecycle] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/flutter_plugin_android_lifecycle/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:google_mlkit_face_detection] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_mlkit_face_detection/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:google_mlkit_face_detection] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_mlkit_face_detection/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:google_mlkit_commons] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_mlkit_commons/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:google_mlkit_commons] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_mlkit_commons/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:jni_flutter] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/jni_flutter/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:jni_flutter] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/jni_flutter/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:jni] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/jni/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:jni] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/jni/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:permission_handler_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/permission_handler_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:permission_handler_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/permission_handler_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:shared_preferences_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/shared_preferences_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:shared_preferences_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/shared_preferences_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:tflite_flutter] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/tflite_flutter/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:tflite_flutter] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/tflite_flutter/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [androidx.camera:camera-camera2-pipe:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f20779dd33f968a724bbba241eeaa925/transformed/camera-camera2-pipe-1.6.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.camera:camera-camera2-pipe:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f20779dd33f968a724bbba241eeaa925/transformed/camera-camera2-pipe-1.6.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.camera:camera-video:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/cde66c1afc6612f737780c451643ad40/transformed/camera-video-1.6.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.camera:camera-video:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/cde66c1afc6612f737780c451643ad40/transformed/camera-video-1.6.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.camera:camera-lifecycle:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/04021d77f55b28a6e4fd2be0d9a60c4c/transformed/camera-lifecycle-1.6.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.camera:camera-lifecycle:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/04021d77f55b28a6e4fd2be0d9a60c4c/transformed/camera-lifecycle-1.6.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.camera:camera-core:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/efb78908c4e80ac946876fed911239a8/transformed/camera-core-1.6.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.camera:camera-core:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/efb78908c4e80ac946876fed911239a8/transformed/camera-core-1.6.1/AndroidManifest.xml:21:5-44
+MERGED from [:fluttertoast] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/fluttertoast/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [:fluttertoast] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/fluttertoast/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:5:5-44
+MERGED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:21:5-44
+MERGED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:21:5-44
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:26:5-43
+MERGED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:26:5-43
+MERGED from [com.google.mlkit:face-detection:16.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/50d581d424cd6d8073dab19351caf280/transformed/face-detection-16.1.7/AndroidManifest.xml:6:5-44
+MERGED from [com.google.mlkit:face-detection:16.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/50d581d424cd6d8073dab19351caf280/transformed/face-detection-16.1.7/AndroidManifest.xml:6:5-44
+MERGED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:6:5-44
+MERGED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:6:5-44
+MERGED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:6:5-44
+MERGED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:6:5-44
+MERGED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:6:5-44
+MERGED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:6:5-44
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:3:5-44
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:3:5-44
+MERGED from [com.google.mlkit:vision-interfaces:16.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/15268b2a2617a20508d855068649215d/transformed/vision-interfaces-16.1.0/AndroidManifest.xml:5:5-44
+MERGED from [com.google.mlkit:vision-interfaces:16.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/15268b2a2617a20508d855068649215d/transformed/vision-interfaces-16.1.0/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4fe62c6f50eac79308e1542444d096aa/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:3:5-44
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4fe62c6f50eac79308e1542444d096aa/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:3:5-44
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ac39e587a7f859cf395c398709bd87b/transformed/play-services-basement-18.9.0/AndroidManifest.xml:18:5-43
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ac39e587a7f859cf395c398709bd87b/transformed/play-services-basement-18.9.0/AndroidManifest.xml:18:5-43
+MERGED from [androidx.preference:preference:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8e5aa20b43f7eb6172a9238354d84ebd/transformed/preference-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.preference:preference:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8e5aa20b43f7eb6172a9238354d84ebd/transformed/preference-1.2.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.appcompat:appcompat-resources:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e9e64faa67317f9fb40f5cb4f6ef764b/transformed/appcompat-resources-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e9e64faa67317f9fb40f5cb4f6ef764b/transformed/appcompat-resources-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c1b6c3b5a3cfe8b6f58ba784eae5a85f/transformed/appcompat-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c1b6c3b5a3cfe8b6f58ba784eae5a85f/transformed/appcompat-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment-ktx:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f6592fe269755db92fab1a90970a564d/transformed/fragment-ktx-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment-ktx:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f6592fe269755db92fab1a90970a564d/transformed/fragment-ktx-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4468ab5882dd1272bc7ad32bed1ed172/transformed/fragment-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment:1.7.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4468ab5882dd1272bc7ad32bed1ed172/transformed/fragment-1.7.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.8.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ca8a7c819f688b3e051b9d00a47ed66/transformed/activity-ktx-1.8.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.8.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ca8a7c819f688b3e051b9d00a47ed66/transformed/activity-ktx-1.8.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity:1.8.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f7597662ef162853371b4eb4e53f6d87/transformed/activity-1.8.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.8.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f7597662ef162853371b4eb4e53f6d87/transformed/activity-1.8.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/dc6a664bd5828b6769114e942390f56a/transformed/recyclerview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/dc6a664bd5828b6769114e942390f56a/transformed/recyclerview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-ui:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a7a0184a14ca25564422c2f134920fcd/transformed/legacy-support-core-ui-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-ui:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a7a0184a14ca25564422c2f134920fcd/transformed/legacy-support-core-ui-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c620704f2e41b1b160f64951790619c8/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c620704f2e41b1b160f64951790619c8/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/21f2be8eaddac87c93febca32ff6ec4c/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/21f2be8eaddac87c93febca32ff6ec4c/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/12aa73b4f91e023c48686b0e71c3aa62/transformed/lifecycle-runtime-ktx-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/12aa73b4f91e023c48686b0e71c3aa62/transformed/lifecycle-runtime-ktx-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3d5a1d372faf85fc78d45d8c2ec71de6/transformed/lifecycle-viewmodel-ktx-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3d5a1d372faf85fc78d45d8c2ec71de6/transformed/lifecycle-viewmodel-ktx-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/331d5895e467148b1ca346c05817de35/transformed/lifecycle-livedata-core-ktx-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/331d5895e467148b1ca346c05817de35/transformed/lifecycle-livedata-core-ktx-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e5fea4016ad8c9a1a0312e554ba7c927/transformed/lifecycle-viewmodel-savedstate-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e5fea4016ad8c9a1a0312e554ba7c927/transformed/lifecycle-viewmodel-savedstate-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b1ca5047c20024400a90122b8f4eaee9/transformed/lifecycle-viewmodel-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b1ca5047c20024400a90122b8f4eaee9/transformed/lifecycle-viewmodel-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/2fef622b1dc6cb2302eeaf99b3542a55/transformed/lifecycle-livedata-core-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/2fef622b1dc6cb2302eeaf99b3542a55/transformed/lifecycle-livedata-core-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/d251de3ff110ce2c36291da40dc41716/transformed/lifecycle-livedata-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/d251de3ff110ce2c36291da40dc41716/transformed/lifecycle-livedata-2.7.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5a431e713105b45c743be704d4193d89/transformed/slidingpanelayout-1.2.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5a431e713105b45c743be704d4193d89/transformed/slidingpanelayout-1.2.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.window:window-java:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/cbf0468ab2cf431302105c83b33c5f33/transformed/window-java-1.2.0/AndroidManifest.xml:19:5-44
+MERGED from [androidx.window:window-java:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/cbf0468ab2cf431302105c83b33c5f33/transformed/window-java-1.2.0/AndroidManifest.xml:19:5-44
+MERGED from [androidx.core:core-ktx:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3088a1d904a63d870690865b6468d3fd/transformed/core-ktx-1.17.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3088a1d904a63d870690865b6468d3fd/transformed/core-ktx-1.17.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/bcaabf799bbeea30f51794784cd34d27/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/bcaabf799bbeea30f51794784cd34d27/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5ecd288f8b29128b84138d8a9ede6943/transformed/drawerlayout-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5ecd288f8b29128b84138d8a9ede6943/transformed/drawerlayout-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e71d3e3a4808c32e9c4b5c03b7a32944/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e71d3e3a4808c32e9c4b5c03b7a32944/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0238d04ba528805a85d6ed74e8f5febf/transformed/coordinatorlayout-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0238d04ba528805a85d6ed74e8f5febf/transformed/coordinatorlayout-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/d643ea407d7602dc155dc32738d9c0d4/transformed/customview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/d643ea407d7602dc155dc32738d9c0d4/transformed/customview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.transition:transition:1.4.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/dbc218c69347847502d11cb42c6822b5/transformed/transition-1.4.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.transition:transition:1.4.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/dbc218c69347847502d11cb42c6822b5/transformed/transition-1.4.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c0736acf93f2c19239eff57d3dc95ef4/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c0736acf93f2c19239eff57d3dc95ef4/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4db63e7a7970a995b182a246fd0ae9e9/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4db63e7a7970a995b182a246fd0ae9e9/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.swiperefreshlayout:swiperefreshlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a8b46cdd2c43d43c72fdee6b7d8d87af/transformed/swiperefreshlayout-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.swiperefreshlayout:swiperefreshlayout:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a8b46cdd2c43d43c72fdee6b7d8d87af/transformed/swiperefreshlayout-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.asynclayoutinflater:asynclayoutinflater:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8d437467d549a04b08c0202aa7fc2a4d/transformed/asynclayoutinflater-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.asynclayoutinflater:asynclayoutinflater:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8d437467d549a04b08c0202aa7fc2a4d/transformed/asynclayoutinflater-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7f6db21b20eea9e5bb652867d7e3a621/transformed/lifecycle-runtime-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7f6db21b20eea9e5bb652867d7e3a621/transformed/lifecycle-runtime-2.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6d635c4339b83a923c3ad9730c105dac/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6d635c4339b83a923c3ad9730c105dac/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8a17b2cfb7d118195a6789e142abfccc/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8a17b2cfb7d118195a6789e142abfccc/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-muxer:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/40ada2baede577c38bd44c1f417ca833/transformed/media3-muxer-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-muxer:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/40ada2baede577c38bd44c1f417ca833/transformed/media3-muxer-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/41d322d84d242c233feab7ec30c7089d/transformed/media3-container-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/41d322d84d242c233feab7ec30c7089d/transformed/media3-container-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5624731be2a93916227ee94a74d19d69/transformed/media3-common-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5624731be2a93916227ee94a74d19d69/transformed/media3-common-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b46378518f7ad514f42faccf512d745c/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b46378518f7ad514f42faccf512d745c/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-backported-fixes:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0bd95a8b9e60898b7666a1e69b48731c/transformed/core-backported-fixes-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-backported-fixes:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0bd95a8b9e60898b7666a1e69b48731c/transformed/core-backported-fixes-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.exifinterface:exifinterface:1.4.2] /Users/dreamworld/.gradle/caches/9.1.0/transforms/ebb3c256b7f27abe02509799a5a9f415/transformed/exifinterface-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.exifinterface:exifinterface:1.4.2] /Users/dreamworld/.gradle/caches/9.1.0/transforms/ebb3c256b7f27abe02509799a5a9f415/transformed/exifinterface-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/aae293baf5baff3b28d70483f0a43cb7/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/aae293baf5baff3b28d70483f0a43cb7/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.startup:startup-runtime:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0f697c2653ff046b1d25efd8fcf8fb25/transformed/startup-runtime-1.2.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.startup:startup-runtime:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0f697c2653ff046b1d25efd8fcf8fb25/transformed/startup-runtime-1.2.0/AndroidManifest.xml:21:5-44
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:19:5-21:41
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:19:5-21:41
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:18:5-20:41
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:18:5-20:41
+MERGED from [com.google.android.datatransport:transport-api:2.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/286604498a0d0c3b2b9e113563bd1999/transformed/transport-api-2.2.1/AndroidManifest.xml:18:5-20:41
+MERGED from [com.google.android.datatransport:transport-api:2.2.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/286604498a0d0c3b2b9e113563bd1999/transformed/transport-api-2.2.1/AndroidManifest.xml:18:5-20:41
+MERGED from [com.google.firebase:firebase-components:16.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/28a143bbe212257aff864cfbca674019/transformed/firebase-components-16.1.0/AndroidManifest.xml:19:5-21:41
+MERGED from [com.google.firebase:firebase-components:16.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/28a143bbe212257aff864cfbca674019/transformed/firebase-components-16.1.0/AndroidManifest.xml:19:5-21:41
+MERGED from [com.google.firebase:firebase-encoders-json:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b6376c781148e5098cc9a4a28621c705/transformed/firebase-encoders-json-17.1.0/AndroidManifest.xml:19:5-21:41
+MERGED from [com.google.firebase:firebase-encoders-json:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/b6376c781148e5098cc9a4a28621c705/transformed/firebase-encoders-json-17.1.0/AndroidManifest.xml:19:5-21:41
+MERGED from [androidx.datastore:datastore-preferences-core-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c3ca50af8dc3d08c0698ec7e5eb502bf/transformed/datastore-preferences-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.datastore:datastore-preferences-core-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c3ca50af8dc3d08c0698ec7e5eb502bf/transformed/datastore-preferences-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.datastore:datastore-core-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9770c964f7dfbecdb0b9ee9e3bfe49ac/transformed/datastore-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.datastore:datastore-core-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9770c964f7dfbecdb0b9ee9e3bfe49ac/transformed/datastore-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f07bf4fc8f3ef4cf7e52900d5a850a23/transformed/datastore-preferences-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/f07bf4fc8f3ef4cf7e52900d5a850a23/transformed/datastore-preferences-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/72b46c597b3f89d0f05c0dab1c3bdc3c/transformed/datastore-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-android:1.1.7] /Users/dreamworld/.gradle/caches/9.1.0/transforms/72b46c597b3f89d0f05c0dab1c3bdc3c/transformed/datastore-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-ktx:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/2a87c0a6c6c04db5a272ef0c1b4c29b8/transformed/tracing-ktx-1.3.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-ktx:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/2a87c0a6c6c04db5a272ef0c1b4c29b8/transformed/tracing-ktx-1.3.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-android:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/eebcd5d7116f5ae8b1f987a5bdb2590f/transformed/tracing/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-android:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/eebcd5d7116f5ae8b1f987a5bdb2590f/transformed/tracing/AndroidManifest.xml:20:5-44
+MERGED from [androidx.camera.featurecombinationquery:featurecombinationquery:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5dc730731b76163ff431de64af405cc1/transformed/featurecombinationquery-1.6.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.camera.featurecombinationquery:featurecombinationquery:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5dc730731b76163ff431de64af405cc1/transformed/featurecombinationquery-1.6.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/bd60c38b9e56c77ab43e5f54c6944e56/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/bd60c38b9e56c77ab43e5f54c6944e56/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.window.extensions.core:core:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c24913196f7358298bb99545766519e3/transformed/core-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.window.extensions.core:core:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c24913196f7358298bb99545766519e3/transformed/core-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8c3c4f3b7094e3dc81a61fe5262f8da6/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8c3c4f3b7094e3dc81a61fe5262f8da6/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c4a5e41d7ff1e686e0dbc29c6da1e036/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/c4a5e41d7ff1e686e0dbc29c6da1e036/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.documentfile:documentfile:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9845602a03dccd21c9b769a594c5e24e/transformed/documentfile-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.documentfile:documentfile:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9845602a03dccd21c9b769a594c5e24e/transformed/documentfile-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5ec0e0213fc256ce3666b58357acfbe3/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5ec0e0213fc256ce3666b58357acfbe3/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/273e3750de282b14b92cfc3630bc6076/transformed/print-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/273e3750de282b14b92cfc3630bc6076/transformed/print-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core-viewtree:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3bc228b4e7bd4dbaf094af72898ebb4b/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-viewtree:1.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3bc228b4e7bd4dbaf094af72898ebb4b/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [com.google.ai.edge.litert:litert:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6e4e6ee5dfb39bb8ee73703ed11e9d43/transformed/litert-1.4.0/AndroidManifest.xml:6:5-7:38
+MERGED from [com.google.ai.edge.litert:litert:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6e4e6ee5dfb39bb8ee73703ed11e9d43/transformed/litert-1.4.0/AndroidManifest.xml:6:5-7:38
+MERGED from [com.google.ai.edge.litert:litert-gpu:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/edb9c982821afbdbe8534bcb0be82be3/transformed/litert-gpu-1.4.0/AndroidManifest.xml:6:5-7:38
+MERGED from [com.google.ai.edge.litert:litert-gpu:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/edb9c982821afbdbe8534bcb0be82be3/transformed/litert-gpu-1.4.0/AndroidManifest.xml:6:5-7:38
+MERGED from [com.getkeepsafe.relinker:relinker:1.4.5] /Users/dreamworld/.gradle/caches/9.1.0/transforms/80d317b107ed56995ee97fec311b8dae/transformed/relinker-1.4.5/AndroidManifest.xml:5:5-43
+MERGED from [com.getkeepsafe.relinker:relinker:1.4.5] /Users/dreamworld/.gradle/caches/9.1.0/transforms/80d317b107ed56995ee97fec311b8dae/transformed/relinker-1.4.5/AndroidManifest.xml:5:5-43
+MERGED from [com.google.android.odml:image:1.0.0-beta1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/68b7d2a438b532922f61120bb14d2696/transformed/image-1.0.0-beta1/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.odml:image:1.0.0-beta1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/68b7d2a438b532922f61120bb14d2696/transformed/image-1.0.0-beta1/AndroidManifest.xml:5:5-44
+MERGED from [com.google.ai.edge.litert:litert-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/990276d5360ac4ffa446b7c84865513c/transformed/litert-api-1.4.0/AndroidManifest.xml:6:5-7:38
+MERGED from [com.google.ai.edge.litert:litert-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/990276d5360ac4ffa446b7c84865513c/transformed/litert-api-1.4.0/AndroidManifest.xml:6:5-7:38
+	android:targetSdkVersion
+		INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml
+uses-feature#android.hardware.camera.any
+ADDED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:7:5-64
+	android:name
+		ADDED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:7:19-61
+uses-permission#android.permission.RECORD_AUDIO
+ADDED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:10:5-71
+	android:name
+		ADDED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:10:22-68
+uses-permission#android.permission.WRITE_EXTERNAL_STORAGE
+ADDED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:11:5-13:38
+	android:maxSdkVersion
+		ADDED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:13:9-35
+	android:name
+		ADDED from [:camera_android_camerax] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/camera_android_camerax/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:12:9-65
+uses-permission#android.permission.READ_EXTERNAL_STORAGE
+IMPLIED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml:1:1-7:12 reason: io.flutter.plugins.camerax requested WRITE_EXTERNAL_STORAGE
+uses-library#org.apache.http.legacy
+ADDED from [:google_maps_flutter_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_maps_flutter_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:8:9-10:40
+	android:required
+		ADDED from [:google_maps_flutter_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_maps_flutter_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:10:13-37
+	android:name
+		ADDED from [:google_maps_flutter_android] /Users/dreamworld/Documents/GitHub/Trackora-Flutter/build/google_maps_flutter_android/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:9:13-50
+service#androidx.camera.core.impl.MetadataHolderService
+ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:24:9-33:19
+MERGED from [androidx.camera:camera-core:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/efb78908c4e80ac946876fed911239a8/transformed/camera-core-1.6.1/AndroidManifest.xml:29:9-33:78
+MERGED from [androidx.camera:camera-core:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/efb78908c4e80ac946876fed911239a8/transformed/camera-core-1.6.1/AndroidManifest.xml:29:9-33:78
+	tools:node
+		ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:29:13-31
+	android:enabled
+		ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:26:13-36
+	android:exported
+		ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:27:13-37
+	tools:ignore
+		ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:28:13-75
+	android:name
+		ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:25:13-75
+meta-data#androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER
+ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:30:13-32:89
+	android:value
+		ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:32:17-86
+	android:name
+		ADDED from [androidx.camera:camera-camera2:1.6.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/7ada837182121521f196cd4789db05a2/transformed/camera-camera2-1.6.1/AndroidManifest.xml:31:17-103
+meta-data#com.google.android.gms.version
+ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:24:9-26:69
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ac39e587a7f859cf395c398709bd87b/transformed/play-services-basement-18.9.0/AndroidManifest.xml:21:9-23:69
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0ac39e587a7f859cf395c398709bd87b/transformed/play-services-basement-18.9.0/AndroidManifest.xml:21:9-23:69
+	android:value
+		ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:26:13-66
+	android:name
+		ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:25:13-58
+provider#androidx.startup.InitializationProvider
+ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:28:9-36:20
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0f697c2653ff046b1d25efd8fcf8fb25/transformed/startup-runtime-1.2.0/AndroidManifest.xml:24:9-28:34
+MERGED from [androidx.startup:startup-runtime:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/0f697c2653ff046b1d25efd8fcf8fb25/transformed/startup-runtime-1.2.0/AndroidManifest.xml:24:9-28:34
+	tools:node
+		ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:32:13-31
+	android:authorities
+		ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:30:13-68
+	android:exported
+		ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:31:13-37
+	android:name
+		ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:29:13-67
+meta-data#com.google.maps.android.utils.attribution.AttributionIdInitializer
+ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:33:13-35:52
+	android:value
+		ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:35:17-49
+	android:name
+		ADDED from [com.google.maps.android:android-maps-utils:4.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/591a7bc68e2e614b6f8f7ca9830d8dee/transformed/android-maps-utils-4.1.0/AndroidManifest.xml:34:17-98
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:20:5-78
+MERGED from [androidx.media3:media3-common:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5624731be2a93916227ee94a74d19d69/transformed/media3-common-1.9.0/AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-common:1.9.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/5624731be2a93916227ee94a74d19d69/transformed/media3-common-1.9.0/AndroidManifest.xml:22:5-79
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:25:5-79
+MERGED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:25:5-79
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:22:5-79
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:22:5-79
+	android:name
+		ADDED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:20:22-76
+uses-feature#0x00020000
+ADDED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:22:5-24:33
+	android:glEsVersion
+		ADDED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:23:8-40
+	android:required
+		ADDED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:24:8-31
+package#com.google.android.apps.maps
+ADDED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:29:7-61
+	android:name
+		ADDED from [com.google.android.gms:play-services-maps:20.0.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8065c6925ee0cbe6b9c18e3be0fa9afd/transformed/play-services-maps-20.0.0/AndroidManifest.xml:29:16-59
+service#com.google.mlkit.common.internal.MlKitComponentDiscoveryService
+ADDED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:9:9-15:19
+MERGED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:9:9-15:19
+MERGED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:9:9-15:19
+MERGED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:15:9-23:19
+MERGED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:15:9-23:19
+	android:exported
+		ADDED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:11:13-37
+	tools:targetApi
+		ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:19:13-32
+	android:directBootAware
+		ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:17:13-43
+	android:name
+		ADDED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:10:13-91
+meta-data#com.google.firebase.components:com.google.mlkit.vision.face.internal.FaceRegistrar
+ADDED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:12:13-14:85
+	android:value
+		ADDED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:14:17-82
+	android:name
+		ADDED from [com.google.android.gms:play-services-mlkit-face-detection:17.1.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/e6acacb8120cfec31732744b7c60c927/transformed/play-services-mlkit-face-detection-17.1.0/AndroidManifest.xml:13:17-114
+meta-data#com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar
+ADDED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:12:13-14:85
+	android:value
+		ADDED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:14:17-82
+	android:name
+		ADDED from [com.google.mlkit:vision-common:17.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/52988cd109ab3d9d60a3f77c78a9cfd5/transformed/vision-common-17.3.0/AndroidManifest.xml:13:17-124
+provider#com.google.mlkit.common.internal.MlKitInitProvider
+ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:9:9-13:38
+	android:authorities
+		ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:11:13-69
+	android:exported
+		ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:12:13-37
+	android:initOrder
+		ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:13:13-35
+	android:name
+		ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:10:13-78
+meta-data#com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar
+ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:20:13-22:85
+	android:value
+		ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:22:17-82
+	android:name
+		ADDED from [com.google.mlkit:common:18.11.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a2c69474531f22d55296753cf3d18761/transformed/common-18.11.0/AndroidManifest.xml:21:17-120
+activity#com.google.android.gms.common.api.GoogleApiActivity
+ADDED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+	android:exported
+		ADDED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+	android:theme
+		ADDED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+	android:name
+		ADDED from [com.google.android.gms:play-services-base:18.5.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/6f6fb5591cc8baed638aaf8bedcc8343/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+uses-library#androidx.window.extensions
+ADDED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:23:9-25:40
+	android:required
+		ADDED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:25:13-37
+	android:name
+		ADDED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:24:13-54
+uses-library#androidx.window.sidecar
+ADDED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:26:9-28:40
+	android:required
+		ADDED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:28:13-37
+	android:name
+		ADDED from [androidx.window:window:1.2.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/62b0b87858e0ed8c86db8c4bd7db6e53/transformed/window-1.2.0/AndroidManifest.xml:27:13-51
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/4e10f67ba3847a86cc190eed4ef018ba/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
+permission#com.trackora.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
+uses-permission#com.trackora.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.17.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/db21f60d8b4dc55e67dee31265c9646a/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.7.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/a1fb2f75a4636f20558eb832ff970a39/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:30:17-78
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/dreamworld/.gradle/caches/9.1.0/transforms/54fb7be8e581914f9c485d5ad45b4a15/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+service#com.google.android.datatransport.runtime.backends.TransportBackendDiscovery
+ADDED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:29:9-35:19
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:36:9-38:40
+MERGED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:36:9-38:40
+	android:exported
+		ADDED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:31:13-37
+	android:name
+		ADDED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:30:13-103
+meta-data#backend:com.google.android.datatransport.cct.CctBackendFactory
+ADDED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:32:13-34:39
+	android:value
+		ADDED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:34:17-36
+	android:name
+		ADDED from [com.google.android.datatransport:transport-backend-cct:2.3.3] /Users/dreamworld/.gradle/caches/9.1.0/transforms/3e49c257c0c8bb812569dc4fa924b7ab/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:33:17-94
+service#com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService
+ADDED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:26:9-30:19
+	android:exported
+		ADDED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:28:13-37
+	android:permission
+		ADDED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:29:13-69
+	android:name
+		ADDED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:27:13-117
+receiver#com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver
+ADDED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:32:9-34:40
+	android:exported
+		ADDED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:34:13-37
+	android:name
+		ADDED from [com.google.android.datatransport:transport-runtime:2.2.6] /Users/dreamworld/.gradle/caches/9.1.0/transforms/9a8e041163f11ca3dd8bec86dcdced2a/transformed/transport-runtime-2.2.6/AndroidManifest.xml:33:13-132
+uses-native-library
+ADDED from [com.google.ai.edge.litert:litert-gpu-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8ea7de96e0f0c15cfc013fd7ca0bea70/transformed/litert-gpu-api-1.4.0/AndroidManifest.xml:8:9-10:40
+	android:required
+		ADDED from [com.google.ai.edge.litert:litert-gpu-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8ea7de96e0f0c15cfc013fd7ca0bea70/transformed/litert-gpu-api-1.4.0/AndroidManifest.xml:10:13-37
+	android:name
+		ADDED from [com.google.ai.edge.litert:litert-gpu-api:1.4.0] /Users/dreamworld/.gradle/caches/9.1.0/transforms/8ea7de96e0f0c15cfc013fd7ca0bea70/transformed/litert-gpu-api-1.4.0/AndroidManifest.xml:9:13-40
+uses-permission#android.permission.READ_PHONE_STATE
+IMPLIED from /Users/dreamworld/Documents/GitHub/Trackora-Flutter/android/app/src/debug/AndroidManifest.xml:1:1-7:12 reason: org.tensorflow.lite.gpu.api has a targetSdkVersion < 4
