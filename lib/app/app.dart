@@ -14,6 +14,8 @@ import 'package:trackora/screens/attendance/Provider/attendance_provider.dart';
 import 'package:trackora/screens/splash/providers/splash_provider.dart';
 import 'package:trackora/screens/splash/splash_screen.dart';
 
+import '../screens/Earnings/Provider/earnings_provider.dart';
+import '../screens/deals/Provider/DealsProvider.dart';
 import '../screens/home/providers/home_provider.dart';
 import '../screens/leave/providers/leave_provider.dart';
 import '../screens/leave/providers/leave_types_provider.dart';
@@ -42,6 +44,9 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TaskProvider()),
         ChangeNotifierProvider(create: (_) => ContactProvider()),
         ChangeNotifierProvider(create: (_) => SettingProvider()),
+
+        ChangeNotifierProvider(create: (_) => DealsProvider()),
+        ChangeNotifierProvider(create: (_) => EarningsProvider()),
       ],
       child: AnnotatedRegion(
         value: const SystemUiOverlayStyle(
@@ -67,5 +72,4 @@ class TrackoraApp extends StatelessWidget {
   }
 }
 
-final GlobalKey<NavigatorState> navigatorKey =
-GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

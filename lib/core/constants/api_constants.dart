@@ -5,6 +5,7 @@ class ApiConstants {
   static const String registerTenant = "/auth/register-tenant";
   static const String tasks = "/tasks";
   static const String earnings = "/earnings";
+  static const String overtime = "/earnings/overtime";
   static const String faceRegister = "/face/register";
   static const String punchIn = "/attendance/punch-in";
   static const String punchOut = "/attendance/punch-out";
@@ -24,6 +25,7 @@ class ApiConstants {
   static const String tenants = "/tenants/me";
   static const String attendance = "/attendance";
   static const String employees = "/employees";
+  static const String deals = "/deals";
 
 
 

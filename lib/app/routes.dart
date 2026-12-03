@@ -14,10 +14,12 @@ import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
 import 'package:trackora/screens/Setting/SettingView.dart';
 import 'package:trackora/screens/attendance/attendance_screen.dart';
 import 'package:trackora/screens/bottom-bar/bottm_bar_screen.dart';
+import 'package:trackora/screens/deals/deals_screen.dart';
 import 'package:trackora/screens/face-verify/providers/face_verify_provider.dart';
 import 'package:trackora/screens/leave/leave_screen.dart';
 import 'package:trackora/screens/Report/Report_View.dart';
 
+import '../screens/Earnings/earnings_screen.dart';
 import '../screens/auth/login/login_screen.dart';
 import '../screens/auth/providers/login_provider.dart';
 import '../screens/auth/providers/sign_up_provider.dart';
@@ -38,8 +40,10 @@ class AppRoutes {
   static const String employee = '/EmployeeView';
   static const String departmentView = '/DepartmentView';
   static const String leads = '/LeadView';
+  static const String earning = '/Earning';
   static const String task = '/TaskView';
   static const String contact = '/Contact';
+  static const String deals = '/Deals';
   static const String setting = '/SettingView';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -108,6 +112,9 @@ class AppRoutes {
           },
         );
 
+      case earning:
+        return MaterialPageRoute(builder: (_) => const EarningsScreen());
+
       case leads:
         // LeadView.initState loads data (same pattern as Attendance)
         return MaterialPageRoute(builder: (_) => const LeadView());
@@ -130,6 +137,10 @@ class AppRoutes {
             return const ContactView();
           },
         );
+
+      case deals:
+      // ReportProvider already global; ReportView.initState → initialize
+        return MaterialPageRoute(builder: (_) => const DealsScreen());
 
       case setting:
         return MaterialPageRoute(

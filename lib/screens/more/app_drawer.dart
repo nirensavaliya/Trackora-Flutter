@@ -16,18 +16,18 @@ import 'package:trackora/screens/Department/Provider/Department_provider.dart';
 import 'package:trackora/screens/Department/Department_view.dart';
 import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 import 'package:trackora/screens/Employee/Employee_view.dart';
+import 'package:trackora/screens/deals/deals_screen.dart';
 import 'package:trackora/screens/leave/leave_screen.dart';
 import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
 import 'package:trackora/screens/Setting/SettingView.dart';
 import 'package:trackora/screens/thoughts/daily_thoughts_screen.dart';
 
+import '../Earnings/earnings_screen.dart';
+
 class AppDrawer extends StatelessWidget {
   final VoidCallback? onChildScreenClosed;
 
-  const AppDrawer({
-    super.key,
-    this.onChildScreenClosed,
-  });
+  const AppDrawer({super.key, this.onChildScreenClosed});
 
   Map<String, dynamic> _loginData() {
     final raw = GetStorageData.readString(GetStorageData.loginData);
@@ -176,7 +176,7 @@ class AppDrawer extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return LeaveScreen(showBack: true,);
+                              return LeaveScreen(showBack: true);
                             },
                           ),
                         ).then((_) {
@@ -184,7 +184,6 @@ class AppDrawer extends StatelessWidget {
                         });
                       },
                     ),
-
 
                     if (userRole != 'USER')
                       _DrawerTile(
@@ -204,6 +203,26 @@ class AppDrawer extends StatelessWidget {
                           });
                         },
                       ),
+
+                    if (userRole == 'ADMIN' || userRole == 'HR')
+                      _DrawerTile(
+                        icon: Icons.account_balance_wallet_rounded,
+                        title: 'Earnings',
+                        subtitle: 'Manage employee earnings and overtime',
+                        onTap: () {
+                          Navigator.pop(context);
+
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => EarningsScreen(),
+                            ),
+                          ).then((_) {
+                            onChildScreenClosed?.call();
+                          });
+                        },
+                      ),
+
                     if (userRole != 'USER')
                       _DrawerTile(
                         icon: Icons.business_rounded,
@@ -229,7 +248,6 @@ class AppDrawer extends StatelessWidget {
                       title: 'Lead',
                       subtitle: 'Track leads and follow-ups',
                       onTap: () {
-
                         Navigator.pop(context);
                         Navigator.push(
                           context,
@@ -278,6 +296,21 @@ class AppDrawer extends StatelessWidget {
                         });
                       },
                     ),
+                    if (userRole != 'USER')
+                      _DrawerTile(
+                        icon: Icons.local_offer_rounded,
+                        title: 'Deals',
+                        subtitle: 'Manage deals and opportunities',
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => DealsScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     if (userRole != 'USER' && userRole != 'HR')
                       _DrawerTile(
                         icon: Icons.settings,
@@ -296,7 +329,6 @@ class AppDrawer extends StatelessWidget {
                           });
                         },
                       ),
-
                   ],
                 ),
               ),
