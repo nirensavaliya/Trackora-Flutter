@@ -27,6 +27,8 @@ class TaskProvider extends ChangeNotifier{
   String? selectedTaskLeadId;
   String selectedTaskPriority = 'MEDIUM';
   String selectedTaskStatus = 'TODO';
+  String selectedBucket = 'all';
+  String? editingTaskId;
   DateTime selectedTaskDueDate = DateTime.now();
   final GlobalKey<FormState> taskFormKey = GlobalKey<FormState>();
   final List<String> priorityList = [
@@ -41,12 +43,20 @@ class TaskProvider extends ChangeNotifier{
     notifyListeners();
 
     try {
-      String url = ApiConstants.task;
+      final personId = assignedToId ?? selectedPersonId;
 
-      if (assignedToId != null && assignedToId.isNotEmpty) {
-        url =
-        '${ApiConstants.task}?assignedToId=${Uri.encodeQueryComponent(assignedToId)}';
-      }
+      final url = Uri.parse(ApiConstants.task).replace(
+        queryParameters: {
+          if (personId != null && personId.isNotEmpty) 'assignedToId': personId,
+          'bucket': selectedBucket,
+        },
+      ).toString();
+      // String url = ApiConstants.task;
+      //
+      // if (assignedToId != null && assignedToId.isNotEmpty) {
+      //   url =
+      //   '${ApiConstants.task}?assignedToId=${Uri.encodeQueryComponent(assignedToId)}';
+      // }
 
       debugPrint('TASK API URL = $url');
 
@@ -177,6 +187,7 @@ class TaskProvider extends ChangeNotifier{
       notifyListeners();
     }
   }
+
   Future<void> getLeads() async {
     try {
       final response = await ApiService().getRequest(
@@ -213,74 +224,101 @@ class TaskProvider extends ChangeNotifier{
       notifyListeners();
     }
   }
+
   Future<bool> updateTaskStatus({
     required String taskId,
-    required String status,
+    String? status,
   }) async {
+    final bool isFullEdit = status == null;
+
+    // Admin edit: form validation
+    if (isFullEdit) {
+      if (!(taskFormKey.currentState?.validate() ?? false)) {
+        return false;
+      }
+
+      if (selectedTaskAssignedId == null) {
+        errorMessage = 'Please select a person.';
+        notifyListeners();
+        return false;
+      }
+
+      isCreatingTask = true;
+    }
+
+    errorMessage = null;
+    notifyListeners();
+
     try {
+      final Map<String, dynamic> data = isFullEdit
+          ? {
+        'title': titleController.text.trim(),
+        'description': descriptionController.text.trim(),
+        'status': selectedTaskStatus,
+        'priority': selectedTaskPriority,
+        'dueDate': _formatApiDate(selectedTaskDueDate),
+        'assignedToId': selectedTaskAssignedId,
+        if (selectedTaskLeadId != null) 'leadId': selectedTaskLeadId,
+      }
+          : {'status': status};
+
       final url = '${ApiConstants.task}/$taskId';
 
       debugPrint('PATCH TASK URL = $url');
-      debugPrint('PATCH TASK STATUS = $status');
+      debugPrint('PATCH TASK DATA = $data');
+
       final response = await ApiService().patchRequest(
         url,
-        data: {'status': status},
-        headers: {'Authorization': 'Bearer $token',},
+        data: data,
+        headers: {'Authorization': 'Bearer $token'},
       );
 
-      debugPrint(
-        'PATCH STATUS CODE = ${response.statusCode}',
-      );
-
-      debugPrint(
-        'PATCH STATUS RESPONSE = ${response.data}',
-      );
+      debugPrint('PATCH STATUS CODE = ${response.statusCode}');
+      debugPrint('PATCH RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        await getTaskSummary(assignedToId: selectedPersonId,);
+        await getTaskSummary(assignedToId: selectedPersonId);
         return true;
       }
-      errorMessage = _messageFromBody(response.data) ?? 'Unable to update task status';
-
-      notifyListeners();
-
-      return false;
-    } on DioException catch (e) {
-      debugPrint(
-        'PATCH TASK ERROR = ${e.message}',
-      );
-
-      debugPrint(
-        'PATCH TASK STATUS = ${e.response?.statusCode}',
-      );
-
-      debugPrint(
-        'PATCH TASK RESPONSE = ${e.response?.data}',
-      );
 
       errorMessage =
-          _messageFromBody(e.response?.data) ??
-              'Unable to update task status';
-
-      notifyListeners();
-
+          _messageFromBody(response.data) ?? 'Unable to update task';
+      return false;
+    } on DioException catch (e) {
+      debugPrint('PATCH TASK ERROR = ${e.response?.data ?? e.message}');
+      errorMessage =
+          _messageFromBody(e.response?.data) ?? 'Unable to update task';
       return false;
     } catch (e) {
-      debugPrint(
-        'PATCH TASK ERROR = $e',
-      );
-
-      errorMessage = e
-          .toString()
-          .replaceFirst('Exception: ', '');
-
-      notifyListeners();
-
+      debugPrint('PATCH TASK ERROR = $e');
+      errorMessage = e.toString().replaceFirst('Exception: ', '');
       return false;
+    } finally {
+      if (isFullEdit) isCreatingTask = false;
+      notifyListeners();
     }
   }
 
-  Future<bool> deleteLead({
+  Future<void> changeBucket(String bucket) async {
+    selectedBucket = bucket;
+    await getTaskSummary(assignedToId: selectedPersonId);
+  }
+
+  void prepareEditForm(Task task) {
+    editingTaskId = task.id?.toString();
+    titleController.text = task.title ?? '';
+    descriptionController.text = task.description ?? '';
+    selectedTaskAssignedId = task.assignedToId?.toString();
+    selectedTaskLeadId = task.leadId?.toString();
+    selectedTaskPriority = task.priority?.toUpperCase() ?? 'MEDIUM';
+    selectedTaskStatus = task.status?.toUpperCase() ?? 'TODO';
+    selectedTaskDueDate = task.dueDate ?? DateTime.now();
+    errorMessage = null;
+    isCreatingTask = false;
+    notifyListeners();
+  }
+
+  Future<bool> deleteTasks({
     required String leadId,
   }) async {
     if (isDeleting) {
@@ -294,7 +332,7 @@ class TaskProvider extends ChangeNotifier{
     notifyListeners();
 
     try {
-      debugPrint('DELETE LEAD');
+      debugPrint('DELETE TASK');
       debugPrint('LEAD ID = $leadId');
 
       final response = await ApiService().deleteRequest(
@@ -358,7 +396,7 @@ class TaskProvider extends ChangeNotifier{
 
     selectedTaskPriority = 'MEDIUM';
     selectedTaskStatus = 'TODO';
-
+    editingTaskId = null;
     selectedTaskDueDate = DateTime.now();
 
     errorMessage = null;

@@ -297,6 +297,7 @@ class LeadProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<bool> updateLeadStatus({
     required String leadId,
     required String status,

@@ -330,6 +330,56 @@ class _TaskViewContentState extends State<TaskViewContent> {
                   ),
                   const SizedBox(height: 16),
                 ],
+                      Row(
+                        children: [
+                          const Text(
+                            'Filter Bucket:',
+                            style: TextStyle(
+                              fontFamily: 'Inter_Medium',
+                              fontSize: 13,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            height: 34,
+                            padding: const EdgeInsets.only(left: 12, right: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: provider.selectedBucket,
+                                isDense: true,
+                                icon: const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 18,
+                                  color: Color(0xFF64748B),
+                                ),
+                                style: const TextStyle(
+                                  fontFamily: 'Inter_Medium',
+                                  fontSize: 13,
+                                  color: Color(0xFF334155),
+                                ),
+                                items: const [
+                                  DropdownMenuItem(value: 'all', child: Text('All')),
+                                  DropdownMenuItem(value: 'today', child: Text('Today')),
+                                  DropdownMenuItem(value: 'overdue', child: Text('Overdue')),
+                                  DropdownMenuItem(value: 'unsolved', child: Text('Unsolved')),
+                                ],
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    provider.changeBucket(value);
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                 Row(
                   children: [
                     const Text(
@@ -372,7 +422,9 @@ class _TaskViewContentState extends State<TaskViewContent> {
                     priorityColor: priorityColor,
                     statusLabel: statusLabel,
                     statusList: statusList,
-                  ),
+                    onEdit: isUserRole
+                        ? null
+                        : () => _showCreateTaskDialog(context, provider, task: task),                  ),
                 ),
 
                 const SizedBox(height: 20),
@@ -644,8 +696,16 @@ class _TaskViewContentState extends State<TaskViewContent> {
     );
   }
 
-  void _showCreateTaskDialog(BuildContext context, TaskProvider provider) {
-    provider.resetTaskForm();
+  void _showCreateTaskDialog(BuildContext context, TaskProvider provider,{
+    Task? task,
+  }) {
+    final isEdit = task != null;
+
+    if (isEdit) {
+      provider.prepareEditForm(task);
+    } else {
+      provider.resetTaskForm();
+    }
 
     showDialog(
       context: context,
@@ -658,7 +718,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
               final people = provider.userModel?.data ?? [];
 
               return AppDialogShell(
-                title: 'Assign task',
+                title: isEdit ? 'Edit task' : 'Assign task',
                 child: SingleChildScrollView(
                   child: Form(
                     key: provider.taskFormKey,
@@ -760,8 +820,9 @@ class _TaskViewContentState extends State<TaskViewContent> {
                             final picked = await showDatePicker(
                               context: context,
                               initialDate: provider.selectedTaskDueDate,
-                              firstDate: DateTime.now(),
-                              lastDate: DateTime(2100),
+                              firstDate: provider.selectedTaskDueDate.isBefore(DateTime.now())
+                                  ? provider.selectedTaskDueDate
+                                  : DateTime.now(),                              lastDate: DateTime(2100),
                               builder: (context, child) {
                                 return Theme(
                                   data: Theme.of(context).copyWith(
@@ -855,11 +916,12 @@ class _TaskViewContentState extends State<TaskViewContent> {
                         ),
                         const SizedBox(height: 18),
                         AppDialogActions(
-                          primaryLabel: 'Assign task',
+                          primaryLabel: isEdit ? 'Update task' : 'Assign task',
                           busy: provider.isCreatingTask,
                           onPrimary: () async {
-                            final success = await provider.createTask();
-
+                            final success = isEdit
+                                ? await provider.updateTaskStatus(taskId: provider.editingTaskId!)
+                                : await provider.createTask();
                             if (!context.mounted) {
                               return;
                             }
@@ -867,8 +929,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                             if (success) {
                               Navigator.pop(dialogContext);
                               Fluttertoast.showToast(
-                                msg: 'Task assigned successfully',
-                                toastLength: Toast.LENGTH_SHORT,
+                                msg: isEdit ? 'Task updated successfully' : 'Task assigned successfully',                                toastLength: Toast.LENGTH_SHORT,
                                 gravity: ToastGravity.BOTTOM,
                                 backgroundColor: AppColors.appColor,
                                 textColor: Colors.white,
@@ -1353,6 +1414,8 @@ class TaskCard extends StatelessWidget {
   final Color Function(String?) priorityColor;
   final String Function(String?) statusLabel;
   final List<String> statusList;
+  final VoidCallback? onEdit;
+
 
   const TaskCard({
     super.key,
@@ -1362,6 +1425,7 @@ class TaskCard extends StatelessWidget {
     required this.priorityColor,
     required this.statusLabel,
     required this.statusList,
+    this.onEdit
   });
 
   @override
@@ -1442,6 +1506,30 @@ class TaskCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onEdit != null)...[
+                SizedBox(width: 8,),
+                InkWell(
+                  onTap: onEdit,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Container(
+                    height: 25,
+                    width: 25,
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundColor,
+                      border: Border.all(
+                          color: AppColors.appColor
+                      ),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Icon(
+                      Icons.edit_outlined,
+                      size: 14,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+              ]
+
             ],
           ),
           const Padding(
@@ -1519,7 +1607,7 @@ class TaskCard extends StatelessWidget {
                     selectedItemBuilder: (context) {
                       return statusList.map((item) {
                         return Text(
-                          'Status: ${statusLabel(item)}',
+                          'Status:   ${statusLabel(item)}',
                           style: GoogleFonts.manrope(
                             fontSize: 12,
                             color: Color(0xff334155),
@@ -1568,7 +1656,7 @@ class TaskCard extends StatelessWidget {
                 onPressed: taskProvider.isLoading
                     ? null
                     : () async {
-                        final success = await taskProvider.deleteLead(
+                        final success = await taskProvider.deleteTasks(
                           leadId: task.id.toString(),
                         );
                         if (!context.mounted) return;
