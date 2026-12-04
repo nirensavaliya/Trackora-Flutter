@@ -191,13 +191,13 @@ class _TaskViewContentState extends State<TaskViewContent> {
           backgroundColor: AppColors.scaffoldBg,
           appBar: WorkforceAppBar(
             title: 'Tasks',
-            showAction: isUserRole ? false: true,
-            actionLabel: isUserRole ? '':'New Task',
+            showAction: isUserRole ? false : true,
+            actionLabel: isUserRole ? '' : 'New Task',
             onTap: isUserRole
-            ? (){}
-             :   () {
-              _showCreateTaskDialog(context, provider);
-            } ,
+                ? () {}
+                : () {
+                    _showCreateTaskDialog(context, provider);
+                  },
           ),
           // floatingActionButton: isUserRole
           //     ? null
@@ -216,365 +216,308 @@ class _TaskViewContentState extends State<TaskViewContent> {
           body: Stack(
             children: [
               RefreshIndicator(
-            color: AppColors.appColor,
-            onRefresh: () async {
-              await provider.getTaskSummary();
-            },
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(15, 16, 15, 25),
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate([
-                Row(
-                  children: [
-                    Expanded(
-                      child: SummaryCard(
-                        title: 'Open',
-                        value: openCount.toString(),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: SummaryCard(
-                        title: 'Overdue',
-                        value: overdueCount.toString(),
-                        highlight: true,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: SummaryCard(
-                        title: 'Done',
-                        value: doneCount.toString(),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (!isUserRole) ...[
-                  Row(
-                    children: [
-                      const Text(
-                        'Filter Assignee:',
-                        style: TextStyle(
-                          fontFamily: 'Inter_Medium',
-                          fontSize: 13,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        height: 34,
-                        padding: const EdgeInsets.only(left: 12, right: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String?>(
-                            value: provider.selectedPersonId,
-                            isDense: true,
-                            icon: const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 18,
-                              color: Color(0xFF64748B),
-                            ),
-                            selectedItemBuilder: (context) {
-                              final labels = [
-                                'All people',
-                                ...people.map((person) => person.name),
-                              ];
-                              return labels
-                                  .map(
-                                    (label) => Text(
-                                      label,
-                                      style: const TextStyle(
-                                        fontFamily: 'Inter_Medium',
-                                        fontSize: 13,
-                                        color: Color(0xFF334155),
-                                      ),
-                                    ),
-                                  )
-                                  .toList();
-                            },
-                            items: [
-                              const DropdownMenuItem<String?>(
-                                value: null,
-                                child: Text('All people'),
+                color: AppColors.appColor,
+                onRefresh: () async {
+                  await provider.getTaskSummary();
+                },
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(15, 16, 15, 25),
+                      sliver: SliverList(
+                        delegate: SliverChildListDelegate([
+                          Row(
+                            children: [
+                              Expanded(
+                                child: SummaryCard(
+                                  title: 'Open',
+                                  value: openCount.toString(),
+                                ),
                               ),
-                              ...people.map((person) {
-                                return DropdownMenuItem<String?>(
-                                  value: person.id,
-                                  child: Text(person.name),
-                                );
-                              }),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: SummaryCard(
+                                  title: 'Overdue',
+                                  value: overdueCount.toString(),
+                                  highlight: true,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: SummaryCard(
+                                  title: 'Done',
+                                  value: doneCount.toString(),
+                                ),
+                              ),
                             ],
-                            onChanged: (value) async {
-                              provider.selectedPersonId = value;
-
-                              if (value == null || value.isEmpty) {
-                                await provider.getTaskSummary();
-                              } else {
-                                await provider.getTaskSummary(
-                                  assignedToId: value,
-                                );
-                              }
-                            },
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                      Row(
-                        children: [
-                          const Text(
-                            'Filter Bucket:',
-                            style: TextStyle(
-                              fontFamily: 'Inter_Medium',
-                              fontSize: 13,
-                              color: Color(0xFF64748B),
-                            ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            height: 34,
-                            padding: const EdgeInsets.only(left: 12, right: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: provider.selectedBucket,
-                                isDense: true,
-                                icon: const Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  size: 18,
-                                  color: Color(0xFF64748B),
-                                ),
-                                style: const TextStyle(
-                                  fontFamily: 'Inter_Medium',
-                                  fontSize: 13,
-                                  color: Color(0xFF334155),
-                                ),
-                                items: const [
-                                  DropdownMenuItem(value: 'all', child: Text('All')),
-                                  DropdownMenuItem(value: 'today', child: Text('Today')),
-                                  DropdownMenuItem(value: 'overdue', child: Text('Overdue')),
-                                  DropdownMenuItem(value: 'unsolved', child: Text('Unsolved')),
-                                ],
-                                onChanged: (value) {
-                                  if (value != null) {
-                                    provider.changeBucket(value);
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                Row(
-                  children: [
-                    const Text(
-                      'ASSIGNED TASKS',
-                      style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
-                        fontSize: 11,
-                        letterSpacing: 0.6,
-                        color: Color(0xFF94A3B8),
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE7F8F1),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        '${filteredTasks.length} TASKS',
-                        style: const TextStyle(
-                          fontFamily: 'Inter_SemiBold',
-                          fontSize: 10,
-                          letterSpacing: 0.3,
-                          color: Color(0xFF1B9A6C),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                ...filteredTasks.map(
-                  (task) => TaskCard(
-                    task: task,
-                    formatDate: formatDate,
-                    priorityBackground: priorityBackground,
-                    priorityColor: priorityColor,
-                    statusLabel: statusLabel,
-                    statusList: statusList,
-                    onEdit: isUserRole
-                        ? null
-                        : () => _showCreateTaskDialog(context, provider, task: task),                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                if (!isUserRole && filteredTasks.isNotEmpty)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xffE5EBEA)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              height: 38,
-                              width: 38,
-                              decoration: BoxDecoration(
-                                color: AppColors.appColor.withOpacity(0.10),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Icon(
-                                Icons.people_alt_outlined,
-                                size: 20,
-                                color: AppColors.appColor,
-                              ),
-                            ),
-
-                            const SizedBox(width: 11),
-
-                            const Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          const SizedBox(height: 16),
+                          if (!isUserRole) ...[
+                            Row(
                               children: [
-                                Text(
-                                  'Who has what',
+                                const Text(
+                                  'Filter Assignee:',
                                   style: TextStyle(
-                                    fontFamily: 'Inter_Bold',
-                                    fontSize: 16,
-                                    color: Color(0xff202828),
+                                    fontFamily: 'Inter_Medium',
+                                    fontSize: 13,
+                                    color: Color(0xFF64748B),
                                   ),
                                 ),
+                                const Spacer(),
+                                Container(
+                                  height: 34,
+                                  padding: const EdgeInsets.only(
+                                    left: 12,
+                                    right: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: const Color(0xFFE2E8F0),
+                                    ),
+                                  ),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton<String?>(
+                                      value: provider.selectedPersonId,
+                                      isDense: true,
+                                      icon: const Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 18,
+                                        color: Color(0xFF64748B),
+                                      ),
+                                      selectedItemBuilder: (context) {
+                                        final labels = [
+                                          'All people',
+                                          ...people.map(
+                                            (person) => person.name,
+                                          ),
+                                        ];
+                                        return labels
+                                            .map(
+                                              (label) => Text(
+                                                label,
+                                                style: const TextStyle(
+                                                  fontFamily: 'Inter_Medium',
+                                                  fontSize: 13,
+                                                  color: Color(0xFF334155),
+                                                ),
+                                              ),
+                                            )
+                                            .toList();
+                                      },
+                                      items: [
+                                        const DropdownMenuItem<String?>(
+                                          value: null,
+                                          child: Text('All people'),
+                                        ),
+                                        ...people.map((person) {
+                                          return DropdownMenuItem<String?>(
+                                            value: person.id,
+                                            child: Text(person.name),
+                                          );
+                                        }),
+                                      ],
+                                      onChanged: (value) async {
+                                        provider.selectedPersonId = value;
 
-                                SizedBox(height: 3),
-
-                                Text(
-                                  'Task distribution by person',
-                                  style: TextStyle(
-                                    fontFamily: 'Inter_Regular',
-                                    fontSize: 11,
-                                    color: Color(0xff7A8584),
+                                        if (value == null || value.isEmpty) {
+                                          await provider.getTaskSummary();
+                                        } else {
+                                          await provider.getTaskSummary(
+                                            assignedToId: value,
+                                          );
+                                        }
+                                      },
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 16),
                           ],
-                        ),
-                        const SizedBox(height: 16),
-                        ...whoHasWhatPeople.map((person) {
-                          final personTasks = tasks.where((task) {
-                            return task.assignedToId == person.id;
-                          }).toList();
-
-                          final int personOpen = personTasks.where((task) {
-                            return task.status?.toUpperCase() != 'DONE';
-                          }).length;
-
-                          final int personDone = personTasks.where((task) {
-                            return task.status?.toUpperCase() == 'DONE';
-                          }).length;
-
-                          final String taskNames = personTasks
-                              .map((task) => task.title ?? '')
-                              .where((title) => title.isNotEmpty)
-                              .join(' • ');
-
-                          return Container(
-                            width: double.infinity,
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: const Color(0xffFAFCFC),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: const Color(0xffE7ECEB),
+                          Row(
+                            children: [
+                              const Text(
+                                'Filter Bucket:',
+                                style: TextStyle(
+                                  fontFamily: 'Inter_Medium',
+                                  fontSize: 13,
+                                  color: Color(0xFF64748B),
+                                ),
                               ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      height: 38,
-                                      width: 38,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.appColor.withOpacity(
-                                          0.10,
-                                        ),
-                                        shape: BoxShape.circle,
+                              const Spacer(),
+                              Container(
+                                height: 34,
+                                padding: const EdgeInsets.only(
+                                  left: 12,
+                                  right: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFFE2E8F0),
+                                  ),
+                                ),
+                                child: DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: provider.selectedBucket,
+                                    isDense: true,
+                                    icon: const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      size: 18,
+                                      color: Color(0xFF64748B),
+                                    ),
+                                    style: const TextStyle(
+                                      fontFamily: 'Inter_Medium',
+                                      fontSize: 13,
+                                      color: Color(0xFF334155),
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(
+                                        value: 'all',
+                                        child: Text('All'),
                                       ),
-                                      child: Center(
-                                        child: Text(
-                                          (person.name ?? 'U').trim().isNotEmpty
-                                              ? (person.name ?? 'U')
-                                                    .trim()
-                                                    .substring(0, 1)
-                                                    .toUpperCase()
-                                              : 'U',
-                                          style: TextStyle(
-                                            fontFamily: 'Inter_Bold',
-                                            fontSize: 14,
-                                            color: AppColors.appColor,
+                                      DropdownMenuItem(
+                                        value: 'today',
+                                        child: Text('Today'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 'overdue',
+                                        child: Text('Overdue'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 'unsolved',
+                                        child: Text('Unsolved'),
+                                      ),
+                                    ],
+                                    onChanged: (value) {
+                                      if (value != null) {
+                                        provider.changeBucket(value);
+                                      }
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              const Text(
+                                'ASSIGNED TASKS',
+                                style: TextStyle(
+                                  fontFamily: 'Inter_SemiBold',
+                                  fontSize: 11,
+                                  letterSpacing: 0.6,
+                                  color: Color(0xFF94A3B8),
+                                ),
+                              ),
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE7F8F1),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  '${filteredTasks.length} TASKS',
+                                  style: const TextStyle(
+                                    fontFamily: 'Inter_SemiBold',
+                                    fontSize: 10,
+                                    letterSpacing: 0.3,
+                                    color: Color(0xFF1B9A6C),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          ...filteredTasks.map(
+                            (task) => TaskCard(
+                              task: task,
+                              formatDate: formatDate,
+                              priorityBackground: priorityBackground,
+                              priorityColor: priorityColor,
+                              statusLabel: statusLabel,
+                              statusList: statusList,
+                              onEdit: isUserRole
+                                  ? null
+                                  : () => _showCreateTaskDialog(
+                                      context,
+                                      provider,
+                                      task: task,
+                                    ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          if (!isUserRole && filteredTasks.isNotEmpty)
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(
+                                  color: const Color(0xffE5EBEA),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.03),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        height: 38,
+                                        width: 38,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.appColor.withOpacity(
+                                            0.10,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
                                           ),
                                         ),
+                                        child: Icon(
+                                          Icons.people_alt_outlined,
+                                          size: 20,
+                                          color: AppColors.appColor,
+                                        ),
                                       ),
-                                    ),
 
-                                    const SizedBox(width: 10),
+                                      const SizedBox(width: 11),
 
-                                    Expanded(
-                                      child: Column(
+                                      const Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            person.name ?? 'Unknown',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontFamily: 'Inter_SemiBold',
-                                              fontSize: 14,
+                                            'Who has what',
+                                            style: TextStyle(
+                                              fontFamily: 'Inter_Bold',
+                                              fontSize: 16,
                                               color: Color(0xff202828),
                                             ),
                                           ),
 
-                                          const SizedBox(height: 2),
+                                          SizedBox(height: 3),
 
                                           Text(
-                                            '${personTasks.length} task${personTasks.length == 1 ? '' : 's'} assigned',
-                                            style: const TextStyle(
+                                            'Task distribution by person',
+                                            style: TextStyle(
                                               fontFamily: 'Inter_Regular',
                                               fontSize: 11,
                                               color: Color(0xff7A8584),
@@ -582,112 +525,234 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ],
-                                ),
-
-                                const SizedBox(height: 14),
-
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _TaskCountCard(
-                                        title: 'OPEN',
-                                        value: personOpen,
-                                        icon: Icons.pending_actions_outlined,
-                                        backgroundColor: const Color(
-                                          0xfffff7e8,
-                                        ),
-                                        textColor: const Color(0xff9a6700),
-                                      ),
-                                    ),
-
-                                    const SizedBox(width: 10),
-
-                                    Expanded(
-                                      child: _TaskCountCard(
-                                        title: 'DONE',
-                                        value: personDone,
-                                        icon: Icons.check_circle_outline,
-                                        backgroundColor: const Color(
-                                          0xffeaf8f2,
-                                        ),
-                                        textColor: const Color(0xff16845b),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (taskNames.isNotEmpty) ...[
-                                  const SizedBox(height: 12),
-                                  Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 10,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: const Color(0xffE7ECEB),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        const Icon(
-                                          Icons.assignment_outlined,
-                                          size: 17,
-                                          color: Color(0xff667372),
-                                        ),
-
-                                        const SizedBox(width: 8),
-
-                                        Expanded(
-                                          child: Text(
-                                            taskNames,
-                                            maxLines: 3,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontFamily: 'Inter_Regular',
-                                              fontSize: 12,
-                                              height: 1.4,
-                                              color: Color(0xff4E5A59),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                    ],
                                   ),
+                                  const SizedBox(height: 16),
+                                  ...whoHasWhatPeople.map((person) {
+                                    final personTasks = tasks.where((task) {
+                                      return task.assignedToId == person.id;
+                                    }).toList();
+
+                                    final int personOpen = personTasks.where((
+                                      task,
+                                    ) {
+                                      return task.status?.toUpperCase() !=
+                                          'DONE';
+                                    }).length;
+
+                                    final int personDone = personTasks.where((
+                                      task,
+                                    ) {
+                                      return task.status?.toUpperCase() ==
+                                          'DONE';
+                                    }).length;
+
+                                    final String taskNames = personTasks
+                                        .map((task) => task.title ?? '')
+                                        .where((title) => title.isNotEmpty)
+                                        .join(' • ');
+
+                                    return Container(
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.only(bottom: 10),
+                                      padding: const EdgeInsets.all(14),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xffFAFCFC),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: const Color(0xffE7ECEB),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Container(
+                                                height: 38,
+                                                width: 38,
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.appColor
+                                                      .withOpacity(0.10),
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    (person.name ?? 'U')
+                                                            .trim()
+                                                            .isNotEmpty
+                                                        ? (person.name ?? 'U')
+                                                              .trim()
+                                                              .substring(0, 1)
+                                                              .toUpperCase()
+                                                        : 'U',
+                                                    style: TextStyle(
+                                                      fontFamily: 'Inter_Bold',
+                                                      fontSize: 14,
+                                                      color: AppColors.appColor,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+
+                                              const SizedBox(width: 10),
+
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      person.name ?? 'Unknown',
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontFamily:
+                                                            'Inter_SemiBold',
+                                                        fontSize: 14,
+                                                        color: Color(
+                                                          0xff202828,
+                                                        ),
+                                                      ),
+                                                    ),
+
+                                                    const SizedBox(height: 2),
+
+                                                    Text(
+                                                      '${personTasks.length} task${personTasks.length == 1 ? '' : 's'} assigned',
+                                                      style: const TextStyle(
+                                                        fontFamily:
+                                                            'Inter_Regular',
+                                                        fontSize: 11,
+                                                        color: Color(
+                                                          0xff7A8584,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+
+                                          const SizedBox(height: 14),
+
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: _TaskCountCard(
+                                                  title: 'OPEN',
+                                                  value: personOpen,
+                                                  icon: Icons
+                                                      .pending_actions_outlined,
+                                                  backgroundColor: const Color(
+                                                    0xfffff7e8,
+                                                  ),
+                                                  textColor: const Color(
+                                                    0xff9a6700,
+                                                  ),
+                                                ),
+                                              ),
+
+                                              const SizedBox(width: 10),
+
+                                              Expanded(
+                                                child: _TaskCountCard(
+                                                  title: 'DONE',
+                                                  value: personDone,
+                                                  icon: Icons
+                                                      .check_circle_outline,
+                                                  backgroundColor: const Color(
+                                                    0xffeaf8f2,
+                                                  ),
+                                                  textColor: const Color(
+                                                    0xff16845b,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (taskNames.isNotEmpty) ...[
+                                            const SizedBox(height: 12),
+                                            Container(
+                                              width: double.infinity,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 10,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                  color: const Color(
+                                                    0xffE7ECEB,
+                                                  ),
+                                                ),
+                                              ),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  const Icon(
+                                                    Icons.assignment_outlined,
+                                                    size: 17,
+                                                    color: Color(0xff667372),
+                                                  ),
+
+                                                  const SizedBox(width: 8),
+
+                                                  Expanded(
+                                                    child: Text(
+                                                      taskNames,
+                                                      maxLines: 3,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontFamily:
+                                                            'Inter_Regular',
+                                                        fontSize: 12,
+                                                        height: 1.4,
+                                                        color: Color(
+                                                          0xff4E5A59,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    );
+                                  }),
                                 ],
-                              ],
+                              ),
                             ),
-                          );
-                        }),
-                      ],
-                    ),
-                  ),
-                    ]),
-                  ),
-                ),
-                if (filteredTasks.isEmpty && !provider.isLoading)
-                  const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Text(
-                        'No tasks found',
-                        style: TextStyle(
-                          fontFamily: 'Inter_Medium',
-                          fontSize: 14,
-                          color: AppColors.textGrey,
-                        ),
+                        ]),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
+                    if (filteredTasks.isEmpty && !provider.isLoading)
+                      const SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Text(
+                            'No tasks found',
+                            style: TextStyle(
+                              fontFamily: 'Inter_Medium',
+                              fontSize: 14,
+                              color: AppColors.textGrey,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               if (provider.isLoading) const AppLoaderOverlay(),
             ],
           ),
@@ -696,7 +761,9 @@ class _TaskViewContentState extends State<TaskViewContent> {
     );
   }
 
-  void _showCreateTaskDialog(BuildContext context, TaskProvider provider,{
+  void _showCreateTaskDialog(
+    BuildContext context,
+    TaskProvider provider, {
     Task? task,
   }) {
     final isEdit = task != null;
@@ -776,8 +843,9 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                     height: 30,
                                     width: 30,
                                     decoration: BoxDecoration(
-                                      color: AppColors.appColor
-                                          .withOpacity(.10),
+                                      color: AppColors.appColor.withOpacity(
+                                        .10,
+                                      ),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Center(
@@ -820,9 +888,13 @@ class _TaskViewContentState extends State<TaskViewContent> {
                             final picked = await showDatePicker(
                               context: context,
                               initialDate: provider.selectedTaskDueDate,
-                              firstDate: provider.selectedTaskDueDate.isBefore(DateTime.now())
+                              firstDate:
+                                  provider.selectedTaskDueDate.isBefore(
+                                    DateTime.now(),
+                                  )
                                   ? provider.selectedTaskDueDate
-                                  : DateTime.now(),                              lastDate: DateTime(2100),
+                                  : DateTime.now(),
+                              lastDate: DateTime(2100),
                               builder: (context, child) {
                                 return Theme(
                                   data: Theme.of(context).copyWith(
@@ -920,7 +992,9 @@ class _TaskViewContentState extends State<TaskViewContent> {
                           busy: provider.isCreatingTask,
                           onPrimary: () async {
                             final success = isEdit
-                                ? await provider.updateTaskStatus(taskId: provider.editingTaskId!)
+                                ? await provider.updateTaskStatus(
+                                    taskId: provider.editingTaskId!,
+                                  )
                                 : await provider.createTask();
                             if (!context.mounted) {
                               return;
@@ -929,14 +1003,18 @@ class _TaskViewContentState extends State<TaskViewContent> {
                             if (success) {
                               Navigator.pop(dialogContext);
                               Fluttertoast.showToast(
-                                msg: isEdit ? 'Task updated successfully' : 'Task assigned successfully',                                toastLength: Toast.LENGTH_SHORT,
+                                msg: isEdit
+                                    ? 'Task updated successfully'
+                                    : 'Task assigned successfully',
+                                toastLength: Toast.LENGTH_SHORT,
                                 gravity: ToastGravity.BOTTOM,
                                 backgroundColor: AppColors.appColor,
                                 textColor: Colors.white,
                               );
                             } else {
                               Fluttertoast.showToast(
-                                msg: provider.errorMessage ??
+                                msg:
+                                    provider.errorMessage ??
                                     'Unable to create task',
                                 toastLength: Toast.LENGTH_LONG,
                                 gravity: ToastGravity.BOTTOM,
@@ -1416,7 +1494,6 @@ class TaskCard extends StatelessWidget {
   final List<String> statusList;
   final VoidCallback? onEdit;
 
-
   const TaskCard({
     super.key,
     required this.task,
@@ -1425,7 +1502,7 @@ class TaskCard extends StatelessWidget {
     required this.priorityColor,
     required this.statusLabel,
     required this.statusList,
-    this.onEdit
+    this.onEdit,
   });
 
   @override
@@ -1506,8 +1583,8 @@ class TaskCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (onEdit != null)...[
-                SizedBox(width: 8,),
+              if (onEdit != null) ...[
+                SizedBox(width: 8),
                 InkWell(
                   onTap: onEdit,
                   borderRadius: BorderRadius.circular(6),
@@ -1516,9 +1593,7 @@ class TaskCard extends StatelessWidget {
                     width: 25,
                     decoration: BoxDecoration(
                       color: AppColors.backgroundColor,
-                      border: Border.all(
-                          color: AppColors.appColor
-                      ),
+                      border: Border.all(color: AppColors.appColor),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: const Icon(
@@ -1528,8 +1603,7 @@ class TaskCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ]
-
+              ],
             ],
           ),
           const Padding(
@@ -1657,7 +1731,7 @@ class TaskCard extends StatelessWidget {
                     ? null
                     : () async {
                         final success = await taskProvider.deleteTasks(
-                          leadId: task.id.toString(),
+                          taskId: task.id.toString(),
                         );
                         if (!context.mounted) return;
                         if (success) {
@@ -1694,7 +1768,7 @@ class TaskCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child:  Text(
+                child: Text(
                   'Delete',
                   style: GoogleFonts.manrope(
                     fontSize: 12,
@@ -1815,11 +1889,7 @@ class _TaskMeta extends StatelessWidget {
   final String value;
   final Color? valueColor;
 
-  const _TaskMeta({
-    required this.title,
-    required this.value,
-    this.valueColor,
-  });
+  const _TaskMeta({required this.title, required this.value, this.valueColor});
 
   @override
   Widget build(BuildContext context) {
@@ -1875,9 +1945,7 @@ class SummaryCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: highlight
-              ? const Color(0xFFF0B45A)
-              : const Color(0xFFE6EEF2),
+          color: highlight ? const Color(0xFFF0B45A) : const Color(0xFFE6EEF2),
           width: highlight ? 1.4 : 1,
         ),
       ),

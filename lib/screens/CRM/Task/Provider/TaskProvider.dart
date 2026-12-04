@@ -7,8 +7,7 @@ import 'package:trackora/data/models/Leads_Model.dart';
 import 'package:trackora/data/models/People_model.dart';
 import 'package:trackora/data/models/TaskData_Model.dart';
 
-
-class TaskProvider extends ChangeNotifier{
+class TaskProvider extends ChangeNotifier {
   bool isLoading = false;
   String? errorMessage;
   bool isDeleting = false;
@@ -20,6 +19,7 @@ class TaskProvider extends ChangeNotifier{
   bool isCreatingTask = false;
   String? selectedPersonId;
   String selectedPerson = 'All people';
+
   String get token => GetStorageData.readString(GetStorageData.token) ?? '';
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
@@ -31,11 +31,7 @@ class TaskProvider extends ChangeNotifier{
   String? editingTaskId;
   DateTime selectedTaskDueDate = DateTime.now();
   final GlobalKey<FormState> taskFormKey = GlobalKey<FormState>();
-  final List<String> priorityList = [
-    'LOW',
-    'MEDIUM',
-    'HIGH',
-  ];
+  final List<String> priorityList = ['LOW', 'MEDIUM', 'HIGH'];
 
   Future<void> getTaskSummary({String? assignedToId}) async {
     isLoading = true;
@@ -45,12 +41,15 @@ class TaskProvider extends ChangeNotifier{
     try {
       final personId = assignedToId ?? selectedPersonId;
 
-      final url = Uri.parse(ApiConstants.task).replace(
-        queryParameters: {
-          if (personId != null && personId.isNotEmpty) 'assignedToId': personId,
-          'bucket': selectedBucket,
-        },
-      ).toString();
+      final url = Uri.parse(ApiConstants.task)
+          .replace(
+            queryParameters: {
+              if (personId != null && personId.isNotEmpty)
+                'assignedToId': personId,
+              'bucket': selectedBucket,
+            },
+          )
+          .toString();
       // String url = ApiConstants.task;
       //
       // if (assignedToId != null && assignedToId.isNotEmpty) {
@@ -67,79 +66,59 @@ class TaskProvider extends ChangeNotifier{
           'Accept': 'application/json',
         },
       );
-      debugPrint('TASK SUMMARY STATUS = ${response.statusCode}',);
-      debugPrint('TASK SUMMARY RESPONSE = ${response.data}',);
+      debugPrint('TASK SUMMARY STATUS = ${response.statusCode}');
+      debugPrint('TASK SUMMARY RESPONSE = ${response.data}');
       if (response.statusCode == 200) {
-        taskDataResponse = TaskDataResponse.fromJson(
-          response.data,
-        );
-        debugPrint('TASK SUMMARY LOADED SUCCESSFULLY',);
+        taskDataResponse = TaskDataResponse.fromJson(response.data);
+        debugPrint('TASK SUMMARY LOADED SUCCESSFULLY');
       } else {
         taskDataResponse = null;
 
-        errorMessage =
-            response.statusMessage ??
-                'Unable to fetch task summary';
+        errorMessage = response.statusMessage ?? 'Unable to fetch task summary';
       }
     } on DioException catch (e) {
-      debugPrint(
-        'TASK SUMMARY DIO ERROR = ${e.message}',
-      );
+      debugPrint('TASK SUMMARY DIO ERROR = ${e.message}');
 
-      debugPrint(
-        'TASK SUMMARY STATUS = ${e.response?.statusCode}',
-      );
+      debugPrint('TASK SUMMARY STATUS = ${e.response?.statusCode}');
 
-      debugPrint(
-        'TASK SUMMARY RESPONSE = ${e.response?.data}',
-      );
+      debugPrint('TASK SUMMARY RESPONSE = ${e.response?.data}');
 
       if (e.response != null) {
         errorMessage =
             _messageFromBody(e.response?.data) ??
-                'Unable to fetch task summary';
+            'Unable to fetch task summary';
       } else {
         switch (e.type) {
           case DioExceptionType.connectionTimeout:
-            errorMessage =
-            'Connection timeout. Please try again.';
+            errorMessage = 'Connection timeout. Please try again.';
             break;
 
           case DioExceptionType.sendTimeout:
-            errorMessage =
-            'Request timeout. Please try again.';
+            errorMessage = 'Request timeout. Please try again.';
             break;
 
           case DioExceptionType.receiveTimeout:
-            errorMessage =
-            'Server response timeout. Please try again.';
+            errorMessage = 'Server response timeout. Please try again.';
             break;
 
           case DioExceptionType.connectionError:
-            errorMessage =
-            'No internet connection.';
+            errorMessage = 'No internet connection.';
             break;
 
           case DioExceptionType.cancel:
-            errorMessage =
-            'Request cancelled.';
+            errorMessage = 'Request cancelled.';
             break;
 
           default:
-            errorMessage =
-            'Something went wrong. Please try again.';
+            errorMessage = 'Something went wrong. Please try again.';
         }
       }
 
       taskDataResponse = null;
     } catch (e) {
-      debugPrint(
-        'TASK SUMMARY ERROR = $e',
-      );
+      debugPrint('TASK SUMMARY ERROR = $e');
 
-      errorMessage = e
-          .toString()
-          .replaceFirst('Exception: ', '');
+      errorMessage = e.toString().replaceFirst('Exception: ', '');
 
       taskDataResponse = null;
     } finally {
@@ -158,29 +137,19 @@ class TaskProvider extends ChangeNotifier{
         },
       );
 
-      debugPrint(
-        'PEOPLE STATUS = ${response.statusCode}',
-      );
+      debugPrint('PEOPLE STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'PEOPLE RESPONSE = ${response.data}',
-      );
+      debugPrint('PEOPLE RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        userModel = UserModel.fromJson(
-          response.data,
-        );
+        userModel = UserModel.fromJson(response.data);
 
-        debugPrint(
-          'PEOPLE COUNT = ${userModel?.data.length ?? 0}',
-        );
+        debugPrint('PEOPLE COUNT = ${userModel?.data.length ?? 0}');
       } else {
         userModel = null;
       }
     } catch (e) {
-      debugPrint(
-        'PEOPLE ERROR = $e',
-      );
+      debugPrint('PEOPLE ERROR = $e');
 
       userModel = null;
     } finally {
@@ -204,9 +173,7 @@ class TaskProvider extends ChangeNotifier{
       if (response.statusCode == 200) {
         leadModel = LeadModel.fromJson(response.data);
 
-        debugPrint(
-          'LEADS COUNT = ${leadModel?.data.length ?? 0}',
-        );
+        debugPrint('LEADS COUNT = ${leadModel?.data.length ?? 0}');
       } else {
         leadModel = null;
       }
@@ -252,14 +219,14 @@ class TaskProvider extends ChangeNotifier{
     try {
       final Map<String, dynamic> data = isFullEdit
           ? {
-        'title': titleController.text.trim(),
-        'description': descriptionController.text.trim(),
-        'status': selectedTaskStatus,
-        'priority': selectedTaskPriority,
-        'dueDate': _formatApiDate(selectedTaskDueDate),
-        'assignedToId': selectedTaskAssignedId,
-        if (selectedTaskLeadId != null) 'leadId': selectedTaskLeadId,
-      }
+              'title': titleController.text.trim(),
+              'description': descriptionController.text.trim(),
+              'status': selectedTaskStatus,
+              'priority': selectedTaskPriority,
+              'dueDate': _formatApiDate(selectedTaskDueDate),
+              'assignedToId': selectedTaskAssignedId,
+              if (selectedTaskLeadId != null) 'leadId': selectedTaskLeadId,
+            }
           : {'status': status};
 
       final url = '${ApiConstants.task}/$taskId';
@@ -281,8 +248,7 @@ class TaskProvider extends ChangeNotifier{
         return true;
       }
 
-      errorMessage =
-          _messageFromBody(response.data) ?? 'Unable to update task';
+      errorMessage = _messageFromBody(response.data) ?? 'Unable to update task';
       return false;
     } on DioException catch (e) {
       debugPrint('PATCH TASK ERROR = ${e.response?.data ?? e.message}');
@@ -318,64 +284,51 @@ class TaskProvider extends ChangeNotifier{
     notifyListeners();
   }
 
-  Future<bool> deleteTasks({
-    required String leadId,
-  }) async {
-    if (isDeleting) {
-      return false;
-    }
+  Future<bool> deleteTasks({required String taskId}) async {
+    if (isDeleting) return false;
 
     isDeleting = true;
-    deletingLeadId = leadId;
+    deletingLeadId = taskId;
     errorMessage = null;
-
     notifyListeners();
 
     try {
-      debugPrint('DELETE TASK');
-      debugPrint('LEAD ID = $leadId');
+      debugPrint('DELETE TASK ID = $taskId');
 
       final response = await ApiService().deleteRequest(
-        '${ApiConstants.task}/$leadId',
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        '${ApiConstants.task}/$taskId',
+        headers: {'Authorization': 'Bearer $token'},
       );
-      if (response.statusCode == 200) {
-        debugPrint('Task DELETED SUCCESSFULLY');
 
-        await getLeads();
+      debugPrint('DELETE STATUS = ${response.statusCode}');
 
+      // Some APIs return 200, 204 or 201 for delete
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        // Refresh the TASK list (keeps selected person + bucket filter)
+        await getTaskSummary(assignedToId: selectedPersonId);
         return true;
       }
 
       if (response.data is Map) {
-        final responseData =
-        Map<String, dynamic>.from(response.data);
-
-        errorMessage =
-            responseData['message']?.toString() ??
-                'Unable to delete Task.';
+        errorMessage = _messageFromBody(response.data) ?? 'Unable to delete Task.';
       } else {
         errorMessage = 'Unable to delete Task.';
       }
-
+      return false;
+    } on DioException catch (e) {
+      errorMessage = _messageFromBody(e.response?.data) ?? 'Unable to delete Task.';
       return false;
     } catch (e) {
-      debugPrint(
-        'DELETE Task EXCEPTION = $e',
-      );
-
-      errorMessage = e.toString();
-
+      debugPrint('DELETE TASK EXCEPTION = $e');
+      errorMessage = e.toString().replaceFirst('Exception: ', '');
       return false;
     } finally {
       isDeleting = false;
       deletingLeadId = null;
-
       notifyListeners();
     }
   }
+
   void setTaskAssignedUser(String? value) {
     selectedTaskAssignedId = value;
 
@@ -387,6 +340,7 @@ class TaskProvider extends ChangeNotifier{
 
     notifyListeners();
   }
+
   void resetTaskForm() {
     titleController.clear();
     descriptionController.clear();
@@ -404,12 +358,12 @@ class TaskProvider extends ChangeNotifier{
 
     notifyListeners();
   }
+
   String _formatApiDate(DateTime date) {
     return '${date.year}-'
         '${date.month.toString().padLeft(2, '0')}-'
         '${date.day.toString().padLeft(2, '0')}';
   }
-
 
   Future<bool> createTask() async {
     final form = taskFormKey.currentState;
@@ -437,28 +391,21 @@ class TaskProvider extends ChangeNotifier{
       final Map<String, dynamic> data = {
         'title': titleController.text.trim(),
 
-        'description':
-        descriptionController.text.trim(),
+        'description': descriptionController.text.trim(),
 
         'status': selectedTaskStatus,
 
         'priority': selectedTaskPriority,
 
-        'dueDate':
-        _formatApiDate(selectedTaskDueDate),
+        'dueDate': _formatApiDate(selectedTaskDueDate),
 
-        'assignedToId':
-        selectedTaskAssignedId!.trim(),
+        'assignedToId': selectedTaskAssignedId!.trim(),
       };
 
-      if (selectedTaskLeadId != null &&
-          selectedTaskLeadId!.trim().isNotEmpty) {
-        data['leadId'] =
-            selectedTaskLeadId!.trim();
+      if (selectedTaskLeadId != null && selectedTaskLeadId!.trim().isNotEmpty) {
+        data['leadId'] = selectedTaskLeadId!.trim();
       }
-      debugPrint(
-        'CREATE TASK DATA = $data',
-      );
+      debugPrint('CREATE TASK DATA = $data');
       final response = await ApiService().postRequest(
         ApiConstants.task,
         data: data,
@@ -468,19 +415,11 @@ class TaskProvider extends ChangeNotifier{
           'Content-Type': 'application/json',
         },
       );
-      debugPrint(
-        'CREATE TASK STATUS = ${response.statusCode}',
-      );
-      debugPrint(
-        'CREATE TASK RESPONSE = ${response.data}',
-      );
+      debugPrint('CREATE TASK STATUS = ${response.statusCode}');
+      debugPrint('CREATE TASK RESPONSE = ${response.data}');
       if (response.statusCode == 201) {
-        debugPrint(
-          'TASK CREATED SUCCESSFULLY',
-        );
-        await getTaskSummary(
-          assignedToId: selectedPersonId,
-        );
+        debugPrint('TASK CREATED SUCCESSFULLY');
+        await getTaskSummary(assignedToId: selectedPersonId);
         titleController.clear();
         descriptionController.clear();
 
@@ -498,9 +437,7 @@ class TaskProvider extends ChangeNotifier{
 
         return true;
       }
-      errorMessage =
-          _messageFromBody(response.data) ??
-              'Unable to create task';
+      errorMessage = _messageFromBody(response.data) ?? 'Unable to create task';
 
       isCreatingTask = false;
 
@@ -508,21 +445,14 @@ class TaskProvider extends ChangeNotifier{
 
       return false;
     } on DioException catch (e) {
-      debugPrint(
-        'CREATE TASK DIO ERROR = ${e.message}',
-      );
+      debugPrint('CREATE TASK DIO ERROR = ${e.message}');
 
-      debugPrint(
-        'CREATE TASK STATUS = ${e.response?.statusCode}',
-      );
+      debugPrint('CREATE TASK STATUS = ${e.response?.statusCode}');
 
-      debugPrint(
-        'CREATE TASK RESPONSE = ${e.response?.data}',
-      );
+      debugPrint('CREATE TASK RESPONSE = ${e.response?.data}');
 
       errorMessage =
-          _messageFromBody(e.response?.data) ??
-              'Unable to create task';
+          _messageFromBody(e.response?.data) ?? 'Unable to create task';
 
       isCreatingTask = false;
 
@@ -530,13 +460,9 @@ class TaskProvider extends ChangeNotifier{
 
       return false;
     } catch (e) {
-      debugPrint(
-        'CREATE TASK ERROR = $e',
-      );
+      debugPrint('CREATE TASK ERROR = $e');
 
-      errorMessage = e
-          .toString()
-          .replaceFirst('Exception: ', '');
+      errorMessage = e.toString().replaceFirst('Exception: ', '');
 
       isCreatingTask = false;
 
@@ -562,8 +488,7 @@ class TaskProvider extends ChangeNotifier{
     if (body is Map) {
       final message = body['message'];
 
-      if (message != null &&
-          message.toString().trim().isNotEmpty) {
+      if (message != null && message.toString().trim().isNotEmpty) {
         return message.toString();
       }
     }

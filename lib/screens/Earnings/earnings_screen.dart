@@ -1,26 +1,15 @@
-
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 
 import 'package:trackora/core/storage/local_storage.dart';
-import 'package:trackora/data/models/earnings_model.dart';
 import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/app_dialog.dart';
+import '../../core/widgets/app_loader.dart';
+import '../../core/widgets/workforce_app_bar.dart';
 import 'Provider/earnings_provider.dart';
-
-class EarningsEmployeeOption {
-  final String id;
-  final String name;
-  final String employeeCode;
-
-  EarningsEmployeeOption({
-    required this.id,
-    required this.name,
-    required this.employeeCode,
-  });
-}
 
 class EarningsScreen extends StatefulWidget {
   final List<EarningsEmployeeOption> employees;
@@ -39,28 +28,79 @@ class EarningsScreen extends StatefulWidget {
 }
 
 class _EarningsScreenState extends State<EarningsScreen> {
-  late int selectedYear;
-  late int selectedMonth;
-
-  List<EarningsEmployeeOption> employeeOptions = [];
-
-  final Map<String, EarningsModel> employeeEarnings = {};
-
-  bool isLoadingEmployees = false;
-  bool isLoadingEarnings = false;
-
-  String? employeeLoadError;
+  // ------------------------------------------------------------
+  // ROLE CHECK
+  // ------------------------------------------------------------
 
   bool get isAdminOrHR {
-    final role = (widget.userRole ??
-        GetStorageData.readString(GetStorageData.userType)?.toString() ??
+    final role =
+    (widget.userRole ??
+        GetStorageData.readString(
+          GetStorageData.userType,
+        )?.toString() ??
         '')
         .toUpperCase();
 
     return role == 'ADMIN' || role == 'HR';
   }
 
-  String get monthName {
+  // ------------------------------------------------------------
+  // INIT
+  // ------------------------------------------------------------
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      if (isAdminOrHR) {
+        loadEmployees();
+      }
+    });
+  }
+
+  static String _initials(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty || parts.first == '-') return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }
+
+  // ------------------------------------------------------------
+  // LOAD EMPLOYEES
+  // ------------------------------------------------------------
+
+  Future<void> loadEmployees() async {
+    if (!mounted) return;
+
+    final earningsProvider = context.read<EarningsProvider>();
+    final employeeProvider = context.read<EmployeeProvider>();
+
+    await earningsProvider.loadEmployees(
+      employeeProvider: employeeProvider,
+      employees: widget.employees,
+    );
+  }
+
+  // ------------------------------------------------------------
+  // FORMAT AMOUNT
+  // ------------------------------------------------------------
+
+  String formatAmount(double amount) {
+    return '₹${amount.toStringAsFixed(2)}';
+  }
+
+  // ------------------------------------------------------------
+  // MONTH NAME
+  // ------------------------------------------------------------
+
+  String getMonthName(int month) {
     return [
       'January',
       'February',
@@ -74,168 +114,17 @@ class _EarningsScreenState extends State<EarningsScreen> {
       'October',
       'November',
       'December',
-    ][selectedMonth - 1];
-  }
-
-  @override
-  void initState() {
-    super.initState();
-
-    final now = DateTime.now();
-
-    selectedYear = now.year;
-    selectedMonth = now.month;
-
-    employeeOptions = widget.employees;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      if (isAdminOrHR) {
-        loadEmployees();
-      }
-    });
-  }
-
-  // ------------------------------------------------------------
-  // LOAD EMPLOYEES
-  // ------------------------------------------------------------
-
-  Future<void> loadEmployees() async {
-    if (!mounted) return;
-
-    setState(() {
-      isLoadingEmployees = true;
-      employeeLoadError = null;
-      employeeEarnings.clear();
-    });
-
-    try {
-      if (widget.employees.isNotEmpty) {
-        employeeOptions = widget.employees;
-      } else {
-        final employeeProvider = context.read<EmployeeProvider>();
-
-        await employeeProvider.getEmployees();
-
-        if (!mounted) return;
-
-        final employees = employeeProvider.employeeResponse?.data ?? [];
-
-        employeeOptions = employees
-            .where(
-              (employee) =>
-          employee.id != null && employee.id!.isNotEmpty,
-        )
-            .map(
-              (employee) => EarningsEmployeeOption(
-            id: employee.id!,
-            name: employee.user?.name ?? 'Unknown Employee',
-            employeeCode: employee.employeeCode ?? '-',
-          ),
-        )
-            .toList();
-
-        if (employeeOptions.isEmpty) {
-          employeeLoadError =
-              employeeProvider.errorMessage ?? 'No employees found.';
-        }
-      }
-
-      if (mounted) {
-        setState(() {});
-      }
-
-      if (employeeOptions.isNotEmpty) {
-        await loadAllEmployeeEarnings();
-      }
-    } catch (e) {
-      debugPrint('LOAD EMPLOYEES ERROR: $e');
-
-      employeeLoadError = 'Unable to load employees. Please try again.';
-    } finally {
-      if (mounted) {
-        setState(() {
-          isLoadingEmployees = false;
-        });
-      }
-    }
-  }
-
-  // ------------------------------------------------------------
-  // LOAD EACH EMPLOYEE'S OVERTIME DATA
-  // ------------------------------------------------------------
-
-  Future<void> loadAllEmployeeEarnings() async {
-    if (!mounted) return;
-
-    setState(() {
-      isLoadingEarnings = true;
-      employeeEarnings.clear();
-    });
-
-    try {
-      final provider = context.read<EarningsProvider>();
-
-      for (final employee in employeeOptions) {
-        if (!mounted) return;
-
-        final success = await provider.fetchEarnings(
-          employeeId: employee.id,
-          year: selectedYear,
-          month: selectedMonth,
-        );
-
-        if (!mounted) return;
-
-        if (success && provider.earnings != null) {
-          employeeEarnings[employee.id] = provider.earnings!;
-        }
-
-        if (mounted) {
-          setState(() {});
-        }
-      }
-    } catch (e) {
-      debugPrint('LOAD EMPLOYEE OVERTIME ERROR: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          isLoadingEarnings = false;
-        });
-      }
-    }
-  }
-
-  // ------------------------------------------------------------
-  // CHANGE MONTH / YEAR
-  // ------------------------------------------------------------
-
-  Future<void> changePeriod({int? month, int? year}) async {
-    setState(() {
-      if (month != null) selectedMonth = month;
-      if (year != null) selectedYear = year;
-    });
-
-    await loadAllEmployeeEarnings();
-  }
-
-  // ------------------------------------------------------------
-  // FORMAT AMOUNT
-  // ------------------------------------------------------------
-
-  String formatAmount(double amount) {
-    return '₹${amount.toStringAsFixed(2)}';
+    ][month - 1];
   }
 
   // ------------------------------------------------------------
   // UPDATE OVERTIME DIALOG
   // ------------------------------------------------------------
 
-  Future<void> showOvertimeDialog(
-      EarningsEmployeeOption employee,
-      ) async {
-    final earnings = employeeEarnings[employee.id];
+  Future<void> showOvertimeDialog(EarningsEmployeeOption employee) async {
+    final provider = context.read<EarningsProvider>();
+
+    final earnings = provider.employeeEarnings[employee.id];
 
     final result = await showDialog<bool>(
       context: context,
@@ -245,8 +134,8 @@ class _EarningsScreenState extends State<EarningsScreen> {
           employee: employee,
           initialHours: earnings?.period?.overtimeHours ?? 0,
           overtimeRate: earnings?.employee?.overtimeRatePerHour ?? 0,
-          year: selectedYear,
-          month: selectedMonth,
+          year: provider.selectedYear,
+          month: provider.selectedMonth,
           formatAmount: formatAmount,
         );
       },
@@ -254,113 +143,104 @@ class _EarningsScreenState extends State<EarningsScreen> {
 
     if (!mounted || result != true) return;
 
-    final provider = context.read<EarningsProvider>();
-
-    if (provider.earnings != null) {
-      setState(() {
-        employeeEarnings[employee.id] = provider.earnings!;
-      });
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Overtime updated successfully'),
-        backgroundColor: Colors.green,
-      ),
+    Fluttertoast.showToast(
+      msg: 'Overtime updated successfully',
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: AppColors.appColor,
+      textColor: Colors.white,
     );
   }
 
   // ------------------------------------------------------------
-  // MAIN SCREEN
+  // BUILD
   // ------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
-      appBar: AppBar(
-        title: const Text(
-          'Overtime Management',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xff172033),
-        elevation: 0,
-      ),
-      body: !isAdminOrHR
-          ? const Center(
-        child: Text(
-          'You do not have permission to manage overtime.',
-        ),
-      )
-          : RefreshIndicator(
-        onRefresh: loadEmployees,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Employee List',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xff172033),
-                    ),
-                  ),
-                ),
-                Text(
-                  '${employeeOptions.length} Employees',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xff6B7280),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            if (isLoadingEmployees)
-              const Padding(
-                padding: EdgeInsets.all(35),
-                child: Center(
-                  child: CircularProgressIndicator(),
+    return Consumer<EarningsProvider>(
+      builder: (context, provider, child) {
+        return Scaffold(
+          backgroundColor: const Color(0xffF5F7FA),
+
+          appBar: WorkforceAppBar(
+            title: 'Overtime Management',
+            onTap: null,
+            showAction: false,
+          ),
+
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              !isAdminOrHR
+                  ? const Center(
+                child: Text(
+                  'You do not have permission to manage overtime.',
                 ),
               )
-            else if (employeeOptions.isEmpty)
-              _buildEmptyState()
-            else ...[
-                if (isLoadingEarnings)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 14),
-                    child: LinearProgressIndicator(),
-                  ),
-                ...employeeOptions.map(
-                      (employee) => Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: _buildEmployeeCard(employee),
-                  ),
+                  : RefreshIndicator(
+                onRefresh: loadEmployees,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Employee List',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xff172033),
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${provider.employeeOptions.length} Employees',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xff6B7280),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    ...provider.employeeOptions.map(
+                          (employee) => Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: _buildEmployeeCard(employee, provider),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-          ],
-        ),
-      ),
+              ),
+
+              // BODY ONLY LOADING OVERLAY
+              if (provider.isLoadingEmployees)
+                const Positioned.fill(
+                  child: AppLoaderOverlay(),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  // ------------------------------------------------------------
   // EMPLOYEE CARD
-  // ------------------------------------------------------------
-
-  Widget _buildEmployeeCard(EarningsEmployeeOption employee) {
-    final earnings = employeeEarnings[employee.id];
+  Widget _buildEmployeeCard(
+      EarningsEmployeeOption employee,
+      EarningsProvider provider,
+      ) {
+    final earnings = provider.employeeEarnings[employee.id];
 
     final overtimeHours = earnings?.period?.overtimeHours ?? 0;
     final overtimeRate = earnings?.employee?.overtimeRatePerHour ?? 0;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(15),
       decoration: _cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,14 +250,18 @@ class _EarningsScreenState extends State<EarningsScreen> {
               Container(
                 height: 46,
                 width: 46,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: const Color(0xffEAF3FC),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(22),
                 ),
-                child: const Icon(
-                  Icons.person_rounded,
-                  color: Color(0xff2675B8),
-                  size: 25,
+                child: Text(
+                  _initials(employee.name),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xff2675B8),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -408,9 +292,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: const Color(0xffF8FAFC),
               borderRadius: BorderRadius.circular(12),
@@ -433,80 +317,27 @@ class _EarningsScreenState extends State<EarningsScreen> {
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
-            child: Consumer<EarningsProvider>(
-              builder: (context, provider, child) {
-                return ElevatedButton.icon(
-                  onPressed: provider.isUpdatingOvertime
-                      ? null
-                      : () => showOvertimeDialog(employee),
-                  icon: const Icon(Icons.edit_rounded, size: 18),
-                  label: const Text('Update Overtime'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xff2675B8),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                );
-              },
+            child: ElevatedButton.icon(
+              onPressed: provider.isUpdatingOvertime
+                  ? null
+                  : () => showOvertimeDialog(employee),
+              icon: const Icon(Icons.edit_rounded, size: 18),
+              label: const Text('Update Overtime'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.appColor,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
             ),
           ),
         ],
       ),
     );
   }
-
-  // ------------------------------------------------------------
-  // EMPTY STATE
-  // ------------------------------------------------------------
-
-  Widget _buildEmptyState() {
-    return Container(
-      margin: const EdgeInsets.only(top: 30),
-      padding: const EdgeInsets.all(24),
-      decoration: _cardDecoration(),
-      child: Column(
-        children: [
-          const Icon(
-            Icons.people_outline_rounded,
-            size: 55,
-            color: Colors.grey,
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'No Employees Found',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Color(0xff172033),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            employeeLoadError ?? 'No employee records available.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.grey,
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: loadEmployees,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ------------------------------------------------------------
-  // COMMON INFO ROW
-  // ------------------------------------------------------------
 
   Widget _infoRow(
       String title,
@@ -540,16 +371,12 @@ class _EarningsScreenState extends State<EarningsScreen> {
     );
   }
 
-  // ------------------------------------------------------------
   // CARD DECORATION
-  // ------------------------------------------------------------
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(
-        color: const Color(0xffE9EDF2),
-      ),
+      border: Border.all(color: const Color(0xffE9EDF2)),
       boxShadow: [
         BoxShadow(
           color: Colors.black.withValues(alpha: 0.025),
@@ -594,9 +421,7 @@ class _OvertimeDialogState extends State<_OvertimeDialog> {
   void initState() {
     super.initState();
 
-    controller = TextEditingController(
-      text: widget.initialHours.toString(),
-    );
+    controller = TextEditingController(text: widget.initialHours.toString());
   }
 
   @override
@@ -604,6 +429,10 @@ class _OvertimeDialogState extends State<_OvertimeDialog> {
     controller.dispose();
     super.dispose();
   }
+
+  // ------------------------------------------------------------
+  // UPDATE OVERTIME
+  // ------------------------------------------------------------
 
   Future<void> updateOvertime(
       BuildContext dialogContext,
@@ -613,9 +442,7 @@ class _OvertimeDialogState extends State<_OvertimeDialog> {
 
     if (hours == null || hours < 0) {
       ScaffoldMessenger.of(dialogContext).showSnackBar(
-        const SnackBar(
-          content: Text('Enter valid overtime hours'),
-        ),
+        const SnackBar(content: Text('Enter valid overtime hours')),
       );
       return;
     }
@@ -634,14 +461,16 @@ class _OvertimeDialogState extends State<_OvertimeDialog> {
     } else {
       ScaffoldMessenger.of(dialogContext).showSnackBar(
         SnackBar(
-          content: Text(
-            provider.errorMessage ?? 'Failed to update overtime',
-          ),
+          content: Text(provider.errorMessage ?? 'Failed to update overtime'),
           backgroundColor: Colors.red,
         ),
       );
     }
   }
+
+  // ------------------------------------------------------------
+  // BUILD
+  // ------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -690,9 +519,7 @@ class _OvertimeDialogState extends State<_OvertimeDialog> {
                 ),
                 decoration: appDialogFieldDecoration(
                   hint: 'Enter overtime hours',
-                ).copyWith(
-                  suffixText: 'Hours',
-                ),
+                ).copyWith(suffixText: 'Hours'),
               ),
               const SizedBox(height: 12),
               Text(
