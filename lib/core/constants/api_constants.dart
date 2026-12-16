@@ -2,6 +2,7 @@ class ApiConstants {
   static const String baseurl = "https://crm.200.97.163.242.sslip.io/api";
 
   static const String login = "/auth/login";
+  static const String dashboard = "/auth/login";
   static const String registerTenant = "/auth/register-tenant";
   static const String tasks = "/tasks";
   static const String earnings = "/earnings";
