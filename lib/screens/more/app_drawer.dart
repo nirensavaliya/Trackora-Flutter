@@ -22,6 +22,7 @@ import 'package:trackora/screens/thoughts/daily_thoughts_screen.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/constants/api_service.dart';
 import '../Earnings/earnings_screen.dart';
+import '../helpdesk/helpdesk_screen.dart';
 
 class AppDrawer extends StatelessWidget {
   final VoidCallback? onChildScreenClosed;
@@ -283,6 +284,38 @@ class AppDrawer extends StatelessWidget {
                             builder: (context) => CrmScreen(
                               onChildScreenClosed: onChildScreenClosed,
                             ),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
+                    _DrawerTile(
+                      icon: Icons.forum_rounded,
+                      title: 'Wall',
+                      subtitle: 'Company posts and announcements',
+                      onTap: () {
+                        Navigator.pop(context);
+
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.wall,
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
+
+                    _DrawerTile(
+                      icon: Icons.support_agent_rounded,
+                      title: 'Helpdesk',
+                      subtitle: 'HR, payroll and IT support tickets',
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const HelpdeskScreen(),
                           ),
                         ).then((_) {
                           onChildScreenClosed?.call();

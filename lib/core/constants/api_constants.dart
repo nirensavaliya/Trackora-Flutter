@@ -6,6 +6,8 @@ class ApiConstants {
   static const String dashboard = "/reports/dashboard";
   static const String homeDashboard = "/dashboard";
   static const String registerTenant = "/auth/register-tenant";
+  static const String forgetPassword = "/auth/forget-password";
+  static const String changePassword = '/auth/change-password';
   static const String tasks = "/tasks";
   static const String earnings = "/earnings";
   static const String overtime = "/earnings/overtime";
@@ -29,6 +31,10 @@ class ApiConstants {
   static const String attendance = "/attendance";
   static const String employees = "/employees";
   static const String deals = "/deals";
+  static const String myProfile = "/me/basic-details";
+  static const String upload = "/aws/upload";
+
+
   static const String attendanceMuster = '/attendance/muster';
   static const String roster = '/roster';
   static const String shifts = '/shifts';

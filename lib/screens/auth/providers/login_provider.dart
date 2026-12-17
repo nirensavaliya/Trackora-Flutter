@@ -20,9 +20,13 @@ class LoginProvider extends ChangeNotifier {
   final clientCode = TextEditingController(text: 'G123');
   final email = TextEditingController(text: 'admin@gelai.com');
   final password = TextEditingController();
+  final forgotPasswordEmail = TextEditingController();
+
 
   bool obscure = true;
   bool isLoading = false;
+  bool isForgotPasswordLoading = false;
+
   String? errorMessage;
   LoginRole selectedRole = LoginRole.admin;
 
@@ -134,13 +138,13 @@ class LoginProvider extends ChangeNotifier {
         final data = Map<String, dynamic>.from(body['data'] as Map);
         debugPrint('LOGIN DATA KEYS: ${data.keys.toList()}');
         final token = (data['token'] ??
-                data['access_token'] ??
-                data['accessToken'])
+            data['access_token'] ??
+            data['accessToken'])
             ?.toString() ??
             '';
         final refreshToken = (data['refresh_token'] ??
-                data['refreshToken'] ??
-                data['refresh'])
+            data['refreshToken'] ??
+            data['refresh'])
             ?.toString() ??
             '';
         debugPrint(
@@ -210,11 +214,69 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> forgotPassword(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+
+    final validationError = validateEmail(forgotPasswordEmail.text);
+
+    if (validationError != null) {
+      Fluttertoast.showToast(
+        msg: validationError,
+        backgroundColor: Colors.red.shade700,
+        textColor: Colors.white,
+      );
+      return;
+    }
+
+    isForgotPasswordLoading = true;
+    notifyListeners();
+
+    try {
+      final response = await ApiService().postRequest(
+        ApiConstants.forgetPassword,
+        data: {
+          'email': forgotPasswordEmail.text.trim(),
+        },
+      );
+
+      final body = response.data;
+
+      final success = response.statusCode != null &&
+          response.statusCode! >= 200 &&
+          response.statusCode! < 300 &&
+          (body is! Map || body['success'] != false);
+
+      Fluttertoast.showToast(
+        msg: success
+            ? (body is Map
+            ? body['message']?.toString() ??
+            'Password reset instructions sent successfully.'
+            : 'Password reset instructions sent successfully.')
+            : _messageFromBody(body) ??
+            'Unable to send reset instructions.',
+        backgroundColor:
+        success ? AppColors.appColor : Colors.red.shade700,
+        textColor: Colors.white,
+        toastLength: Toast.LENGTH_LONG,
+      );
+    } catch (e) {
+      Fluttertoast.showToast(
+        msg: e.toString().replaceFirst('Exception: ', ''),
+        backgroundColor: Colors.red.shade700,
+        textColor: Colors.white,
+        toastLength: Toast.LENGTH_LONG,
+      );
+    } finally {
+      isForgotPasswordLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> _resetFaceIfUserChanged(String newUserId) async {
     final previousUserId =
-        GetStorageData.readString(GetStorageData.userId)?.toString();
+    GetStorageData.readString(GetStorageData.userId)?.toString();
     final registeredFor =
-        GetStorageData.readString(GetStorageData.faceRegisteredUserId)?.toString();
+    GetStorageData.readString(GetStorageData.faceRegisteredUserId)?.toString();
     final sameUser = previousUserId != null &&
         previousUserId.isNotEmpty &&
         previousUserId == newUserId &&

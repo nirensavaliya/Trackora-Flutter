@@ -20,18 +20,25 @@ import 'package:trackora/screens/leave/leave_screen.dart';
 import 'package:trackora/screens/Report/Report_View.dart';
 
 import '../screens/Earnings/earnings_screen.dart';
+import '../screens/Setting/profile/my_profile_view.dart';
+import '../screens/auth/change_password/change_password_screen.dart';
+import '../screens/auth/change_password/providers/change_password_provider.dart';
+import '../screens/auth/forgot_password/forgot_password_screen.dart';
 import '../screens/notifications/notifications_screen.dart';
 import '../screens/auth/login/login_screen.dart';
 import '../screens/auth/providers/login_provider.dart';
 import '../screens/auth/providers/sign_up_provider.dart';
 import '../screens/auth/signup/sign_up_screen.dart';
 import '../screens/face-verify/face_verify_screen.dart';
+import '../screens/helpdesk/helpdesk_screen.dart';
 import '../screens/splash/splash_screen.dart';
+import '../screens/wall/wall_screen.dart';
 
 class AppRoutes {
   static const String splashScreen = "/";
   static const String homeScreen = "/HomeScreen";
   static const String loginScreen = "/LoginScreen";
+  static const String forgotPassword = "/ForgotPassword";
   static const String signUpScreen = "/SignUpScreen";
   static const String faceVerify = '/faceVerify';
   static const String onboarding = "/OnBoardingView";
@@ -46,6 +53,10 @@ class AppRoutes {
   static const String contact = '/Contact';
   static const String deals = '/Deals';
   static const String setting = '/SettingView';
+  static const String changePassword = '/ChangePassword';
+  static const String myProfile = '/my-profile';
+  static const String wall = '/WallScreen';
+  static const String helpdesk = '/Helpdesk';
   static const String notifications = '/NotificationsScreen';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -68,6 +79,13 @@ class AppRoutes {
           ),
         );
 
+      case AppRoutes.forgotPassword:
+        return MaterialPageRoute(
+          builder: (_) => ChangeNotifierProvider(
+            create: (_) => LoginProvider(),
+            child: const ForgotPasswordScreen(),
+          ),
+        );
       case signUpScreen:
         return MaterialPageRoute(
           builder: (_) => ChangeNotifierProvider(
@@ -76,6 +94,15 @@ class AppRoutes {
           ),
         );
 
+      case wall:
+        return MaterialPageRoute(
+          builder: (_) => const WallScreen(),
+        );
+
+      case helpdesk:
+        return MaterialPageRoute(
+          builder: (_) => const HelpdeskScreen(),
+        );
       case attendance:
         // AttendanceProvider already global; screen loads in initState
         return MaterialPageRoute(builder: (_) => const AttendanceScreen());
@@ -141,7 +168,7 @@ class AppRoutes {
         );
 
       case deals:
-      // ReportProvider already global; ReportView.initState → initialize
+        // ReportProvider already global; ReportView.initState → initialize
         return MaterialPageRoute(builder: (_) => const DealsScreen());
 
       case notifications:
@@ -153,6 +180,19 @@ class AppRoutes {
             context.read<SettingProvider>().getMeApi();
             return const SettingView();
           },
+        );
+
+      case AppRoutes.myProfile:
+        return MaterialPageRoute(
+          builder: (_) => const MyProfileView(),
+        );
+
+      case AppRoutes.changePassword:
+        return MaterialPageRoute(
+          builder: (_) => ChangeNotifierProvider(
+            create: (_) => ChangePasswordProvider(),
+            child: const ChangePasswordScreen(),
+          ),
         );
 
       default:
