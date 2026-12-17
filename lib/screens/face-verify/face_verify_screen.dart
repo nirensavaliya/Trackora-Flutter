@@ -178,7 +178,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
         pageBuilder: (_, __, ___) => PunchInSuccessScreen(
           time: _formatTime(now),
           date: _formatDate(now),
-          location: FaceVerifyProvider.punchLocationLabel,
+          location: context.read<FaceVerifyProvider>().punchLocationLabel,
           isPunchOut: !forPunchIn,
         ),
         transitionDuration: const Duration(milliseconds: 350),

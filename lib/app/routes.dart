@@ -20,6 +20,7 @@ import 'package:trackora/screens/leave/leave_screen.dart';
 import 'package:trackora/screens/Report/Report_View.dart';
 
 import '../screens/Earnings/earnings_screen.dart';
+import '../screens/notifications/notifications_screen.dart';
 import '../screens/auth/login/login_screen.dart';
 import '../screens/auth/providers/login_provider.dart';
 import '../screens/auth/providers/sign_up_provider.dart';
@@ -45,6 +46,7 @@ class AppRoutes {
   static const String contact = '/Contact';
   static const String deals = '/Deals';
   static const String setting = '/SettingView';
+  static const String notifications = '/NotificationsScreen';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -141,6 +143,9 @@ class AppRoutes {
       case deals:
       // ReportProvider already global; ReportView.initState → initialize
         return MaterialPageRoute(builder: (_) => const DealsScreen());
+
+      case notifications:
+        return MaterialPageRoute(builder: (_) => const NotificationsScreen());
 
       case setting:
         return MaterialPageRoute(

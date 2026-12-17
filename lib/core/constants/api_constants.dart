@@ -2,7 +2,9 @@ class ApiConstants {
   static const String baseurl = "https://crm.200.97.163.242.sslip.io/api";
 
   static const String login = "/auth/login";
-  static const String dashboard = "/auth/login";
+  static const String generateAccessToken = "/auth/generate-access-token";
+  static const String dashboard = "/reports/dashboard";
+  static const String homeDashboard = "/dashboard";
   static const String registerTenant = "/auth/register-tenant";
   static const String tasks = "/tasks";
   static const String earnings = "/earnings";
@@ -27,10 +29,18 @@ class ApiConstants {
   static const String attendance = "/attendance";
   static const String employees = "/employees";
   static const String deals = "/deals";
-
-
+  static const String attendanceMuster = '/attendance/muster';
+  static const String roster = '/roster';
+  static const String shifts = '/shifts';
+  static const String attendanceRequests = '/attendance-requests';
+  static const String notifications = '/me/notifications';
+  static const String notificationsRead = '/me/notifications/read';
+  static const String crmReports = '/crm/reports';
+  static const String logout = "/auth/logout";
 
   static String leaveRequestCancel(String id) => "/leave/requests/$id/cancel";
+  static String attendanceRequestCancel(String id) =>
+      "/attendance-requests/$id/cancel";
   static String leaveRequestApprove(String id) => "/leave/requests/$id/approve";
   static String leaveRequestReject(String id) => "/leave/requests/$id/reject";
 }

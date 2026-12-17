@@ -15,8 +15,12 @@ import 'package:trackora/screens/splash/providers/splash_provider.dart';
 import 'package:trackora/screens/splash/splash_screen.dart';
 
 import '../screens/Earnings/Provider/earnings_provider.dart';
+import '../screens/attendance/Provider/attendace_request_provider.dart';
+import '../screens/attendance/Provider/muster_provider.dart';
+import '../screens/attendance/Provider/roster_provider.dart';
 import '../screens/deals/Provider/DealsProvider.dart';
 import '../screens/home/providers/home_provider.dart';
+import '../screens/notifications/providers/notification_provider.dart';
 import '../screens/leave/providers/leave_provider.dart';
 import '../screens/leave/providers/leave_types_provider.dart';
 
@@ -29,8 +33,12 @@ class TrackoraApp extends StatelessWidget {
       providers: [
         // App / session
         ChangeNotifierProvider(create: (_) => SplashProvider()..init()),
-        ChangeNotifierProvider(create: (_) => HomeProvider()),
 
+        ChangeNotifierProvider(create: (_) => HomeProvider()),
+        ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        ChangeNotifierProvider(create: (_) => MusterProvider()),
+        ChangeNotifierProvider(create: (_) => RosterProvider()),
+        ChangeNotifierProvider(create: (_) => AttendanceRequestProvider()),
         // Core modules — create only; load data in screen/drawer (after login)
         ChangeNotifierProvider(create: (_) => LeaveProvider()),
         ChangeNotifierProvider(create: (_) => LeaveTypesProvider()),

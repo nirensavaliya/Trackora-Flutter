@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/utills/punch_location.dart';
 
 enum SplashStatus { loading, goToOnboarding, goToLogin, goToDashboard }
 
@@ -10,7 +11,10 @@ class SplashProvider extends ChangeNotifier {
   bool _didNavigate = false;
 
   Future<void> init() async {
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.wait([
+      Future.delayed(const Duration(seconds: 3)),
+      requestLocationPermission(),
+    ]);
 
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
 

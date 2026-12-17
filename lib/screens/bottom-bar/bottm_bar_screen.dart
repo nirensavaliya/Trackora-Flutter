@@ -6,9 +6,10 @@ import 'package:trackora/screens/Report/Report_View.dart';
 import 'package:trackora/screens/attendance/attendance_screen.dart';
 
 import '../../core/constants/app_images.dart';
+import '../../app/routes.dart';
 import '../home/home_screen.dart';
-import '../home/providers/home_provider.dart';
 import '../more/app_drawer.dart';
+import '../notifications/providers/notification_provider.dart';
 import '../tasks/tasks_screen.dart';
 
 class BottomBarScreen extends StatefulWidget {
@@ -26,6 +27,14 @@ class BottomBarScreen extends StatefulWidget {
 
 class _BottomBarScreenState extends State<BottomBarScreen> {
   int index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<NotificationProvider>().load();
+    });
+  }
 
   final pages = [
     const HomeScreen(),
@@ -227,7 +236,7 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final home = context.watch<HomeProvider>();
+    final unread = context.watch<NotificationProvider>().unreadCount;
 
     return AppBar(
       backgroundColor: Colors.white,
@@ -301,7 +310,9 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
-          onPressed: () {},
+          onPressed: () {
+            Navigator.pushNamed(context, AppRoutes.notifications);
+          },
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -310,7 +321,7 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
                 color: _HomeStyle.muted,
                 size: 24,
               ),
-              if (home.notificationCount > 0)
+              if (unread > 0)
                 Positioned(
                   right: 0,
                   top: -1,

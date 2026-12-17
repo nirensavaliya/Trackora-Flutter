@@ -7,6 +7,7 @@ class GetStorageData {
   static String loginData = "LoginData";
   static String userId = "userId";
   static String token = "token";
+  static String refreshToken = "refreshToken";
   static String isOtpVerified = "isOtpVerified";
   static String companyCode = "CompanyCode";
   static String userType = "isUser";

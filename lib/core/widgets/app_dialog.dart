@@ -171,6 +171,9 @@ class AppDialogActions extends StatelessWidget {
               disabledBackgroundColor: primaryColor.withValues(alpha: 0.6),
               elevation: 0,
               minimumSize: const Size.fromHeight(46),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+              alignment: Alignment.center,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -186,7 +189,8 @@ class AppDialogActions extends StatelessWidget {
                   )
                 : Text(
                     primaryLabel,
-                    style: const TextStyle(fontFamily: 'Inter_SemiBold'),
+                    style: const TextStyle(fontFamily: 'Inter_SemiBold',  fontSize: 14,
+                      height: 1.2,),
                   ),
           ),
         ),

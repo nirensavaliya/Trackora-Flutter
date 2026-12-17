@@ -6,6 +6,7 @@ import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/api_service.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/data/models/employee_model.dart';
+import 'package:trackora/data/models/home_dashboard_model.dart';
 import 'package:trackora/data/models/leave_balance_model.dart';
 import 'package:trackora/data/models/leave_model.dart';
 
@@ -13,7 +14,6 @@ enum DayPeriod { morning, afternoon, evening }
 
 class HomeProvider extends ChangeNotifier {
   String userName = '';
-  int notificationCount = 3;
   bool isPunchedIn = false;
   DateTime? punchedInAt;
   DateTime? punchedOutAt;
@@ -30,6 +30,19 @@ class HomeProvider extends ChangeNotifier {
   List<LeaveModel> recentLeaves = [];
   List<Employee> employees = [];
   int teamPunchedInCount = 0;
+  int dashboardPresent = 0;
+  int dashboardTracked = 0;
+  int dashboardLate = 0;
+  int dashboardNotIn = 0;
+  int dashboardOnLeave = 0;
+  int dashboardPendingTotal = 0;
+  int dashboardWaitingOnMe = 0;
+  int dashboardHeadcount = 0;
+  int dashboardJoinersThisMonth = 0;
+  num dashboardAttritionPercent = 0;
+  List<OnLeaveTodayPerson> onLeaveToday = [];
+  List<HomeHoliday> holidays = [];
+  List<HomeHoliday> upcomingHolidays = [];
 
   String get userRole =>
       (GetStorageData.readString(GetStorageData.userType) ?? '')
@@ -134,12 +147,14 @@ class HomeProvider extends ChangeNotifier {
       loadEarnings(),
       loadLeaveBalances(),
       loadRecentLeaves(),
+      loadHomeDashboard(),
     ];
     if (showPunchCard) {
       futures.add(loadTodayAttendance());
     }
     if (isManager) {
       futures.add(loadEmployees());
+      futures.add(loadDashboard());
     }
     if (isAdmin) {
       futures.add(loadTeamPunchedInToday());
@@ -162,6 +177,19 @@ class HomeProvider extends ChangeNotifier {
     recentLeaves = [];
     employees = [];
     teamPunchedInCount = 0;
+    dashboardPresent = 0;
+    dashboardTracked = 0;
+    dashboardLate = 0;
+    dashboardNotIn = 0;
+    dashboardOnLeave = 0;
+    dashboardPendingTotal = 0;
+    dashboardWaitingOnMe = 0;
+    dashboardHeadcount = 0;
+    dashboardJoinersThisMonth = 0;
+    dashboardAttritionPercent = 0;
+    onLeaveToday = [];
+    holidays = [];
+    upcomingHolidays = [];
     _clock?.cancel();
     _clock = null;
     notifyListeners();
@@ -209,6 +237,8 @@ class HomeProvider extends ChangeNotifier {
   }
 
   String get netPayText => _formatInr(netPay);
+
+  int _asInt(dynamic value) => int.tryParse('$value') ?? 0;
 
   String _formatInr(num amount) {
     final n = amount.round();
@@ -371,6 +401,116 @@ class HomeProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('HOME EMPLOYEES ERROR: $e');
+    }
+  }
+
+  List<HomeHoliday> _upcomingFrom(List<HomeHoliday> source) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final items = source.where((holiday) {
+      final parsed = holiday.parsedDate;
+      if (parsed == null) return false;
+      final day = DateTime(parsed.year, parsed.month, parsed.day);
+      return !day.isBefore(today);
+    }).toList();
+    items.sort((a, b) => a.parsedDate!.compareTo(b.parsedDate!));
+    return items;
+  }
+
+  Future<void> loadHomeDashboard() async {
+    try {
+      final headers = _authHeaders();
+      if (headers == null) return;
+      final response = await ApiService().getRequest(
+        ApiConstants.homeDashboard,
+        headers: headers,
+      );
+      final body = response.data;
+      debugPrint('HOME DASHBOARD ROLE: $userRole');
+      debugPrint('HOME DASHBOARD STATUS: ${response.statusCode}');
+      debugPrint('HOME DASHBOARD BODY: $body');
+      if (body is! Map || body['data'] is! Map) return;
+      if (body['success'] == false) return;
+
+      final parsed = HomeDashboardData.fromJson(
+        Map<String, dynamic>.from(body['data'] as Map),
+      );
+      onLeaveToday = parsed.onLeaveToday;
+      holidays = parsed.holidays;
+      upcomingHolidays = _upcomingFrom(holidays);
+      debugPrint(
+        'HOME DASHBOARD ON LEAVE TODAY: '
+        '${onLeaveToday.map((e) => '${e.name} (${e.leaveDuration})').join(', ')}',
+      );
+      debugPrint(
+        'HOME DASHBOARD UPCOMING HOLIDAYS: '
+        '${upcomingHolidays.map((e) => '${e.date} ${e.name}').join(', ')}',
+      );
+      notifyListeners();
+    } catch (e) {
+      debugPrint('HOME DASHBOARD ERROR: $e');
+    }
+  }
+
+  Future<void> loadDashboard() async {
+    if (!isManager) return;
+    try {
+      final headers = _authHeaders();
+      if (headers == null) return;
+      final response = await ApiService().getRequest(
+        ApiConstants.dashboard,
+        headers: headers,
+      );
+      final body = response.data;
+      debugPrint('DASHBOARD ROLE: $userRole');
+      debugPrint('DASHBOARD STATUS: ${response.statusCode}');
+      debugPrint('DASHBOARD BODY: $body');
+      if (body is! Map || body['success'] != true || body['data'] is! Map) {
+        return;
+      }
+      final data = Map<String, dynamic>.from(body['data'] as Map);
+      final today = data['today'] is Map
+          ? Map<String, dynamic>.from(data['today'] as Map)
+          : <String, dynamic>{};
+      final approvals = data['approvals'] is Map
+          ? Map<String, dynamic>.from(data['approvals'] as Map)
+          : <String, dynamic>{};
+      final attrition = data['attrition'] is Map
+          ? Map<String, dynamic>.from(data['attrition'] as Map)
+          : <String, dynamic>{};
+
+      dashboardPresent = _asInt(today['present']);
+      dashboardTracked = _asInt(today['tracked']);
+      dashboardLate = _asInt(today['late']);
+      dashboardNotIn = _asInt(today['notIn']);
+      dashboardOnLeave = _asInt(today['onLeave']);
+      dashboardPendingTotal = _asInt(approvals['pendingTotal']);
+      dashboardWaitingOnMe = _asInt(approvals['waitingOnMe']);
+      dashboardHeadcount = _asInt(data['headcount']);
+      dashboardJoinersThisMonth = _asInt(data['joinersThisMonth']);
+      dashboardAttritionPercent =
+          num.tryParse('${attrition['rolling12MonthsPercent']}') ?? 0;
+
+      debugPrint(
+        'DASHBOARD BOX Present today: $dashboardPresent/$dashboardTracked · '
+        '$dashboardLate late · $dashboardNotIn not punched in',
+      );
+      debugPrint(
+        'DASHBOARD BOX On leave today: $dashboardOnLeave · '
+        '$dashboardPendingTotal leave request(s) pending',
+      );
+      debugPrint(
+        'DASHBOARD BOX Waiting on you: $dashboardWaitingOnMe · '
+        '$dashboardPendingTotal pending in your teams',
+      );
+      debugPrint(
+        'DASHBOARD BOX Headcount: $dashboardHeadcount · '
+        '$dashboardJoinersThisMonth joined this month · '
+        '$dashboardAttritionPercent% attrition',
+      );
+      notifyListeners();
+    } catch (e) {
+      debugPrint('DASHBOARD ERROR: $e');
     }
   }
 

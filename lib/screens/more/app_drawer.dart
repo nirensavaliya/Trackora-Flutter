@@ -7,21 +7,20 @@ import 'package:trackora/app/routes.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
-import 'package:trackora/screens/CRM/Contact/Provider/contact_provider.dart';
-import 'package:trackora/screens/CRM/Contact/contact_view.dart';
-import 'package:trackora/screens/CRM/Leads/Leades_View.dart';
-import 'package:trackora/screens/CRM/Task/Provider/TaskProvider.dart';
-import 'package:trackora/screens/CRM/Task/Task_View.dart';
+import 'package:trackora/screens/CRM/crm_screen.dart';
 import 'package:trackora/screens/Department/Provider/Department_provider.dart';
 import 'package:trackora/screens/Department/Department_view.dart';
 import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 import 'package:trackora/screens/Employee/Employee_view.dart';
-import 'package:trackora/screens/deals/deals_screen.dart';
+import 'package:trackora/screens/home/providers/home_provider.dart';
 import 'package:trackora/screens/leave/leave_screen.dart';
 import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
 import 'package:trackora/screens/Setting/SettingView.dart';
+import 'package:trackora/screens/notifications/providers/notification_provider.dart';
 import 'package:trackora/screens/thoughts/daily_thoughts_screen.dart';
 
+import '../../core/constants/api_constants.dart';
+import '../../core/constants/api_service.dart';
 import '../Earnings/earnings_screen.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -52,11 +51,37 @@ class AppDrawer extends StatelessWidget {
 
     if (confirmed != true) return;
 
+    final token = GetStorageData.readString(GetStorageData.token)?.toString() ?? '';
+    final refreshToken =
+        GetStorageData.readString(GetStorageData.refreshToken)?.toString() ?? '';
+
+    if (token.isNotEmpty && refreshToken.isNotEmpty) {
+      try {
+        final response = await ApiService().postRequest(
+          ApiConstants.logout,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          data: {'refresh_token': refreshToken},
+        );
+        debugPrint('LOGOUT STATUS: ${response.statusCode}');
+        debugPrint('LOGOUT BODY: ${response.data}');
+      } catch (e) {
+        debugPrint('LOGOUT API ERROR: $e');
+      }
+    }
+
     await GetStorageData.removeData(GetStorageData.token);
+    await GetStorageData.removeData(GetStorageData.refreshToken);
     await GetStorageData.removeData(GetStorageData.loginData);
     await GetStorageData.removeData(GetStorageData.userId);
     await GetStorageData.removeData(GetStorageData.companyCode);
     await GetStorageData.removeData(GetStorageData.userType);
+    if (!context.mounted) return;
+    context.read<NotificationProvider>().reset();
+    context.read<HomeProvider>().resetSession();
     if (!context.mounted) return;
     Fluttertoast.showToast(
       msg: 'Logged out successfully',
@@ -68,9 +93,10 @@ class AppDrawer extends StatelessWidget {
     Navigator.pushNamedAndRemoveUntil(
       context,
       AppRoutes.loginScreen,
-      (route) => false,
+          (route) => false,
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -244,73 +270,25 @@ class AppDrawer extends StatelessWidget {
                         },
                       ),
                     _DrawerTile(
-                      icon: Icons.person_search_rounded,
-                      title: 'Lead',
-                      subtitle: 'Track leads and follow-ups',
+                      icon: Icons.handshake_outlined,
+                      title: 'CRM',
+                      subtitle: userRole == 'USER'
+                          ? 'Leads, tasks and contacts'
+                          : 'Leads, tasks, deals and contacts',
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const LeadView(),
-                          ),
-                        ).then((_) {
-                          onChildScreenClosed?.call();
-                        });
-                      },
-                    ),
-                    _DrawerTile(
-                      icon: Icons.task_alt_rounded,
-                      title: 'Task',
-                      subtitle: 'Manage tasks and follow-ups',
-                      onTap: () {
-                        Navigator.pop(context);
-                        final tasks = context.read<TaskProvider>();
-                        tasks.getTaskSummary();
-                        tasks.getPeople();
-                        tasks.getLeads();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const TaskView(),
-                          ),
-                        ).then((_) {
-                          onChildScreenClosed?.call();
-                        });
-                      },
-                    ),
-                    _DrawerTile(
-                      icon: Icons.contacts_rounded,
-                      title: 'Contact',
-                      subtitle: 'Manage contacts and customers',
-                      onTap: () {
-                        Navigator.pop(context);
-                        context.read<ContactProvider>().getContact();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ContactView(),
-                          ),
-                        ).then((_) {
-                          onChildScreenClosed?.call();
-                        });
-                      },
-                    ),
-                    if (userRole != 'USER')
-                      _DrawerTile(
-                        icon: Icons.local_offer_rounded,
-                        title: 'Deals',
-                        subtitle: 'Manage deals and opportunities',
-                        onTap: () {
-                          Navigator.pop(context);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => DealsScreen(),
+                            builder: (context) => CrmScreen(
+                              onChildScreenClosed: onChildScreenClosed,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
                     if (userRole != 'USER' && userRole != 'HR')
                       _DrawerTile(
                         icon: Icons.settings,

@@ -11,6 +11,7 @@ import 'package:trackora/core/storage/local_storage.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/face/face_profile_store.dart';
 import '../../../screens/home/providers/home_provider.dart';
+import '../../../screens/notifications/providers/notification_provider.dart';
 
 enum LoginRole { admin, hr, user }
 
@@ -92,7 +93,10 @@ class LoginProvider extends ChangeNotifier {
         backgroundColor: AppColors.appColor,
         textColor: Colors.white,
       );
-      await context.read<HomeProvider>().refreshSession();
+      await Future.wait([
+        context.read<HomeProvider>().refreshSession(),
+        context.read<NotificationProvider>().load(),
+      ]);
       if (!context.mounted) return;
       Navigator.pushReplacementNamed(context, AppRoutes.homeScreen);
       return;
@@ -128,7 +132,23 @@ class LoginProvider extends ChangeNotifier {
       final body = response.data;
       if (body is Map && body['success'] == true && body['data'] is Map) {
         final data = Map<String, dynamic>.from(body['data'] as Map);
-        final token = data['token']?.toString() ?? '';
+        debugPrint('LOGIN DATA KEYS: ${data.keys.toList()}');
+        final token = (data['token'] ??
+                data['access_token'] ??
+                data['accessToken'])
+            ?.toString() ??
+            '';
+        final refreshToken = (data['refresh_token'] ??
+                data['refreshToken'] ??
+                data['refresh'])
+            ?.toString() ??
+            '';
+        debugPrint(
+          'LOGIN TOKEN FIELD: ${data.containsKey('token') ? 'token' : data.containsKey('access_token') ? 'access_token' : data.containsKey('accessToken') ? 'accessToken' : 'missing'}',
+        );
+        debugPrint(
+          'LOGIN REFRESH FIELD: ${data.containsKey('refresh_token') ? 'refresh_token' : data.containsKey('refreshToken') ? 'refreshToken' : data.containsKey('refresh') ? 'refresh' : 'missing'}',
+        );
         final user = data['user'] is Map
             ? Map<String, dynamic>.from(data['user'] as Map)
             : <String, dynamic>{};
@@ -147,6 +167,14 @@ class LoginProvider extends ChangeNotifier {
         await _resetFaceIfUserChanged(newUserId);
 
         await GetStorageData.saveString(GetStorageData.token, token);
+        if (refreshToken.isNotEmpty) {
+          await GetStorageData.saveString(
+            GetStorageData.refreshToken,
+            refreshToken,
+          );
+        } else {
+          await GetStorageData.removeData(GetStorageData.refreshToken);
+        }
         await GetStorageData.saveString(
           GetStorageData.loginData,
           jsonEncode(data),

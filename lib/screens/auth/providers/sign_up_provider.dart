@@ -109,7 +109,16 @@ class SignUpProvider extends ChangeNotifier {
 
         if (body['data'] is Map) {
           final data = Map<String, dynamic>.from(body['data'] as Map);
-          final token = data['token']?.toString() ?? '';
+          final token = (data['token'] ??
+                  data['access_token'] ??
+                  data['accessToken'])
+              ?.toString() ??
+              '';
+          final refreshToken = (data['refresh_token'] ??
+                  data['refreshToken'] ??
+                  data['refresh'])
+              ?.toString() ??
+              '';
           final user = data['user'] is Map
               ? Map<String, dynamic>.from(data['user'] as Map)
               : <String, dynamic>{};
@@ -122,6 +131,12 @@ class SignUpProvider extends ChangeNotifier {
             await GetStorageData.removeData(GetStorageData.faceRegisteredUserId);
             await FaceProfileStore.clear();
             await GetStorageData.saveString(GetStorageData.token, token);
+            if (refreshToken.isNotEmpty) {
+              await GetStorageData.saveString(
+                GetStorageData.refreshToken,
+                refreshToken,
+              );
+            }
             await GetStorageData.saveString(
               GetStorageData.loginData,
               jsonEncode(data),

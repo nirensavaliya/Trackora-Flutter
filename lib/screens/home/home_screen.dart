@@ -6,9 +6,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/constants/app_images.dart';
+import 'package:trackora/data/models/home_dashboard_model.dart';
 import 'package:trackora/data/models/leave_model.dart';
 import 'package:trackora/screens/bottom-bar/bottm_bar_screen.dart';
 import 'package:trackora/screens/home/providers/home_provider.dart';
+import 'package:trackora/screens/notifications/providers/notification_provider.dart';
 
 import '../../app/routes.dart';
 
@@ -28,13 +30,20 @@ class HomeScreen extends StatelessWidget {
           top: false,
           child: RefreshIndicator(
             color: AppColors.appColor,
-            onRefresh: () => context.read<HomeProvider>().refreshSession(),
+            onRefresh: () => Future.wait([
+              context.read<HomeProvider>().refreshSession(),
+              context.read<NotificationProvider>().load(),
+            ]),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
               children: const [
                 _PunchInCard(),
                 _SummaryGrid(),
+                SizedBox(height: 12),
+                _OnLeaveTodaySection(),
+                SizedBox(height: 12),
+                _UpcomingHolidaysSection(),
                 SizedBox(height: 12),
                 _TasksStrip(),
                 SizedBox(height: 12),
@@ -103,19 +112,138 @@ class _SummaryGrid extends StatelessWidget {
         int pendingLeaveCount,
         String attendanceStatusLabel,
         bool isAdmin,
+        bool isManager,
         int peopleCount,
         int leaveLeftTotal,
+        int dashboardPresent,
+        int dashboardTracked,
+        int dashboardLate,
+        int dashboardNotIn,
+        int dashboardOnLeave,
+        int dashboardPendingTotal,
+        int dashboardWaitingOnMe,
+        int dashboardHeadcount,
+        int dashboardJoinersThisMonth,
+        num dashboardAttritionPercent,
         })
     >(
           (home) => (
       pendingLeaveCount: home.pendingLeaveCount,
       attendanceStatusLabel: home.attendanceStatusLabel,
       isAdmin: home.isAdmin,
+      isManager: home.isManager,
       peopleCount: home.peopleCount,
       leaveLeftTotal: home.leaveLeftTotal,
+      dashboardPresent: home.dashboardPresent,
+      dashboardTracked: home.dashboardTracked,
+      dashboardLate: home.dashboardLate,
+      dashboardNotIn: home.dashboardNotIn,
+      dashboardOnLeave: home.dashboardOnLeave,
+      dashboardPendingTotal: home.dashboardPendingTotal,
+      dashboardWaitingOnMe: home.dashboardWaitingOnMe,
+      dashboardHeadcount: home.dashboardHeadcount,
+      dashboardJoinersThisMonth: home.dashboardJoinersThisMonth,
+      dashboardAttritionPercent: home.dashboardAttritionPercent,
       ),
     );
     final pending = summary.pendingLeaveCount;
+
+    if (summary.isManager) {
+      return Column(
+        children: [
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _SummaryCard(
+                    title: 'Present today',
+                    value:
+                        '${summary.dashboardPresent}/${summary.dashboardTracked}',
+                    icon: Icons.how_to_reg_outlined,
+                    iconColor: AppColors.appColor,
+                    iconBg: const Color(0xFFD8EEEA),
+                    cardColor: const Color(0xFFF2FAF8),
+                    borderColor: const Color(0xFFC5E4DE),
+                    valueColor: AppColors.appColor,
+                    accent: AppColors.appColor,
+                    footer: _DotFooter(
+                      text:
+                          '${summary.dashboardLate} late · ${summary.dashboardNotIn} not punched in',
+                      color: _HomeStyle.success,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _SummaryCard(
+                    title: 'On leave today',
+                    value: '${summary.dashboardOnLeave}',
+                    icon: Icons.event_busy_outlined,
+                    iconColor: _HomeStyle.orange,
+                    iconBg: const Color(0xFFFFE4CC),
+                    cardColor: const Color(0xFFFFF7F0),
+                    borderColor: const Color(0xFFF3D2B0),
+                    valueColor: const Color(0xFFD97706),
+                    accent: _HomeStyle.orange,
+                    footer: _DotFooter(
+                      text:
+                          '${summary.dashboardPendingTotal} leave request(s) pending',
+                      color: _HomeStyle.orange,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _SummaryCard(
+                    title: 'Waiting on you',
+                    value: '${summary.dashboardWaitingOnMe}',
+                    icon: Icons.done_all_rounded,
+                    iconColor: const Color(0xFF6D5BD0),
+                    iconBg: const Color(0xFFE4DDF8),
+                    cardColor: const Color(0xFFF6F3FC),
+                    borderColor: const Color(0xFFD5CCF0),
+                    valueColor: const Color(0xFF5B4BB5),
+                    accent: const Color(0xFF6D5BD0),
+                    footer: _DotFooter(
+                      text:
+                          '${summary.dashboardPendingTotal} pending in your teams',
+                      color: const Color(0xFF6D5BD0),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _SummaryCard(
+                    title: 'Headcount',
+                    value: '${summary.dashboardHeadcount}',
+                    icon: Icons.groups_rounded,
+                    iconColor: const Color(0xFF0F8F78),
+                    iconBg: const Color(0xFFCFF3E8),
+                    cardColor: const Color(0xFFEFFAF6),
+                    borderColor: const Color(0xFFBFE6D8),
+                    valueColor: const Color(0xFF0F8F78),
+                    accent: const Color(0xFF16C79A),
+                    footer: _DotFooter(
+                      text:
+                          '${summary.dashboardJoinersThisMonth} joined this month · ${summary.dashboardAttritionPercent}% attrition',
+                      color: const Color(0xFF16C79A),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
 
     return Column(
       children: [
@@ -212,6 +340,10 @@ class _SummaryCard extends StatelessWidget {
     required this.iconColor,
     required this.iconBg,
     required this.footer,
+    this.cardColor,
+    this.borderColor,
+    this.valueColor,
+    this.accent,
   });
 
   final String title;
@@ -220,51 +352,84 @@ class _SummaryCard extends StatelessWidget {
   final Color iconColor;
   final Color iconBg;
   final Widget footer;
+  final Color? cardColor;
+  final Color? borderColor;
+  final Color? valueColor;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
+    final decoration = cardColor == null
+        ? _HomeStyle.card()
+        : BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor ?? _HomeStyle.border),
+            boxShadow: [
+              BoxShadow(
+                color: (accent ?? const Color(0xFF1B6B63)).withValues(alpha: 0.10),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          );
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
-      decoration: _HomeStyle.card(),
+      clipBehavior: Clip.antiAlias,
+      decoration: decoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _HomeStyle.text(
-                    13,
-                    weight: FontWeight.w600,
-                    color: _HomeStyle.muted,
+          if (accent != null)
+            Container(height: 4, width: double.infinity, color: accent),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _HomeStyle.text(
+                          13,
+                          weight: FontWeight.w600,
+                          color: _HomeStyle.muted,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: iconBg,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(icon, size: 15, color: iconColor),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: _HomeStyle.text(
+                      20,
+                      weight: FontWeight.w700,
+                      color: valueColor ?? _HomeStyle.title,
+                    ),
                   ),
                 ),
-              ),
-              Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, size: 15, color: iconColor),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: _HomeStyle.text(20, weight: FontWeight.w700),
+                const SizedBox(height: 6),
+                footer,
+              ],
             ),
           ),
-          const SizedBox(height: 6),
-          footer,
         ],
       ),
     );
@@ -290,7 +455,7 @@ class _DotFooter extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: _HomeStyle.text(11, color: _HomeStyle.subtle),
           ),
@@ -1393,6 +1558,179 @@ class _PunchInCard extends StatelessWidget {
 //     );
 //   }
 // }
+
+class _OnLeaveTodaySection extends StatelessWidget {
+  const _OnLeaveTodaySection();
+
+  @override
+  Widget build(BuildContext context) {
+    final items = context.select<HomeProvider, List<OnLeaveTodayPerson>>(
+      (home) => home.onLeaveToday,
+    );
+
+    return _SectionCard(
+      title: 'On leave today',
+      trailing: items.isEmpty
+          ? null
+          : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: _HomeStyle.orangeBg,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFF3D2B0)),
+              ),
+              child: Text(
+                '${items.length}',
+                style: _HomeStyle.text(
+                  10,
+                  weight: FontWeight.w800,
+                  color: _HomeStyle.orange,
+                ),
+              ),
+            ),
+      emptyText: 'No one is on leave today',
+      children: items.map((person) {
+        return _ItemTile(
+          leading: _AvatarCircle(
+            name: person.initials,
+            imageUrl: person.avatar,
+            background: _HomeStyle.orangeBg,
+            foreground: _HomeStyle.orange,
+          ),
+          title: person.name,
+          subtitle: Text(
+            person.leaveDuration.isEmpty
+                ? 'On leave'
+                : person.leaveDuration,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _HomeStyle.text(11, color: _HomeStyle.subtle),
+          ),
+          trailing: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: _HomeStyle.orangeBg,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _HomeStyle.orange.withValues(alpha: 0.25)),
+            ),
+            child: Text(
+              'ON LEAVE',
+              style: _HomeStyle.text(
+                9,
+                weight: FontWeight.w800,
+                color: _HomeStyle.orange,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class _UpcomingHolidaysSection extends StatelessWidget {
+  const _UpcomingHolidaysSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final items = context.select<HomeProvider, List<HomeHoliday>>(
+      (home) => home.upcomingHolidays,
+    );
+
+    return _SectionCard(
+      title: 'Upcoming holidays',
+      trailing: items.isEmpty
+          ? null
+          : Text(
+              '${items.length} ${items.length == 1 ? 'holiday' : 'holidays'}',
+              style: _HomeStyle.text(11, color: _HomeStyle.subtle),
+            ),
+      emptyText: 'No upcoming holidays',
+      children: items.take(5).map((holiday) {
+        return _ItemTile(
+          leading: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: _HomeStyle.mint,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFCFE5E1)),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  holiday.dayLabel,
+                  style: _HomeStyle.text(
+                    13,
+                    weight: FontWeight.w800,
+                    color: AppColors.appColor,
+                  ),
+                ),
+                Text(
+                  holiday.monthLabel,
+                  style: _HomeStyle.text(
+                    8,
+                    weight: FontWeight.w800,
+                    color: AppColors.appColor,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          title: holiday.name,
+          subtitle: Text(
+            holiday.displayDate,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _HomeStyle.text(11, color: _HomeStyle.subtle),
+          ),
+          trailing: const Icon(
+            Icons.celebration_outlined,
+            size: 16,
+            color: AppColors.appColor,
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class _AvatarCircle extends StatelessWidget {
+  const _AvatarCircle({
+    required this.name,
+    required this.background,
+    required this.foreground,
+    this.imageUrl,
+  });
+
+  final String name;
+  final String? imageUrl;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = imageUrl?.trim() ?? '';
+    return CircleAvatar(
+      radius: 16,
+      backgroundColor: background,
+      backgroundImage: url.startsWith('http') ? NetworkImage(url) : null,
+      child: url.startsWith('http')
+          ? null
+          : Text(
+              name,
+              style: _HomeStyle.text(
+                10,
+                weight: FontWeight.w800,
+                color: foreground,
+              ),
+            ),
+    );
+  }
+}
 
 class _LeaveBalancesSection extends StatelessWidget {
   const _LeaveBalancesSection();

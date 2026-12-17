@@ -9,6 +9,7 @@ import 'package:trackora/core/face/face_profile_store.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 
 import '../../../core/face/face_services.dart';
+import '../../../core/utills/punch_location.dart';
 
 enum FaceVerifyPhase {
   scanning,
@@ -36,9 +37,16 @@ class FaceVerifyProvider extends ChangeNotifier {
   List<List<double>> lastEmbeddings = [];
 
   /// Default office coords until GPS is wired (Surat).
-  static const double defaultLat = 21.1702;
-  static const double defaultLng = 72.8311;
-  static const String punchLocationLabel = 'Surat, Gujarat';
+  PunchLocation? lastPunchLocation;
+
+  String get punchLocationLabel {
+    final location = lastPunchLocation;
+    if (location == null) return 'Current location';
+    return '${location.lat.toStringAsFixed(6)}, ${location.lng.toStringAsFixed(6)}';
+  }
+  // static const double defaultLat = 21.1702;
+  // static const double defaultLng = 72.8311;
+  // static const String punchLocationLabel = 'Surat, Gujarat';
 
   Set<int> get completed => Set<int>.from(tracker.completed);
 
@@ -280,13 +288,18 @@ class FaceVerifyProvider extends ChangeNotifier {
     }
 
     try {
+      final location = await readPunchLocation();
+      lastPunchLocation = location;
+
+      print('PUNCH_IN_LOCATION-----${location}');
+
       final payload = {
-        'lat': defaultLat,
-        'lng': defaultLng,
+        'lat': location.lat,
+        'lng': location.lng,
         'source': 'MOBILE',
         'embedding': embedding,
       };
-      print('PUNCH IN REQUEST: lat=$defaultLat lng=$defaultLng '
+      print('PUNCH IN REQUEST: lat=${location.lat} lng=${location.lng} '
           'embedding.length=${embedding.length}');
 
       final response = await ApiService().postRequest(
@@ -344,13 +357,18 @@ class FaceVerifyProvider extends ChangeNotifier {
     }
 
     try {
+      final location = await readPunchLocation();
+      lastPunchLocation = location;
+
+      print('PUNCH_OUT---${location}');
+
       final payload = {
-        'lat': defaultLat,
-        'lng': defaultLng,
+        'lat': location.lat,
+        'lng': location.lng,
         'source': 'MOBILE',
         'embedding': embedding,
       };
-      print('PUNCH OUT REQUEST: lat=$defaultLat lng=$defaultLng '
+      print('PUNCH OUT REQUEST: lat=$location.lat lng=$location.lng '
           'embedding.length=${embedding.length}');
 
       final response = await ApiService().postRequest(

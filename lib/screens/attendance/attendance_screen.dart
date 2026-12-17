@@ -6,9 +6,10 @@ import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/constants/app_images.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/data/models/attendance_model.dart';
-import 'package:trackora/data/models/employee_model.dart';
 import 'package:trackora/screens/attendance/Provider/attendance_provider.dart';
+import 'package:trackora/screens/attendance/widgets/manage_attendance_view.dart';
 import 'package:trackora/screens/home/providers/home_provider.dart';
+import 'package:trackora/screens/notifications/providers/notification_provider.dart';
 
 import '../bottom-bar/bottm_bar_screen.dart';
 
@@ -20,8 +21,6 @@ class AttendanceScreen extends StatefulWidget {
 }
 
 class _AttendanceScreenState extends State<AttendanceScreen> {
-  String selectedEmployeeId = 'ALL';
-
   String _yearFrom() {
     final now = DateTime.now();
     return '${now.year}-01-01';
@@ -37,10 +36,12 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<AttendanceProvider>().initializeAttendance(
-            from: _yearFrom(),
-            to: _yearTo(),
-          );
+      final attendance = context.read<AttendanceProvider>();
+      if (attendance.isManager) return;
+      attendance.initializeAttendance(
+        from: _yearFrom(),
+        to: _yearTo(),
+      );
     });
   }
 
@@ -65,12 +66,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final home = context.read<HomeProvider>();
     await Future.wait([
       home.loadTodayAttendance(),
-      attendance.getAttendance(
-        from: _yearFrom(),
-        to: _yearTo(),
-        employeeId: selectedEmployeeId == 'ALL' ? null : selectedEmployeeId,
-      ),
-      if (attendance.isManager) attendance.getEmployee(),
+      attendance.getAttendance(from: _yearFrom(), to: _yearTo()),
     ]);
   }
 
@@ -81,6 +77,26 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final now = DateTime.now();
     final punched = home.isPunchedIn && home.punchedInAt != null;
     final showPunch = home.showPunchCard;
+    if (attendance.isManager) {
+      return Scaffold(
+        backgroundColor: _AttStyle.pageBg,
+        body: ManagerAttendanceView(
+          onRefresh: home.loadTodayAttendance,
+          // HR ko punch allowed ho to punch card upar dikhega
+          header: !showPunch
+              ? null
+              : Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _StatusCard(
+              punched: punched,
+              home: home,
+              formatClock: _formatClock,
+            ),
+          ),
+        ),
+      );
+    }
+
     final list = attendance.attendanceList;
     int countOf(String s) =>
         list.where((a) => a.status.toUpperCase() == s).length;
@@ -106,37 +122,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  attendance.isManager
-                      ? 'Team in / out. Admins do not punch.'
-                      : 'Your in / out history.',
+                  'Your in / out history.',
                   style: _AttStyle.text(12, color: _AttStyle.muted),
                 ),
                 const SizedBox(height: 14),
-                if (attendance.isManager) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _EmployeeFilter(
-                          selectedEmployeeId: selectedEmployeeId,
-                          employees: attendance.employeeResponse?.data ?? [],
-                          onChanged: (value) async {
-                            setState(() => selectedEmployeeId = value ?? 'ALL');
-                            await attendance.getAttendance(
-                              from: _yearFrom(),
-                              to: _yearTo(),
-                              employeeId: selectedEmployeeId == 'ALL'
-                                  ? null
-                                  : selectedEmployeeId,
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const _ViewToggle(),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                ],
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -221,9 +210,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                   )
                 else
                   ...attendance.attendanceList.map(
-                    (item) => _AttendanceHistoryCard(
+                        (item) => _AttendanceHistoryCard(
                       attendance: item,
-                      showEmployee: attendance.isManager,
+                      showEmployee: false,
                       formatClock: _formatClock,
                     ),
                   ),
@@ -233,74 +222,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           if (attendance.isLoading) const AppLoaderOverlay(),
         ],
       ),
-    );
-  }
-}
-
-class _EmployeeFilter extends StatelessWidget {
-  const _EmployeeFilter({
-    required this.selectedEmployeeId,
-    required this.employees,
-    required this.onChanged,
-  });
-
-  final String selectedEmployeeId;
-  final List<Employee> employees;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final items =
-        employees.where((e) => (e.id ?? '').isNotEmpty).toList(growable: false);
-
-    return DropdownButtonFormField<String>(
-      initialValue: selectedEmployeeId,
-      isExpanded: true,
-      isDense: true,
-      icon: const Icon(
-        Icons.keyboard_arrow_down_rounded,
-        color: _AttStyle.muted,
-        size: 20,
-      ),
-      style: _AttStyle.text(13, weight: FontWeight.w600),
-      borderRadius: BorderRadius.circular(12),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: _AttStyle.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: _AttStyle.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.appColor),
-        ),
-      ),
-      items: [
-        const DropdownMenuItem(
-          value: 'ALL',
-          child: Text('All people'),
-        ),
-        ...items.map((employee) {
-          final id = employee.id!;
-          final name =
-              employee.user?.name ?? employee.employeeCode ?? 'Employee';
-          return DropdownMenuItem<String>(
-            value: id,
-            child: Text(
-              name,
-              overflow: TextOverflow.ellipsis,
-            ),
-          );
-        }),
-      ],
-      onChanged: onChanged,
     );
   }
 }
@@ -370,7 +291,7 @@ class _AttendanceHistoryCard extends StatelessWidget {
 
   static String _initials(String name) {
     final parts =
-        name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) return '?';
     if (parts.length == 1) return parts.first[0].toUpperCase();
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
@@ -434,20 +355,20 @@ class _AttendanceHistoryCard extends StatelessWidget {
                           ),
                           child: showPerson
                               ? Text(
-                                  _initials(name),
-                                  style: _AttStyle.text(
-                                    12,
-                                    weight: FontWeight.w700,
-                                    color: isStaffRole
-                                        ? AppColors.appColor
-                                        : const Color(0xFF4B5563),
-                                  ),
-                                )
+                            _initials(name),
+                            style: _AttStyle.text(
+                              12,
+                              weight: FontWeight.w700,
+                              color: isStaffRole
+                                  ? AppColors.appColor
+                                  : const Color(0xFF4B5563),
+                            ),
+                          )
                               : const Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 16,
-                                  color: Color(0xFF4B5563),
-                                ),
+                            Icons.calendar_today_outlined,
+                            size: 16,
+                            color: Color(0xFF4B5563),
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -650,11 +571,11 @@ class _AttStyle {
   static const blueBg = Color(0xFFEAF2FE);
 
   static TextStyle text(
-    double size, {
-    FontWeight weight = FontWeight.w500,
-    Color color = title,
-    double? letterSpacing,
-  }) =>
+      double size, {
+        FontWeight weight = FontWeight.w500,
+        Color color = title,
+        double? letterSpacing,
+      }) =>
       GoogleFonts.manrope(
         fontSize: size,
         fontWeight: weight,
@@ -671,7 +592,7 @@ class _AttendanceHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final home = context.watch<HomeProvider>();
+    final unread = context.watch<NotificationProvider>().unreadCount;
 
     return AppBar(
       backgroundColor: Color(0xF6FAFAF2),
@@ -729,7 +650,9 @@ class _AttendanceHeader extends StatelessWidget implements PreferredSizeWidget {
         ),
         const SizedBox(width: 8),
         _HeaderCircleButton(
-          onTap: () {},
+          onTap: () {
+            Navigator.pushNamed(context, AppRoutes.notifications);
+          },
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -738,7 +661,7 @@ class _AttendanceHeader extends StatelessWidget implements PreferredSizeWidget {
                 size: 18,
                 color: _AttStyle.title,
               ),
-              if (home.notificationCount > 0)
+              if (unread > 0)
                 Positioned(
                   right: -1,
                   top: -2,
@@ -790,48 +713,6 @@ class _HeaderCircleButton extends StatelessWidget {
           border: Border.all(color: _AttStyle.border),
         ),
         child: child,
-      ),
-    );
-  }
-}
-
-class _ViewToggle extends StatelessWidget {
-  const _ViewToggle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _AttStyle.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: _AttStyle.mint,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.view_agenda_outlined,
-              size: 16,
-              color: AppColors.appColor,
-            ),
-          ),
-          const SizedBox(
-            width: 32,
-            height: 32,
-            child: Icon(
-              Icons.calendar_today_outlined,
-              size: 15,
-              color: _AttStyle.muted,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -918,8 +799,8 @@ class _StatusCard extends StatelessWidget {
                 punched
                     ? 'PUNCHED IN'
                     : home.isPunchedOut
-                        ? 'PUNCHED OUT'
-                        : 'NOT PUNCHED IN',
+                    ? 'PUNCHED OUT'
+                    : 'NOT PUNCHED IN',
                 style: const TextStyle(
                   fontFamily: 'Inter_Bold',
                   color: Colors.white,
@@ -934,8 +815,8 @@ class _StatusCard extends StatelessWidget {
             punched
                 ? formatClock(home.punchedInAt!)
                 : home.isPunchedOut && home.punchedOutAt != null
-                    ? formatClock(home.punchedOutAt!)
-                    : '--:--',
+                ? formatClock(home.punchedOutAt!)
+                : '--:--',
             style: const TextStyle(
               fontFamily: 'Inter_Bold',
               color: Colors.white,
@@ -948,8 +829,8 @@ class _StatusCard extends StatelessWidget {
             punched
                 ? 'Working ${home.workingDuration}'
                 : home.isPunchedOut
-                    ? 'Worked ${home.workingDuration}'
-                    : 'Start your day',
+                ? 'Worked ${home.workingDuration}'
+                : 'Start your day',
             style: const TextStyle(
               fontFamily: 'Inter_Regular',
               color: Colors.white,
