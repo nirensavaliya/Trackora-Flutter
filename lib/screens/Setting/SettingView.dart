@@ -273,7 +273,7 @@ class CommonSettingTile extends StatelessWidget {
           style: GoogleFonts.manrope(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: AppColors.textGrey,
+            color: Color(0xFF1F2A30),
           ),
         ),
         subtitle: Text(

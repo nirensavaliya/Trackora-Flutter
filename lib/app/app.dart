@@ -19,6 +19,7 @@ import '../screens/attendance/Provider/attendace_request_provider.dart';
 import '../screens/attendance/Provider/muster_provider.dart';
 import '../screens/attendance/Provider/roster_provider.dart';
 import '../screens/deals/Provider/DealsProvider.dart';
+import '../screens/helpdesk/providers/helpdesk_provider.dart';
 import '../screens/home/providers/home_provider.dart';
 import '../screens/notifications/providers/notification_provider.dart';
 import '../screens/leave/providers/leave_provider.dart';
@@ -52,6 +53,7 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TaskProvider()),
         ChangeNotifierProvider(create: (_) => ContactProvider()),
         ChangeNotifierProvider(create: (_) => SettingProvider()),
+        ChangeNotifierProvider(create: (_) => HelpdeskProvider()),
 
         ChangeNotifierProvider(create: (_) => DealsProvider()),
         ChangeNotifierProvider(create: (_) => EarningsProvider()),

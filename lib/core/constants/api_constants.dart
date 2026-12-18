@@ -33,6 +33,11 @@ class ApiConstants {
   static const String deals = "/deals";
   static const String myProfile = "/me/basic-details";
   static const String upload = "/aws/upload";
+  static const String helpdeskTickets = "/helpdesk/tickets";
+  static const String helpdeskAgents = "/helpdesk/agents";
+  static const String helpdeskCategories = "/helpdesk/categories";
+  static const String helpdeskAttachments = "/helpdesk/attachments";
+  static String helpdeskCategoryById(String id) => "/helpdesk/categories/$id";
 
 
   static const String attendanceMuster = '/attendance/muster';

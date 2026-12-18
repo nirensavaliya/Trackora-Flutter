@@ -46,6 +46,7 @@ dependencies:
   intl: ^0.20.3
   geolocator: ^14.2.0
   image_picker: ^1.2.4
+  file_picker: ^13.6.3
 
 
 
