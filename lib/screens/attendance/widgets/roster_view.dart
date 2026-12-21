@@ -1,6 +1,7 @@
 // lib/screens/attendance/widgets/roster_view.dart
 
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
@@ -14,6 +15,9 @@ const _muted = Color(0xFF6B7280);
 const _mint = Color(0xFFE8F3F1);
 const _offColor = Color(0xFF64748B);
 const _holidayColor = Color(0xFF8B5CF6);
+const _changeBorder = Color(0xFFD97706);
+const _genFill = Color(0xFFDDF3F0);
+const _woFill = Color(0xFFEEF1F4);
 
 const _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -21,19 +25,47 @@ const _months = [
 ];
 
 TextStyle _text(double size,
-    {FontWeight weight = FontWeight.w500, Color color = _title}) =>
+        {FontWeight weight = FontWeight.w500, Color color = _title}) =>
     GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
 
 BoxDecoration _card() => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(14),
-  border: Border.all(color: _border),
-);
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: _border),
+    );
 
 /// "#00665e" -> Color
 Color _hex(String value) {
   final parsed = int.tryParse(value.replaceFirst('#', ''), radix: 16);
   return parsed == null ? AppColors.appColor : Color(0xFF000000 | parsed);
+}
+
+enum _PaintTool { none, shift, weeklyOff, assignment }
+
+class _Draft {
+  const _Draft.shift(this.shiftId, this.code, this.colour)
+      : weeklyOff = false,
+        assignment = false;
+
+  const _Draft.weeklyOff()
+      : shiftId = null,
+        code = 'WO',
+        colour = '',
+        weeklyOff = true,
+        assignment = false;
+
+  const _Draft.assignment()
+      : shiftId = null,
+        code = '',
+        colour = '',
+        weeklyOff = false,
+        assignment = true;
+
+  final String? shiftId;
+  final String code;
+  final String colour;
+  final bool weeklyOff;
+  final bool assignment;
 }
 
 ({String code, Color color}) _style(RosterCell? c) {
@@ -55,6 +87,11 @@ class _RosterViewState extends State<RosterView> {
   bool _monthView = false;
   String? _openId;
   final _searchController = TextEditingController();
+  final _drafts = <String, _Draft>{};
+  final _saved = <String, _Draft>{};
+
+  _PaintTool _tool = _PaintTool.none;
+  String? _shiftId;
 
   @override
   void initState() {
@@ -72,6 +109,148 @@ class _RosterViewState extends State<RosterView> {
     super.dispose();
   }
 
+  String _key(String employeeId, String date) => '$employeeId|$date';
+
+  _Draft? _paintOf(String key) => _drafts[key] ?? _saved[key];
+
+  List<ShiftModel> _shifts(RosterProvider p) {
+    if (p.shifts.isNotEmpty) return p.shifts;
+    return const [
+      ShiftModel(
+        id: 'GEN',
+        name: 'General',
+        code: 'GEN',
+        startTime: '',
+        endTime: '',
+        colour: '#38847C',
+        breakMinutes: 0,
+        graceInMinutes: 0,
+        isNightShift: false,
+      ),
+    ];
+  }
+
+  ShiftModel? _selectedShift(RosterProvider p) {
+    for (final shift in _shifts(p)) {
+      if (shift.id == _shiftId) return shift;
+    }
+    return null;
+  }
+
+  bool _sameAsCell(_Draft draft, RosterCell? cell) {
+    if (cell == null) return false;
+    if (draft.assignment) return false;
+    if (draft.weeklyOff) {
+      return cell.isWeeklyOff && cell.holiday == null;
+    }
+    return !cell.isWeeklyOff &&
+        cell.holiday == null &&
+        cell.shiftId == draft.shiftId;
+  }
+
+  bool _draftEquals(_Draft a, _Draft b) {
+    if (a.assignment || b.assignment) return a.assignment && b.assignment;
+    if (a.weeklyOff || b.weeklyOff) return a.weeklyOff && b.weeklyOff;
+    return a.shiftId == b.shiftId;
+  }
+
+  void _paint(RosterEmployee employee, String date, RosterCell? cell) {
+    if (cell?.locked == true) {
+      Fluttertoast.showToast(msg: 'This day is locked');
+      return;
+    }
+    if (_tool == _PaintTool.none) {
+      Fluttertoast.showToast(msg: 'Pick GEN, Weekly off, or Use assignment');
+      return;
+    }
+
+    final key = _key(employee.id, date);
+    final next = switch (_tool) {
+      _PaintTool.shift => () {
+          final shift = _selectedShift(context.read<RosterProvider>());
+          if (shift == null) return null;
+          return _Draft.shift(shift.id, shift.code, shift.colour);
+        }(),
+      _PaintTool.weeklyOff => const _Draft.weeklyOff(),
+      _PaintTool.assignment => const _Draft.assignment(),
+      _PaintTool.none => null,
+    };
+    if (next == null) return;
+
+    final saved = _saved[key];
+    final unchanged = saved != null
+        ? _draftEquals(next, saved)
+        : _sameAsCell(next, cell);
+
+    setState(() {
+      // GEN click always keeps the day marked so the border stays visible.
+      if (_tool == _PaintTool.shift || !unchanged) {
+        _drafts[key] = next;
+      } else {
+        _drafts.remove(key);
+      }
+    });
+  }
+
+  ({String code, Color color, bool assignment, bool changed}) _shown(
+    RosterEmployee employee,
+    String date,
+    RosterCell? cell,
+  ) {
+    final key = _key(employee.id, date);
+    final draft = _paintOf(key);
+    final original = _style(cell);
+    if (draft == null) {
+      return (
+        code: original.code,
+        color: original.color,
+        assignment: false,
+        changed: false,
+      );
+    }
+    if (draft.assignment) {
+      return (
+        code: '',
+        color: _changeBorder,
+        assignment: true,
+        changed: _drafts.containsKey(key),
+      );
+    }
+    if (draft.weeklyOff) {
+      return (
+        code: 'WO',
+        color: _offColor,
+        assignment: false,
+        changed: _drafts.containsKey(key),
+      );
+    }
+    return (
+      code: draft.code,
+      color: _hex(draft.colour),
+      assignment: false,
+      changed: _drafts.containsKey(key),
+    );
+  }
+
+  String _detail(RosterProvider p, RosterCell? cell, _Draft? draft) {
+    if (draft?.assignment == true) return 'Use assignment';
+    if (draft?.weeklyOff == true) return 'Weekly off';
+    if (draft != null) {
+      final shift = p.shiftById(draft.shiftId);
+      if (shift != null) {
+        return '${shift.name} · ${shift.startTime} - ${shift.endTime}';
+      }
+      return draft.code;
+    }
+    if (cell?.holiday != null) return 'Holiday: ${cell!.holiday}';
+    if (cell?.isWeeklyOff == true) return 'Weekly off';
+    final shift = p.shiftById(cell?.shiftId);
+    if (shift != null) {
+      return '${shift.name} · ${shift.startTime} - ${shift.endTime}';
+    }
+    return 'No shift';
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.watch<RosterProvider>();
@@ -81,7 +260,13 @@ class _RosterViewState extends State<RosterView> {
       children: [
         RefreshIndicator(
           color: AppColors.appColor,
-          onRefresh: p.load,
+          onRefresh: () async {
+            setState(() {
+              _drafts.clear();
+              _saved.clear();
+            });
+            await p.load();
+          },
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
@@ -92,6 +277,12 @@ class _RosterViewState extends State<RosterView> {
                     _searchRow(p),
                     const SizedBox(height: 12),
                     _periodRow(p),
+                    const SizedBox(height: 12),
+                    _toolBar(p),
+                    if (_drafts.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      _changeBar(),
+                    ],
                     const SizedBox(height: 12),
                     _legend(p),
                     const SizedBox(height: 12),
@@ -118,7 +309,7 @@ class _RosterViewState extends State<RosterView> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
-                        (_, i) => _monthView
+                    (_, i) => _monthView
                         ? _monthCard(p, items[i])
                         : _dayCard(p, items[i]),
                     childCount: items.length,
@@ -141,19 +332,19 @@ class _RosterViewState extends State<RosterView> {
     );
 
     Widget toggle(IconData icon, bool month) => GestureDetector(
-      onTap: () => setState(() => _monthView = month),
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: _monthView == month ? _mint : Colors.white,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon,
-            size: 16,
-            color: _monthView == month ? AppColors.appColor : _muted),
-      ),
-    );
+          onTap: () => setState(() => _monthView = month),
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: _monthView == month ? _mint : Colors.white,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon,
+                size: 16,
+                color: _monthView == month ? AppColors.appColor : _muted),
+          ),
+        );
 
     return Row(
       children: [
@@ -205,9 +396,12 @@ class _RosterViewState extends State<RosterView> {
         ? '${_months[p.month.month - 1]} ${p.month.year}'
         : '${d.day} ${_months[d.month - 1]} ${d.year}';
 
-    // Day view me din, month view me mahina badlega
     void step(int value) {
       if (_monthView) {
+        setState(() {
+          _drafts.clear();
+          _saved.clear();
+        });
         p.changeMonth(value);
         return;
       }
@@ -215,6 +409,10 @@ class _RosterViewState extends State<RosterView> {
       if (next.month == p.month.month) {
         p.selectDate(next);
       } else {
+        setState(() {
+          _drafts.clear();
+          _saved.clear();
+        });
         p.changeMonth(value);
       }
     }
@@ -230,14 +428,14 @@ class _RosterViewState extends State<RosterView> {
               onTap: _monthView
                   ? null
                   : () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: d,
-                  firstDate: p.month,
-                  lastDate: last,
-                );
-                if (picked != null) p.selectDate(picked);
-              },
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: d,
+                        firstDate: p.month,
+                        lastDate: last,
+                      );
+                      if (picked != null) p.selectDate(picked);
+                    },
               child: Text(label,
                   textAlign: TextAlign.center,
                   style: _text(14, weight: FontWeight.w700)),
@@ -250,19 +448,177 @@ class _RosterViewState extends State<RosterView> {
     );
   }
 
-  Widget _chip(String label, Color color) => Container(
-    margin: const EdgeInsets.only(right: 8),
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: color.withValues(alpha: 0.3)),
-    ),
-    child:
-    Text(label, style: _text(12, weight: FontWeight.w700, color: color)),
-  );
+  Widget _toolBar(RosterProvider p) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: _card(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Pick one, then tap a day', style: _text(12, color: _muted)),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final shift in _shifts(p)) ...[
+                  _shiftChip(shift),
+                  const SizedBox(width: 8),
+                ],
+                _weeklyOffChip(),
+                const SizedBox(width: 8),
+                _assignmentChip(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-  /// Shift ke naam aur timing; day view me count bhi
+  Widget _shiftChip(ShiftModel shift) {
+    final selected = _tool == _PaintTool.shift && _shiftId == shift.id;
+    final color = _hex(shift.colour);
+
+    return GestureDetector(
+      onTap: () => setState(() {
+        _tool = _PaintTool.shift;
+        _shiftId = shift.id;
+      }),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: _genFill,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? color : color.withValues(alpha: 0.25),
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 6),
+            Text(shift.code,
+                style: _text(12, weight: FontWeight.w800, color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _weeklyOffChip() {
+    final selected = _tool == _PaintTool.weeklyOff;
+    return GestureDetector(
+      onTap: () => setState(() => _tool = _PaintTool.weeklyOff),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: _woFill,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? _offColor : _border,
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Text('WO',
+                style: _text(12, weight: FontWeight.w800, color: _offColor)),
+            const SizedBox(width: 6),
+            Text('Weekly off', style: _text(12, color: _muted)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _assignmentChip() {
+    final selected = _tool == _PaintTool.assignment;
+    return GestureDetector(
+      onTap: () => setState(() => _tool = _PaintTool.assignment),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? AppColors.appColor : const Color(0xFFB7D4D0),
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.replay_rounded, size: 15, color: AppColors.appColor),
+            const SizedBox(width: 6),
+            Text('Use assignment',
+                style: _text(12,
+                    weight: FontWeight.w700, color: AppColors.appColor)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _changeBar() {
+    final count = _drafts.length;
+    return Row(
+      children: [
+        Expanded(
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.appColor,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () {
+              setState(() {
+                _saved.addAll(_drafts);
+                _drafts.clear();
+              });
+            },
+            child: Text(count == 1 ? 'Save 1 change' : 'Save $count changes',
+                style: _text(13, weight: FontWeight.w800, color: Colors.white)),
+          ),
+        ),
+        const SizedBox(width: 8),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: _title,
+            side: const BorderSide(color: _border),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: () => setState(_drafts.clear),
+          child: Text('Discard', style: _text(13, weight: FontWeight.w700)),
+        ),
+      ],
+    );
+  }
+
+  Widget _chip(String label, Color color) => Container(
+        margin: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
+        ),
+        child:
+            Text(label, style: _text(12, weight: FontWeight.w700, color: color)),
+      );
+
   Widget _legend(RosterProvider p) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -274,8 +630,7 @@ class _RosterViewState extends State<RosterView> {
                   '${_monthView ? '' : '  (${p.shiftCount(s.id)})'}',
               _hex(s.colour),
             ),
-          _chip(
-              _monthView ? 'WO Weekly off' : 'WO (${p.weeklyOffCount})',
+          _chip(_monthView ? 'WO Weekly off' : 'WO (${p.weeklyOffCount})',
               _offColor),
           _chip(_monthView ? 'H Holiday' : 'H (${p.holidayCount})',
               _holidayColor),
@@ -315,19 +670,34 @@ class _RosterViewState extends State<RosterView> {
     );
   }
 
+  Widget _statusMark({
+    required String code,
+    required Color color,
+    required bool assignment,
+    required bool changed,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: assignment
+            ? const Color(0xFFFFF7ED)
+            : color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: changed ? _changeBorder : color.withValues(alpha: 0.3),
+          width: changed ? 1.6 : 1,
+        ),
+      ),
+      child: assignment
+          ? const Icon(Icons.replay_rounded, size: 16, color: _changeBorder)
+          : Text(code, style: _text(12, weight: FontWeight.w700, color: color)),
+    );
+  }
+
   Widget _dayCard(RosterProvider p, RosterEmployee e) {
     final cell = e.cells[p.selectedKey];
-    final style = _style(cell);
-    final shift = p.shiftById(cell?.shiftId);
-
-    var detail = 'No shift';
-    if (cell?.holiday != null) {
-      detail = 'Holiday: ${cell!.holiday}';
-    } else if (cell?.isWeeklyOff == true) {
-      detail = 'Weekly off';
-    } else if (shift != null) {
-      detail = '${shift.name} · ${shift.startTime} - ${shift.endTime}';
-    }
+    final shown = _shown(e, p.selectedKey, cell);
+    final draft = _paintOf(_key(e.id, p.selectedKey));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -338,14 +708,23 @@ class _RosterViewState extends State<RosterView> {
           Row(
             children: [
               Expanded(child: _person(e)),
-              _chip(style.code, style.color),
+              GestureDetector(
+                onTap: () => _paint(e, p.selectedKey, cell),
+                child: _statusMark(
+                  code: shown.code,
+                  color: shown.color,
+                  assignment: shown.assignment,
+                  changed: shown.changed,
+                ),
+              ),
             ],
           ),
           const Divider(height: 20, color: _border),
           Row(
             children: [
               Expanded(
-                child: Text(detail, style: _text(12, weight: FontWeight.w700)),
+                child: Text(_detail(p, cell, draft),
+                    style: _text(12, weight: FontWeight.w700)),
               ),
               if (cell != null &&
                   cell.source.isNotEmpty &&
@@ -367,7 +746,7 @@ class _RosterViewState extends State<RosterView> {
     final holidays = cells.where((c) => c.holiday != null).length;
     final working = cells
         .where((c) =>
-    !c.isWeeklyOff && c.holiday == null && c.shiftCode.isNotEmpty)
+            !c.isWeeklyOff && c.holiday == null && c.shiftCode.isNotEmpty)
         .length;
 
     return GestureDetector(
@@ -400,7 +779,7 @@ class _RosterViewState extends State<RosterView> {
   }
 
   Widget _calendar(RosterProvider p, RosterEmployee e) {
-    final blanks = p.month.weekday - 1; // Monday se start
+    final blanks = p.month.weekday - 1;
     final total = DateTime(p.month.year, p.month.month + 1, 0).day;
 
     return Column(
@@ -429,26 +808,47 @@ class _RosterViewState extends State<RosterView> {
   }
 
   Widget _calendarCell(RosterProvider p, RosterEmployee e, DateTime date) {
-    final style = _style(e.cells[p.dateKey(date)]);
+    final dateKey = p.dateKey(date);
+    final cell = e.cells[dateKey];
+    final shown = _shown(e, dateKey, cell);
 
     return GestureDetector(
       onTap: () {
-        p.selectDate(date);
-        setState(() => _monthView = false);
+        if (_tool == _PaintTool.none) {
+          p.selectDate(date);
+          setState(() => _monthView = false);
+          return;
+        }
+        _paint(e, dateKey, cell);
       },
       child: Container(
         margin: const EdgeInsets.all(2),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: style.color.withValues(alpha: 0.12),
+          color: shown.assignment
+              ? const Color(0xFFFFF7ED)
+              : shown.color.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(8),
+          border: shown.changed
+              ? Border.all(color: _changeBorder, width: 1.6)
+              : null,
         ),
-        child: Text(
-          '${date.day}\n${style.code}',
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          style: _text(9, weight: FontWeight.w700, color: style.color),
-        ),
+        child: shown.assignment
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('${date.day}',
+                      style: _text(9, weight: FontWeight.w700, color: _muted)),
+                  const Icon(Icons.replay_rounded,
+                      size: 12, color: _changeBorder),
+                ],
+              )
+            : Text(
+                '${date.day}\n${shown.code}',
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                style: _text(9, weight: FontWeight.w700, color: shown.color),
+              ),
       ),
     );
   }
@@ -464,7 +864,7 @@ class _RosterViewState extends State<RosterView> {
       builder: (sheetContext) => StatefulBuilder(
         builder: (_, setSheet) {
           Widget dropdown(String label, Map<String, String> options,
-              String? value, ValueChanged<String?> onChanged) =>
+                  String? value, ValueChanged<String?> onChanged) =>
               DropdownButtonFormField<String>(
                 key: ValueKey('$label-$value'),
                 initialValue: value,
@@ -486,10 +886,10 @@ class _RosterViewState extends State<RosterView> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   dropdown('Branches', p.branches, branch,
-                          (v) => setSheet(() => branch = v)),
+                      (v) => setSheet(() => branch = v)),
                   const SizedBox(height: 12),
                   dropdown('Departments', p.departments, department,
-                          (v) => setSheet(() => department = v)),
+                      (v) => setSheet(() => department = v)),
                   const SizedBox(height: 20),
                   Row(
                     children: [

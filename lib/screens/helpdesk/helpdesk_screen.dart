@@ -1588,7 +1588,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       });
 
                       try {
-                        // 1) Upload the file first (if any) to get {key, name}
                         final attachments = <Map<String, String>>[];
                         if (pickedFile != null) {
                           final att = await helpdeskProvider.uploadAttachment(
@@ -1598,7 +1597,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                           attachments.add(att.toJson());
                         }
 
-                        // 2) Create the ticket with the attachment reference
                         await helpdeskProvider.createTicket(
                           categoryId: category,
                           subject: subjectController.text.trim(),
@@ -1647,7 +1645,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         );
       },
     ).then((_) {
-      // Dispose after the dialog's close animation has finished
       Future.delayed(const Duration(milliseconds: 400), () {
         subjectController.dispose();
         detailsController.dispose();
