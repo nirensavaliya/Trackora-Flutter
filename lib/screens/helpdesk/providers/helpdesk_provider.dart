@@ -23,6 +23,7 @@ class HelpdeskProvider extends ChangeNotifier {
   bool queueLoading = false;
   String? queueError;
   int queueTotal = 0;
+  String? myEmployeeId;
 
   // Agents
   List<HelpdeskAgent> agents = [];
@@ -169,6 +170,11 @@ class HelpdeskProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Find my employeeId, so my own tickets show "View"
+      final mine = await _fetch(scope: 'mine', pageSize: 1);
+      myEmployeeId =
+      mine.items.isEmpty ? null : mine.items.first.employeeId;
+
       final result = await _fetch(
         scope: 'all',
         status: status,
@@ -305,6 +311,7 @@ class HelpdeskProvider extends ChangeNotifier {
     try {
       final res = await _api.getRequest(
         ApiConstants.helpdeskCategories,
+        queryParams: {'all': 1}, // add this line
         headers: _authHeader,
       );
 
@@ -518,5 +525,77 @@ class HelpdeskProvider extends ChangeNotifier {
     }
 
     return attachment;
+  }
+
+  /// scope=mine holds only my tickets, so its employeeId is my employeeId.
+  /// This does not depend on the screen's search or status filter.
+  Future<bool> isOwnTicket(HelpdeskTicketModel ticket) async {
+    final mine = await _fetch(scope: 'mine', pageSize: 1);
+    return mine.items.isNotEmpty &&
+        mine.items.first.employeeId == ticket.employeeId;
+  }
+
+  Future<void> updateTicket(String id, Map<String, dynamic> changes) async {
+    final res = await _api.patchRequest(
+      ApiConstants.helpdeskTicketById(id),
+      data: changes,
+      headers: _authHeader,
+    );
+    _unwrap(res, 'Failed to update ticket');
+  }
+
+  Future<HelpdeskComment> addComment(
+      String ticketId, {
+        required String body,
+        bool internal = false,
+      }) async {
+    final res = await _api.postRequest(
+      ApiConstants.helpdeskTicketComments(ticketId),
+      data: {'body': body, 'internal': internal},
+      headers: _authHeader,
+    );
+
+    final json = _unwrap(res, 'Failed to add comment');
+    return HelpdeskComment.fromJson(
+      Map<String, dynamic>.from(json['data'] as Map),
+    );
+  }
+
+  Future<List<HelpdeskComment>> loadComments(String ticketId) async {
+    final res = await _api.getRequest(
+      ApiConstants.helpdeskTicketById(ticketId),
+      headers: _authHeader,
+    );
+
+    final json = _unwrap(res, 'Failed to load comments');
+    final list = (json['data']?['comments'] as List?) ?? const [];
+
+    return list
+        .whereType<Map>()
+        .map((e) => HelpdeskComment.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> loadTicketState(String id) async {
+    final res = await _api.getRequest(
+      ApiConstants.helpdeskTicketById(id),
+      headers: _authHeader,
+    );
+    final json = _unwrap(res, 'Failed to load ticket');
+    return Map<String, dynamic>.from(json['data'] as Map);
+  }
+
+  /// action: 'close', 'reopen' or 'rate'
+  Future<void> respondTicket(
+      String id, {
+        required String action,
+        int? rating,
+      }) async {
+    final res = await _api.postRequest(
+      ApiConstants.helpdeskTicketRespond(id),
+      data: {'action': action, if (rating != null) 'rating': rating},
+      headers: _authHeader,
+    );
+    _unwrap(res, 'Failed to update ticket');
   }
 }

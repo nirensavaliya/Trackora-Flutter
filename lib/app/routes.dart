@@ -32,6 +32,7 @@ import '../screens/auth/signup/sign_up_screen.dart';
 import '../screens/face-verify/face_verify_screen.dart';
 import '../screens/helpdesk/helpdesk_screen.dart';
 import '../screens/splash/splash_screen.dart';
+import '../screens/wall/provider/wall_provider.dart';
 import '../screens/wall/wall_screen.dart';
 
 class AppRoutes {
@@ -96,7 +97,10 @@ class AppRoutes {
 
       case wall:
         return MaterialPageRoute(
-          builder: (_) => const WallScreen(),
+          builder: (_) => ChangeNotifierProvider(
+            create: (_) => WallProvider()..getHolidays(),
+            child: const WallScreen(),
+          ),
         );
 
       case helpdesk:

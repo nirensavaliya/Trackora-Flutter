@@ -5,8 +5,11 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:trackora/screens/helpdesk/widgets/ticket_comments.dart';
+import 'package:trackora/screens/helpdesk/widgets/ticket_respond.dart';
 
 import '../../core/storage/local_storage.dart';
+import '../../core/widgets/app_loader.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import '../../data/models/helpdesk_category.dart';
 import '../../data/models/helpdesk_ticket.dart';
@@ -25,6 +28,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   String selectedCategory = '';
   String selectedAssignee = 'Nobody';
 
+  bool _openingTicket = false;
   bool confidential = false;
 
   Timer? _searchDebounce;
@@ -52,9 +56,19 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     return {};
   }
 
-  List<String> get visibleTabs {
+  String get _userRole {
     final login = _loginData();
-    final role = login['userType']?.toString().trim().toLowerCase();
+
+    // Actual login response: loginData['user']['role']
+    final user = login['user'];
+
+    final role = user is Map ? user['role'] : null;
+
+    return (role ?? login['userType'] ?? '').toString().trim().toLowerCase();
+  }
+
+  List<String> get visibleTabs {
+    final role = _userRole;
 
     if (role == 'user') {
       return ['My tickets'];
@@ -140,18 +154,25 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         showAction: true,
         decorated: true,
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _tabs(),
-              const SizedBox(height: 10),
-              Expanded(child: _content()),
-            ],
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _tabs(),
+                  const SizedBox(height: 10),
+                  Expanded(child: _content()),
+                ],
+              ),
+            ),
           ),
-        ),
+          if (context.watch<HelpdeskProvider>().myLoading ||
+              context.watch<HelpdeskProvider>().queueLoading)
+            const Positioned.fill(child: AppLoaderOverlay()),
+        ],
       ),
     );
   }
@@ -196,8 +217,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 child: Text(
                   visible[index],
                   style: TextStyle(
-                    fontFamily:
-                    selected ? 'Inter_SemiBold' : 'Inter_Medium',
+                    fontFamily: selected ? 'Inter_SemiBold' : 'Inter_Medium',
                     fontSize: 12,
                     color: selected ? primary : textDark,
                   ),
@@ -211,18 +231,17 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   }
 
   Widget _content() {
-    final login = _loginData();
-    final role = login['userType']?.toString().trim().toLowerCase();
+    final role = _userRole;
 
-    if (role == 'user' && selectedTab != 0) {
-      selectedTab = 0;
-    }
+    final maxTab = role == 'user'
+        ? 0
+        : role == 'hr'
+        ? 1
+        : 2;
 
-    if (role == 'hr' && selectedTab == 2) {
-      selectedTab = 0;
-    }
+    final currentTab = selectedTab.clamp(0, maxTab);
 
-    switch (selectedTab) {
+    switch (currentTab) {
       case 0:
         return _ticketsContent(isQueue: false);
 
@@ -301,7 +320,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           // TICKET CARDS - NO PAGINATION
           Expanded(
             child: loading
-                ? const Center(child: CircularProgressIndicator(color: primary))
+                ? const SizedBox.shrink()
                 : error != null
                 ? _errorTicketState(error, () => _loadTickets(queue: isQueue))
                 : tickets.isEmpty
@@ -314,7 +333,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       itemCount: tickets.length,
                       padding: const EdgeInsets.only(bottom: 5),
                       itemBuilder: (context, index) {
-                        return _ticketCard(tickets[index]);
+                        return _ticketCard(tickets[index], isQueue: isQueue);
                       },
                     ),
                   ),
@@ -325,7 +344,19 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   }
 
   // TICKET CARD
-  Widget _ticketCard(HelpdeskTicketModel ticket) {
+  Widget _ticketCard(HelpdeskTicketModel ticket, {required bool isQueue}) {
+    final myId = context.read<HelpdeskProvider>().myEmployeeId;
+    final canChange = isQueue && ticket.employeeId != myId;
+    String ticketCategory(HelpdeskTicketModel ticket) {
+      final categories = context.read<HelpdeskProvider>().categories;
+      final off = categories.any(
+            (c) => c.id == ticket.categoryId && !c.active,
+      );
+      final locked = ticket.category?.confidential == true;
+
+      return '${ticket.categoryName}'
+          '${off ? ' (off)' : ''}';
+    }
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -392,9 +423,11 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
               ),
               const SizedBox(width: 8),
               _commonActionButton(
-                title: 'View',
-                icon: Icons.visibility_outlined,
-                onTap: () => _showTicketDetails(ticket),
+                title: canChange ? 'Change' : 'View',
+                icon: canChange
+                    ? Icons.edit_outlined
+                    : Icons.visibility_outlined,
+                onTap: () => _openTicket(ticket, canChange),
               ),
             ],
           ),
@@ -412,38 +445,53 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 _mobileCategoryDetail(
                   Icons.category_outlined,
                   'Category',
-                  ticket.categoryName,
+                  ticketCategory(ticket),
                 ),
-                const SizedBox(height: 6),
-
+                const SizedBox(height: 4),
                 _mobileCategoryDetail(
-                  Icons.calendar_today_outlined,
-                  'Due date',
-                  ticket.dueLabel,
+                  Icons.person_outline_rounded,
+                  'From',
+                  ticket.requesterName,
                 ),
-                const SizedBox(height: 6),
-
+                const SizedBox(height: 4),
                 _mobileCategoryDetail(
                   Icons.flag_outlined,
                   'Priority',
                   '',
                   trailing: _priorityBadge(ticket.priority),
                 ),
-                const SizedBox(height: 6),
-
+                const SizedBox(height: 4),
                 _mobileCategoryDetail(
                   Icons.circle_outlined,
                   'Status',
                   '',
                   trailing: _statusBadge(ticket.statusLabel),
                 ),
-
+                const SizedBox(height: 4),
                 if (ticket.overdue) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   _mobileCategoryDetail(
                     Icons.warning_amber_rounded,
                     'Due status',
-                    'Overdue',
+                    '',
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEE4E2),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Text(
+                        'OVERDUE',
+                        style: TextStyle(
+                          fontFamily: 'Inter_SemiBold',
+                          fontSize: 9,
+                          color: Color(0xFFB42318),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ],
@@ -568,88 +616,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     );
   }
 
-  // TICKET DETAILS DIALOG
-  void _showTicketDetails(HelpdeskTicketModel ticket) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return _commonDialog(
-          dialogContext: dialogContext,
-          title: 'Ticket details',
-          icon: Icons.confirmation_number_outlined,
-          maxWidth: 480,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                ticket.code,
-                style: const TextStyle(
-                  fontFamily: 'Inter_SemiBold',
-                  fontSize: 12,
-                  color: primary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                ticket.subject,
-                style: const TextStyle(
-                  fontFamily: 'Inter_Bold',
-                  fontSize: 17,
-                  color: textDark,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _mobileCategoryDetail(
-                Icons.category_outlined,
-                'Category',
-                ticket.categoryName,
-              ),
-              const SizedBox(height: 12),
-              _mobileCategoryDetail(
-                Icons.calendar_today_outlined,
-                'Due date',
-                ticket.dueLabel,
-              ),
-              const SizedBox(height: 12),
-              _dialogInfoRow('Priority', _priorityBadge(ticket.priority)),
-              const SizedBox(height: 12),
-              _dialogInfoRow('Status', _statusBadge(ticket.statusLabel)),
-              const SizedBox(height: 18),
-              const Divider(color: borderColor),
-              const SizedBox(height: 12),
-              _fieldLabel('Description'),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(13),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF7FAF9),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: borderColor),
-                ),
-                child: Text(
-                  ticket.body,
-                  style: const TextStyle(
-                    fontFamily: 'Inter_Regular',
-                    fontSize: 13,
-                    height: 1.5,
-                    color: textDark,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              _dialogActions(
-                context: dialogContext,
-                saveLabel: 'Close',
-                onSave: () => Navigator.pop(dialogContext),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   Widget _dialogInfoRow(String title, Widget value) {
     return Row(
       children: [
@@ -665,6 +631,232 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         ),
         value,
       ],
+    );
+  }
+
+  Future<void> _openTicket(HelpdeskTicketModel ticket, bool isQueue) async {
+    if (_openingTicket) return;
+    _openingTicket = true;
+
+    final provider = context.read<HelpdeskProvider>();
+    final role = _userRole;
+    bool canEdit = isQueue && role.isNotEmpty && role != 'user';
+    String? note;
+
+    if (canEdit) {
+      try {
+        if (await provider.isOwnTicket(ticket)) {
+          canEdit = false;
+          note = 'This is your own ticket. Another HR or admin must update it.';
+        }
+      } catch (_) {
+        canEdit = false;
+        note = 'Could not check the ticket owner. Please try again.';
+      }
+    }
+
+    _openingTicket = false;
+    if (!mounted) return;
+
+    if (canEdit && provider.agents.isEmpty) provider.loadAgents();
+    _showTicketDetails(ticket, canEdit: canEdit, note: note);
+  }
+
+  void _showTicketDetails(
+    HelpdeskTicketModel ticket, {
+    required bool canEdit,
+    String? note,
+  }) {
+    final provider = context.read<HelpdeskProvider>();
+    final oldAssignee = ticket.assigneeUserId ?? '';
+
+    String status = ticket.status;
+    String priority = ticket.priority;
+    String assignee = oldAssignee;
+    bool saving = false;
+    String? saveError;
+
+    Widget dropdown(
+      String label,
+      String value,
+      Map<String, String> items,
+      ValueChanged<String> onChanged,
+    ) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _fieldLabel(label),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: value,
+              isExpanded: true,
+              decoration: _inputDecoration(''),
+              items: items.entries
+                  .map(
+                    (e) => DropdownMenuItem(
+                      value: e.key,
+                      child: Text(
+                        e.value,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) onChanged(v);
+              },
+            ),
+          ],
+        ),
+      );
+    }
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final helpdesk = context.watch<HelpdeskProvider>();
+
+          return _commonDialog(
+            dialogContext: dialogContext,
+            title: 'Ticket details',
+            icon: Icons.confirmation_number_outlined,
+            maxWidth: 480,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${ticket.code} · ${ticket.requesterName}',
+                  style: const TextStyle(fontSize: 12, color: primary),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  ticket.subject,
+                  style: const TextStyle(
+                    fontFamily: 'Inter_Bold',
+                    fontSize: 17,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(ticket.body, style: const TextStyle(fontSize: 13)),
+                const SizedBox(height: 16),
+                _dialogInfoRow('Category', Text(ticket.categoryName)),
+                const SizedBox(height: 12),
+                _dialogInfoRow('Due date', Text(ticket.dueLabel)),
+                const SizedBox(height: 12),
+                if (canEdit) ...[
+                  dropdown('Status', status, {
+                    for (final s in {
+                      'OPEN',
+                      'IN_PROGRESS',
+                      'RESOLVED',
+                      'CLOSED',
+                      ticket.status,
+                    })
+                      s: s.replaceAll('_', ' '),
+                  }, (v) => setDialogState(() => status = v)),
+                  dropdown('Priority', priority, {
+                    for (final p in {
+                      'LOW',
+                      'MEDIUM',
+                      'HIGH',
+                      'URGENT',
+                      ticket.priority,
+                    })
+                      p: p,
+                  }, (v) => setDialogState(() => priority = v)),
+                  dropdown('Assignee', assignee, {
+                    '': 'Nobody',
+                    if (oldAssignee.isNotEmpty)
+                      oldAssignee: helpdesk.agentName(oldAssignee),
+                    for (final a in helpdesk.agents) a.id.trim(): a.name,
+                  }, (v) => setDialogState(() => assignee = v)),
+                ] else ...[
+                  _dialogInfoRow('Status', _statusBadge(ticket.statusLabel)),
+                  const SizedBox(height: 12),
+                  _dialogInfoRow('Priority', _priorityBadge(ticket.priority)),
+                  const SizedBox(height: 12),
+                ],
+                if (note != null)
+                  Text(
+                    note,
+                    style: const TextStyle(fontSize: 12, color: textGrey),
+                  ),
+                if (saveError != null)
+                  Text(
+                    saveError!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFFB42318),
+                    ),
+                  ),
+
+                const SizedBox(height: 12),
+                TicketRespond(
+                  ticketId: ticket.id,
+                  onStatusChanged: () {
+                    Navigator.pop(dialogContext);
+                    _loadTickets(queue: false);
+                    _loadTickets(queue: true);
+                  },
+                ),
+                const SizedBox(height: 12),
+                TicketComments(
+                  ticketId: ticket.id,
+                  canPostInternal: canEdit,
+                  closed: ticket.status.toUpperCase() == 'CLOSED',
+                ),
+                const SizedBox(height: 16),
+                _dialogActions(
+                  context: dialogContext,
+                  saveLabel: !canEdit
+                      ? 'Close'
+                      : saving
+                      ? 'Saving...'
+                      : 'Save',
+                  onSave: () async {
+                    if (saving) return;
+
+                    final changes = <String, dynamic>{
+                      if (status != ticket.status) 'status': status,
+                      if (priority != ticket.priority) 'priority': priority,
+                      if (assignee != oldAssignee)
+                        'assigneeUserId': assignee.isEmpty ? null : assignee,
+                    };
+
+                    if (!canEdit || changes.isEmpty) {
+                      Navigator.pop(dialogContext);
+                      return;
+                    }
+
+                    setDialogState(() {
+                      saving = true;
+                      saveError = null;
+                    });
+
+                    try {
+                      await provider.updateTicket(ticket.id, changes);
+                      if (dialogContext.mounted) Navigator.pop(dialogContext);
+                      if (mounted) _loadTickets(queue: true);
+                    } catch (e) {
+                      if (!dialogContext.mounted) return;
+                      setDialogState(() {
+                        saving = false;
+                        saveError = e.toString().replaceFirst(
+                          'Exception: ',
+                          '',
+                        );
+                      });
+                    }
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -856,10 +1048,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             const SizedBox(height: 12),
 
             if (helpdesk.categoriesLoading && categories.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 30),
-                child: Center(child: CircularProgressIndicator(color: primary)),
-              )
+              const SizedBox(height: 30)
             else if (helpdesk.categoriesError != null && categories.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 30),
@@ -939,7 +1128,9 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                         const SizedBox(width: 9),
                         Expanded(
                           child: Text(
-                            category.name,
+                            category.active
+                                ? category.name
+                                : '${category.name} (off)',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -986,7 +1177,9 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                           _mobileCategoryDetail(
                             Icons.lock_outline_rounded,
                             'Confidential',
-                            category.confidential ? 'Yes' : 'No',
+                            category.confidential
+                                ? 'Yes (${category.viewerUserIds.length} people)'
+                                : 'No',
                           ),
                         ],
                       ),
@@ -1045,24 +1238,21 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   void _showCategoryDialog({HelpdeskCategory? category}) {
     final helpdeskProvider = context.read<HelpdeskProvider>();
 
-    if (helpdeskProvider.agents.isEmpty &&
-        !helpdeskProvider.agentsLoading) {
+    if (helpdeskProvider.agents.isEmpty && !helpdeskProvider.agentsLoading) {
       helpdeskProvider.loadAgents();
     }
 
-    final nameController = TextEditingController(
-      text: category?.name ?? '',
-    );
+    final nameController = TextEditingController(text: category?.name ?? '');
 
     final hoursController = TextEditingController(
       text: '${category?.slaHours ?? 48}',
     );
 
-    String? assigneeId =
-    category?.defaultAssigneeUserId?.trim();
+    String? assigneeId = category?.defaultAssigneeUserId?.trim();
 
     bool isConfidential = category?.confidential ?? false;
     bool isActive = category?.active ?? true;
+    final Set<String> viewerIds = {...?category?.viewerUserIds};
     bool saving = false;
     String? saveError;
 
@@ -1079,19 +1269,17 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             final normalizedId = assigneeId?.trim() ?? '';
 
             final matchingAgents = agents.where(
-                  (agent) => agent.id.trim() == normalizedId,
+              (agent) => agent.id.trim() == normalizedId,
             );
 
             final selectedAgentValue =
-            normalizedId.isNotEmpty && matchingAgents.isNotEmpty
+                normalizedId.isNotEmpty && matchingAgents.isNotEmpty
                 ? matchingAgents.first.id.trim()
                 : nobodyValue;
 
             return _commonDialog(
               dialogContext: dialogContext,
-              title: category == null
-                  ? 'Add category'
-                  : 'Edit category',
+              title: category == null ? 'Add category' : 'Edit category',
               icon: Icons.category_outlined,
               maxWidth: 560,
               child: Column(
@@ -1101,9 +1289,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                   const SizedBox(height: 8),
                   TextField(
                     controller: nameController,
-                    decoration: _inputDecoration(
-                      'Enter category name',
-                    ),
+                    decoration: _inputDecoration('Enter category name'),
                   ),
                   const SizedBox(height: 15),
 
@@ -1122,9 +1308,10 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                   DropdownButtonFormField<String>(
                     key: ValueKey(
                       'assignee-${category?.id ?? 'new'}-'
-                          '${agents.length}-$normalizedId',
+                      '${agents.length}-$normalizedId',
                     ),
                     initialValue: selectedAgentValue,
+                    borderRadius: BorderRadius.circular(16),
                     isExpanded: true,
                     decoration: _inputDecoration(''),
                     items: [
@@ -1156,13 +1343,10 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       if (value == null) return;
 
                       setDialogState(() {
-                        assigneeId =
-                        value == nobodyValue ? null : value.trim();
+                        assigneeId = value == nobodyValue ? null : value.trim();
                       });
 
-                      debugPrint(
-                        'DROPDOWN SELECTED ASSIGNEE ID: $assigneeId',
-                      );
+                      debugPrint('DROPDOWN SELECTED ASSIGNEE ID: $assigneeId');
                     },
                   ),
 
@@ -1202,6 +1386,46 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       });
                     },
                   ),
+                  if (isConfidential) ...[
+                    _fieldLabel('Who can see it'),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: borderColor),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Column(
+                        children: agents.map((agent) {
+                          final id = agent.id.trim();
+
+                          return CheckboxListTile(
+                            dense: true,
+                            activeColor: primary,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(
+                              agent.name,
+                              style: const TextStyle(
+                                fontFamily: 'Inter_Regular',
+                                fontSize: 13,
+                                color: textDark,
+                              ),
+                            ),
+                            value: viewerIds.contains(id),
+                            onChanged: (checked) {
+                              setDialogState(() {
+                                if (checked == true) {
+                                  viewerIds.add(id);
+                                } else {
+                                  viewerIds.remove(id);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 0),
+                  ],
 
                   if (category != null)
                     _dialogCheckbox(
@@ -1236,16 +1460,12 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       if (saving) return;
 
                       final name = nameController.text.trim();
-                      final hours = int.tryParse(
-                        hoursController.text.trim(),
-                      );
+                      final hours = int.tryParse(hoursController.text.trim());
 
-                      if (name.isEmpty ||
-                          hours == null ||
-                          hours <= 0) {
+                      if (name.isEmpty || hours == null || hours <= 0) {
                         setDialogState(() {
                           saveError =
-                          'Enter a name and valid reply hours (more than 0).';
+                              'Enter a name and valid reply hours (more than 0).';
                         });
                         return;
                       }
@@ -1255,12 +1475,11 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
 
                       if (selectedId.isNotEmpty &&
                           !agents.any(
-                                (agent) =>
-                            agent.id.trim() == selectedId,
+                            (agent) => agent.id.trim() == selectedId,
                           )) {
                         setDialogState(() {
                           saveError =
-                          'Selected agent is not available. Please reload agents.';
+                              'Selected agent is not available. Please reload agents.';
                         });
                         return;
                       }
@@ -1273,29 +1492,32 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       try {
                         debugPrint(
                           'SAVING CATEGORY ASSIGNEE ID: '
-                              '${selectedId.isEmpty ? null : selectedId}',
+                          '${selectedId.isEmpty ? null : selectedId}',
                         );
 
                         if (category == null) {
                           await helpdeskProvider.createCategory(
                             name: name,
                             slaHours: hours,
-                            defaultAssigneeUserId:
-                            selectedId.isEmpty ? null : selectedId,
+                            defaultAssigneeUserId: selectedId.isEmpty
+                                ? null
+                                : selectedId,
                             confidential: isConfidential,
+                            viewerUserIds: viewerIds.toList(), // add
                           );
                         } else {
                           await helpdeskProvider.updateCategory(
                             category.id,
                             name: name,
                             slaHours: hours,
-                            defaultAssigneeUserId:
-                            selectedId.isEmpty ? null : selectedId,
+                            defaultAssigneeUserId: selectedId.isEmpty
+                                ? null
+                                : selectedId,
                             clearAssignee:
-                            selectedId.isEmpty &&
+                                selectedId.isEmpty &&
                                 category.defaultAssigneeUserId != null,
                             confidential: isConfidential,
-                            viewerUserIds: category.viewerUserIds,
+                            viewerUserIds: viewerIds.toList(),
                             isActive: isActive,
                           );
                         }
@@ -1365,7 +1587,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     );
   }
 
-  // NEW TICKET DIALOG - COMMON DIALOG LAYOUT
   // NEW TICKET DIALOG - COMMON DIALOG LAYOUT
   void _showNewTicketDialog() {
     final subjectController = TextEditingController();
@@ -1651,6 +1872,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       });
     });
   }
+
   // COMMON DIALOG WIDGETS
   Widget _dialogTitle(String title, IconData icon, BuildContext dialogContext) {
     return Row(

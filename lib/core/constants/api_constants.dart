@@ -38,6 +38,19 @@ class ApiConstants {
   static const String helpdeskCategories = "/helpdesk/categories";
   static const String helpdeskAttachments = "/helpdesk/attachments";
   static String helpdeskCategoryById(String id) => "/helpdesk/categories/$id";
+  static String helpdeskTicketById(String id) => '$helpdeskTickets/$id';
+  static String helpdeskTicketComments(String id) =>
+      '$helpdeskTickets/$id/comments';
+  static String helpdeskTicketRespond(String id) =>
+      '$helpdeskTickets/$id/respond';
+  static const String holidays = "/holidays";
+  static String holidayById(String id) => "/holidays/$id";
+  static const String posts = '/engage/posts';
+  static const String postsList = '/engage/posts/list';
+  static const commentsList = '/engage/comments/list';
+  static const comments = '/engage/comments';
+  static const reactions = '/engage/reactions';
+  static const reactionsList = '/engage/reactions/list';
 
 
   static const String attendanceMuster = '/attendance/muster';

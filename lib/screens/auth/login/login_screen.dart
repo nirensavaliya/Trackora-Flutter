@@ -20,7 +20,7 @@ class LoginScreen extends StatelessWidget {
         statusBarColor: Colors.transparent,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF9FAFB),
+        backgroundColor: const Color(0xFFF2F7F6),
         body: Stack(
           // fit: StackFit.expand,
           clipBehavior: Clip.none,
@@ -102,11 +102,11 @@ class LoginScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      _RoleSelector(
-                        selected: login.selectedRole,
-                        onSelected: login.selectRole,
-                      ),
-                      const SizedBox(height: 24),
+                      // _RoleSelector(
+                      //   selected: login.selectedRole,
+                      //   onSelected: login.selectRole,
+                      // ),
+                      // const SizedBox(height: 24),
                         _LabeledField(
                         label: 'Client Code',
                         controller: login.clientCode,

@@ -214,3 +214,27 @@ class HelpdeskAttachment {
 
   Map<String, String> toJson() => {'key': key, 'name': name};
 }
+
+class HelpdeskComment {
+  final String id;
+  final String body;
+  final bool internal;
+  final String authorName;
+  final DateTime? createdAt;
+
+  HelpdeskComment({
+    required this.id,
+    required this.body,
+    required this.internal,
+    required this.authorName,
+    required this.createdAt,
+  });
+
+  factory HelpdeskComment.fromJson(Map<String, dynamic> json) => HelpdeskComment(
+    id: json['id']?.toString() ?? '',
+    body: json['body']?.toString() ?? '',
+    internal: json['internal'] == true,
+    authorName: json['authorName']?.toString() ?? '',
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '')?.toLocal(),
+  );
+}
