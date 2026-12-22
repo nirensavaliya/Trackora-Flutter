@@ -32,39 +32,54 @@ class ApiConstants {
   static const String employees = "/employees";
   static const String deals = "/deals";
   static const String myProfile = "/me/basic-details";
+  static const String financePaymentDetails = "/me/finance/payment-details";
+  static const String financeStatutoryDetails = "/me/finance/statutory-details";
+  static const String financeSalarySetupTimeline =
+      "/me/finance/salary-setup/timeline";
+  static const String financeSalarySlipList = "/me/finance/salary-slip/list";
+  static const String financeOfficialSalarySlip =
+      "/me/finance/salary-slip/official_salary_slip";
+  static const String taxDeclarations = "/me/tax-declarations";
+  static const String taxDeclarationProof = "/me/tax-declarations/proof";
   static const String upload = "/aws/upload";
   static const String helpdeskTickets = "/helpdesk/tickets";
   static const String helpdeskAgents = "/helpdesk/agents";
   static const String helpdeskCategories = "/helpdesk/categories";
   static const String helpdeskAttachments = "/helpdesk/attachments";
-  static String helpdeskCategoryById(String id) => "/helpdesk/categories/$id";
-  static String helpdeskTicketById(String id) => '$helpdeskTickets/$id';
-  static String helpdeskTicketComments(String id) =>
-      '$helpdeskTickets/$id/comments';
-  static String helpdeskTicketRespond(String id) =>
-      '$helpdeskTickets/$id/respond';
-  static const String holidays = "/holidays";
-  static String holidayById(String id) => "/holidays/$id";
+
   static const String posts = '/engage/posts';
   static const String postsList = '/engage/posts/list';
   static const commentsList = '/engage/comments/list';
   static const comments = '/engage/comments';
   static const reactions = '/engage/reactions';
   static const reactionsList = '/engage/reactions/list';
+  static const String holidays = "/holidays";
 
 
   static const String attendanceMuster = '/attendance/muster';
   static const String roster = '/roster';
   static const String shifts = '/shifts';
   static const String attendanceRequests = '/attendance-requests';
+  static const String approvalsInbox = '/approvals/inbox';
+  static const String approvalsInboxCount = '/approvals/inbox/count';
+  static const String whoIsAway = '/calendar';
+  static const String orgChart = '/org-chart';
+
   static const String notifications = '/me/notifications';
   static const String notificationsRead = '/me/notifications/read';
   static const String crmReports = '/crm/reports';
   static const String logout = "/auth/logout";
 
   static String leaveRequestCancel(String id) => "/leave/requests/$id/cancel";
-  static String attendanceRequestCancel(String id) =>
-      "/attendance-requests/$id/cancel";
+  static String attendanceRequestCancel(String id) => "/attendance-requests/$id/cancel";
   static String leaveRequestApprove(String id) => "/leave/requests/$id/approve";
   static String leaveRequestReject(String id) => "/leave/requests/$id/reject";
+  static String approvalApprove(String id) => '/approvals/$id/approve';
+  static String approvalReject(String id) => '/approvals/$id/reject';
+
+  static String helpdeskCategoryById(String id) => "/helpdesk/categories/$id";
+  static String helpdeskTicketById(String id) => '$helpdeskTickets/$id';
+  static String helpdeskTicketComments(String id) => '$helpdeskTickets/$id/comments';
+  static String helpdeskTicketRespond(String id) => '$helpdeskTickets/$id/respond';
+  static String holidayById(String id) => "/holidays/$id";
 }

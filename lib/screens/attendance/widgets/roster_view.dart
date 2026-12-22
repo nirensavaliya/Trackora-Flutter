@@ -9,15 +9,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/data/models/roster_model.dart';
 import 'package:trackora/screens/attendance/Provider/roster_provider.dart';
 
-const _border = Color(0xFFE8EEED);
-const _title = Color(0xFF1F2A30);
-const _muted = Color(0xFF6B7280);
-const _mint = Color(0xFFE8F3F1);
-const _offColor = Color(0xFF64748B);
-const _holidayColor = Color(0xFF8B5CF6);
-const _changeBorder = Color(0xFFD97706);
-const _genFill = Color(0xFFDDF3F0);
-const _woFill = Color(0xFFEEF1F4);
+
 
 const _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -25,13 +17,13 @@ const _months = [
 ];
 
 TextStyle _text(double size,
-        {FontWeight weight = FontWeight.w500, Color color = _title}) =>
+        {FontWeight weight = FontWeight.w500, Color color = AppColors.title}) =>
     GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
 
 BoxDecoration _card() => BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: _border),
+      border: Border.all(color: AppColors.border),
     );
 
 /// "#00665e" -> Color
@@ -69,10 +61,10 @@ class _Draft {
 }
 
 ({String code, Color color}) _style(RosterCell? c) {
-  if (c == null) return (code: '·', color: _offColor);
-  if (c.holiday != null) return (code: 'H', color: _holidayColor);
-  if (c.isWeeklyOff) return (code: 'WO', color: _offColor);
-  if (c.shiftCode.isEmpty) return (code: '·', color: _offColor);
+  if (c == null) return (code: '·', color: AppColors.offColor);
+  if (c.holiday != null) return (code: 'H', color: AppColors.holidayColor);
+  if (c.isWeeklyOff) return (code: 'WO', color: AppColors.offColor);
+  if (c.shiftCode.isEmpty) return (code: '·', color: AppColors.offColor);
   return (code: c.shiftCode, color: _hex(c.colour));
 }
 
@@ -110,6 +102,72 @@ class _RosterViewState extends State<RosterView> {
   }
 
   String _key(String employeeId, String date) => '$employeeId|$date';
+
+  List<Map<String, dynamic>> _entries() {
+    final entries = <Map<String, dynamic>>[];
+    for (final item in _drafts.entries) {
+      final split = item.key.split('|');
+      if (split.length != 2) continue;
+      final employeeId = split[0];
+      final date = split[1];
+      final draft = item.value;
+
+      if (draft.weeklyOff) {
+        entries.add({
+          'employeeId': employeeId,
+          'date': date,
+          'isWeeklyOff': true,
+        });
+      } else if (draft.assignment) {
+        entries.add({
+          'employeeId': employeeId,
+          'date': date,
+          'shiftId': null,
+          'isWeeklyOff': false,
+        });
+      } else if (draft.shiftId != null && draft.shiftId != 'GEN') {
+        entries.add({
+          'employeeId': employeeId,
+          'date': date,
+          'shiftId': draft.shiftId,
+          'isWeeklyOff': false,
+        });
+      }
+    }
+    return entries;
+  }
+
+  Future<void> _save() async {
+    final entries = _entries();
+    if (entries.isEmpty) {
+      Fluttertoast.showToast(msg: 'No roster changes to save');
+      return;
+    }
+    if (entries.length != _drafts.length) {
+      Fluttertoast.showToast(msg: 'Some changes could not be saved');
+      return;
+    }
+
+    final provider = context.read<RosterProvider>();
+    final ok = await provider.saveEntries(entries);
+    if (!mounted) return;
+
+    if (!ok) {
+      Fluttertoast.showToast(
+        msg: provider.errorMessage ?? 'Unable to save roster',
+      );
+      return;
+    }
+
+    setState(() {
+      _drafts.clear();
+      _saved.clear();
+    });
+    final saved = provider.lastSaved;
+    Fluttertoast.showToast(
+      msg: saved == 1 ? '1 change saved' : '$saved changes saved',
+    );
+  }
 
   _Draft? _paintOf(String key) => _drafts[key] ?? _saved[key];
 
@@ -211,7 +269,7 @@ class _RosterViewState extends State<RosterView> {
     if (draft.assignment) {
       return (
         code: '',
-        color: _changeBorder,
+        color: AppColors.changeBorder,
         assignment: true,
         changed: _drafts.containsKey(key),
       );
@@ -219,7 +277,7 @@ class _RosterViewState extends State<RosterView> {
     if (draft.weeklyOff) {
       return (
         code: 'WO',
-        color: _offColor,
+        color: AppColors.offColor,
         assignment: false,
         changed: _drafts.containsKey(key),
       );
@@ -297,7 +355,7 @@ class _RosterViewState extends State<RosterView> {
                       children: [
                         Text(p.errorMessage ?? 'No roster found',
                             textAlign: TextAlign.center,
-                            style: _text(13, color: _muted)),
+                            style: _text(13, color: AppColors.muted)),
                         if (p.errorMessage != null)
                           TextButton(
                               onPressed: p.load, child: const Text('Retry')),
@@ -319,7 +377,7 @@ class _RosterViewState extends State<RosterView> {
             ],
           ),
         ),
-        if (p.isLoading) const AppLoaderOverlay(),
+        if (p.isLoading || p.isSaving) const AppLoaderOverlay(),
       ],
     );
   }
@@ -328,7 +386,7 @@ class _RosterViewState extends State<RosterView> {
     final filtered = p.branchId != null || p.departmentId != null;
     final inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: _border),
+      borderSide: const BorderSide(color: AppColors.border),
     );
 
     Widget toggle(IconData icon, bool month) => GestureDetector(
@@ -337,12 +395,12 @@ class _RosterViewState extends State<RosterView> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: _monthView == month ? _mint : Colors.white,
+              color: _monthView == month ? AppColors.mint : Colors.white,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon,
                 size: 16,
-                color: _monthView == month ? AppColors.appColor : _muted),
+                color: _monthView == month ? AppColors.appColor : AppColors.muted),
           ),
         );
 
@@ -369,7 +427,7 @@ class _RosterViewState extends State<RosterView> {
         IconButton.filled(
           style: IconButton.styleFrom(
             backgroundColor: filtered ? AppColors.appColor : Colors.white,
-            foregroundColor: filtered ? Colors.white : _muted,
+            foregroundColor: filtered ? Colors.white : AppColors.muted,
           ),
           onPressed: () => _openFilters(p),
           icon: const Icon(Icons.tune_rounded, size: 20),
@@ -456,7 +514,7 @@ class _RosterViewState extends State<RosterView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Pick one, then tap a day', style: _text(12, color: _muted)),
+          Text('Pick one, then tap a day', style: _text(12, color: AppColors.muted)),
           const SizedBox(height: 10),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -489,7 +547,7 @@ class _RosterViewState extends State<RosterView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: _genFill,
+          color: AppColors.genFill,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected ? color : color.withValues(alpha: 0.25),
@@ -519,19 +577,19 @@ class _RosterViewState extends State<RosterView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: _woFill,
+          color: AppColors.woFill,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? _offColor : _border,
+            color: selected ? AppColors.offColor : AppColors.border,
             width: selected ? 1.6 : 1,
           ),
         ),
         child: Row(
           children: [
             Text('WO',
-                style: _text(12, weight: FontWeight.w800, color: _offColor)),
+                style: _text(12, weight: FontWeight.w800, color: AppColors.offColor)),
             const SizedBox(width: 6),
-            Text('Weekly off', style: _text(12, color: _muted)),
+            Text('Weekly off', style: _text(12, color: AppColors.muted)),
           ],
         ),
       ),
@@ -580,28 +638,25 @@ class _RosterViewState extends State<RosterView> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            onPressed: () {
-              setState(() {
-                _saved.addAll(_drafts);
-                _drafts.clear();
-              });
-            },
+            onPressed: context.watch<RosterProvider>().isSaving ? null : _save,
             child: Text(count == 1 ? 'Save 1 change' : 'Save $count changes',
                 style: _text(13, weight: FontWeight.w800, color: Colors.white)),
           ),
         ),
         const SizedBox(width: 8),
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: _title,
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+        Expanded(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.title,
+              side:  BorderSide(color: AppColors.primaryColor),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
+            onPressed: () => setState(_drafts.clear),
+            child: Text('Discard', style: _text(13, weight: FontWeight.w700)),
           ),
-          onPressed: () => setState(_drafts.clear),
-          child: Text('Discard', style: _text(13, weight: FontWeight.w700)),
         ),
       ],
     );
@@ -631,9 +686,9 @@ class _RosterViewState extends State<RosterView> {
               _hex(s.colour),
             ),
           _chip(_monthView ? 'WO Weekly off' : 'WO (${p.weeklyOffCount})',
-              _offColor),
+              AppColors.offColor),
           _chip(_monthView ? 'H Holiday' : 'H (${p.holidayCount})',
-              _holidayColor),
+              AppColors.holidayColor),
         ],
       ),
     );
@@ -647,7 +702,7 @@ class _RosterViewState extends State<RosterView> {
           height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-              color: _mint, borderRadius: BorderRadius.circular(10)),
+              color: AppColors.mint, borderRadius: BorderRadius.circular(10)),
           child: Text(e.name.isEmpty ? '?' : e.name[0].toUpperCase(),
               style: _text(13,
                   weight: FontWeight.w700, color: AppColors.appColor)),
@@ -662,7 +717,7 @@ class _RosterViewState extends State<RosterView> {
                   overflow: TextOverflow.ellipsis,
                   style: _text(14, weight: FontWeight.w700)),
               Text('${e.employeeCode} · ${e.branchName ?? '-'}',
-                  style: _text(11, color: _muted)),
+                  style: _text(11, color: AppColors.muted)),
             ],
           ),
         ),
@@ -684,12 +739,12 @@ class _RosterViewState extends State<RosterView> {
             : color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: changed ? _changeBorder : color.withValues(alpha: 0.3),
+          color: changed ? AppColors.changeBorder : color.withValues(alpha: 0.3),
           width: changed ? 1.6 : 1,
         ),
       ),
       child: assignment
-          ? const Icon(Icons.replay_rounded, size: 16, color: _changeBorder)
+          ? const Icon(Icons.replay_rounded, size: 16, color: AppColors.changeBorder)
           : Text(code, style: _text(12, weight: FontWeight.w700, color: color)),
     );
   }
@@ -719,7 +774,7 @@ class _RosterViewState extends State<RosterView> {
               ),
             ],
           ),
-          const Divider(height: 20, color: _border),
+          const Divider(height: 20, color: AppColors.border),
           Row(
             children: [
               Expanded(
@@ -729,9 +784,9 @@ class _RosterViewState extends State<RosterView> {
               if (cell != null &&
                   cell.source.isNotEmpty &&
                   cell.source != 'DEFAULT')
-                Text(cell.source, style: _text(10, color: _muted)),
+                Text(cell.source, style: _text(10, color: AppColors.muted)),
               if (cell?.locked == true)
-                const Icon(Icons.lock_outline, size: 14, color: _muted),
+                const Icon(Icons.lock_outline, size: 14, color: AppColors.muted),
             ],
           ),
         ],
@@ -762,12 +817,12 @@ class _RosterViewState extends State<RosterView> {
               children: [
                 Expanded(child: _person(e)),
                 Icon(open ? Icons.expand_less : Icons.expand_more,
-                    color: _muted),
+                    color: AppColors.muted),
               ],
             ),
             const SizedBox(height: 8),
             Text('Working $working · Weekly off $off · Holiday $holidays',
-                style: _text(12, color: _muted)),
+                style: _text(12, color: AppColors.muted)),
             if (open) ...[
               const SizedBox(height: 10),
               _calendar(p, e),
@@ -788,7 +843,7 @@ class _RosterViewState extends State<RosterView> {
           children: [
             for (final w in ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
               Expanded(
-                child: Center(child: Text(w, style: _text(10, color: _muted))),
+                child: Center(child: Text(w, style: _text(10, color: AppColors.muted))),
               ),
           ],
         ),
@@ -830,7 +885,7 @@ class _RosterViewState extends State<RosterView> {
               : shown.color.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(8),
           border: shown.changed
-              ? Border.all(color: _changeBorder, width: 1.6)
+              ? Border.all(color: AppColors.changeBorder, width: 1.6)
               : null,
         ),
         child: shown.assignment
@@ -838,9 +893,9 @@ class _RosterViewState extends State<RosterView> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text('${date.day}',
-                      style: _text(9, weight: FontWeight.w700, color: _muted)),
+                      style: _text(9, weight: FontWeight.w700, color: AppColors.muted)),
                   const Icon(Icons.replay_rounded,
-                      size: 12, color: _changeBorder),
+                      size: 12, color: AppColors.changeBorder),
                 ],
               )
             : Text(

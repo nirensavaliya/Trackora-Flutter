@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:trackora/screens/helpdesk/widgets/ticket_comments.dart';
 import 'package:trackora/screens/helpdesk/widgets/ticket_respond.dart';
 
+import '../../core/constants/app_colors.dart';
 import '../../core/storage/local_storage.dart';
 import '../../core/widgets/app_loader.dart';
 import '../../core/widgets/workforce_app_bar.dart';
@@ -94,12 +95,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
 
   TextEditingController get searchController => _searchByTab[_tabIndex];
 
-  static const Color primary = Color(0xFF246F63);
-  static const Color primaryDark = Color(0xFF17584F);
-  static const Color background = Color(0xFFEAF7F5);
-  static const Color textDark = Color(0xFF172B29);
-  static const Color textGrey = Color(0xFF747E7B);
-  static const Color borderColor = Color(0xFFE1E8E5);
 
   final tabs = ['My tickets', 'Queue', 'Categories'];
 
@@ -146,7 +141,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: AppColors.scaffoldBg,
       appBar: WorkforceAppBar(
         title: 'Helpdesk',
         actionLabel: 'New ticket',
@@ -209,7 +204,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: selected ? primary : Colors.transparent,
+                      color: selected ? AppColors.primaryColor : Colors.transparent,
                       width: 2,
                     ),
                   ),
@@ -219,7 +214,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                   style: TextStyle(
                     fontFamily: selected ? 'Inter_SemiBold' : 'Inter_Medium',
                     fontSize: 12,
-                    color: selected ? primary : textDark,
+                    color: selected ? AppColors.primaryColor : AppColors.textDark,
                   ),
                 ),
               ),
@@ -326,7 +321,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 : tickets.isEmpty
                 ? _emptyTicketState()
                 : RefreshIndicator(
-                    color: primary,
+                    color: AppColors.primaryColor,
                     onRefresh: () async => _loadTickets(queue: isQueue),
                     child: ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -362,7 +357,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: borderColor),
+        border: Border.all(color: AppColors.borderColor),
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
@@ -388,7 +383,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 ),
                 child: const Icon(
                   Icons.confirmation_number_outlined,
-                  color: primary,
+                  color: AppColors.primaryColor,
                   size: 19,
                 ),
               ),
@@ -402,7 +397,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       style: const TextStyle(
                         fontFamily: 'Inter_SemiBold',
                         fontSize: 10.5,
-                        color: primary,
+                        color: AppColors.primaryColor,
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -415,7 +410,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                         fontFamily: 'Inter_SemiBold',
                         fontSize: 13,
                         height: 1.3,
-                        color: textDark,
+                        color: AppColors.textDark,
                       ),
                     ),
                   ],
@@ -600,14 +595,14 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 13, color: primaryDark),
+            Icon(icon, size: 13, color: AppColors.primaryDark),
             const SizedBox(width: 4),
             Text(
               title,
               style: const TextStyle(
                 fontFamily: 'Inter_SemiBold',
                 fontSize: 10,
-                color: primaryDark,
+                color: AppColors.primaryDark,
               ),
             ),
           ],
@@ -625,7 +620,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             style: const TextStyle(
               fontFamily: 'Inter_Regular',
               fontSize: 12,
-              color: textGrey,
+              color: AppColors.textGrey,
             ),
           ),
         ),
@@ -729,7 +724,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
               children: [
                 Text(
                   '${ticket.code} · ${ticket.requesterName}',
-                  style: const TextStyle(fontSize: 12, color: primary),
+                  style: const TextStyle(fontSize: 12, color: AppColors.primaryColor),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -782,7 +777,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 if (note != null)
                   Text(
                     note,
-                    style: const TextStyle(fontSize: 12, color: textGrey),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
                   ),
                 if (saveError != null)
                   Text(
@@ -871,7 +866,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           Icon(
             Icons.confirmation_number_outlined,
             size: 42,
-            color: primary.withValues(alpha: 0.35),
+            color: AppColors.primaryColor.withValues(alpha: 0.35),
           ),
           const SizedBox(height: 12),
           const Text(
@@ -889,7 +884,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             style: TextStyle(
               fontFamily: 'Inter_Regular',
               fontSize: 12,
-              color: textGrey,
+              color: AppColors.textGrey,
             ),
           ),
         ],
@@ -927,7 +922,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             style: const TextStyle(
               fontFamily: 'Inter_Regular',
               fontSize: 12,
-              color: textGrey,
+              color: AppColors.textGrey,
             ),
           ),
           const SizedBox(height: 14),
@@ -978,11 +973,11 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         style: const TextStyle(
           fontFamily: 'Inter_Regular',
           fontSize: 13,
-          color: textDark,
+          color: AppColors.textDark,
         ),
         decoration: _inputDecoration(
           'Search subject or name',
-          prefix: const Icon(Icons.search_rounded, size: 20, color: textGrey),
+          prefix: const Icon(Icons.search_rounded, size: 20, color: AppColors.textGrey),
         ),
       ),
     );
@@ -996,7 +991,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         initialValue: selectedStatus,
         isExpanded: true,
         borderRadius: BorderRadius.circular(16),
-        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: textGrey),
+        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textGrey),
         decoration: _inputDecoration(''),
         items: ['All', 'Open', 'In progress', 'Resolved', 'Closed'].map((
           value,
@@ -1008,7 +1003,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
               style: const TextStyle(
                 fontFamily: 'Inter_Regular',
                 fontSize: 13,
-                color: textDark,
+                color: AppColors.textDark,
               ),
             ),
           );
@@ -1062,7 +1057,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                         style: const TextStyle(
                           fontFamily: 'Inter_Regular',
                           fontSize: 12,
-                          color: textGrey,
+                          color: AppColors.textGrey,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -1121,7 +1116,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                           ),
                           child: const Icon(
                             Icons.folder_outlined,
-                            color: primary,
+                            color: AppColors.primaryColor,
                             size: 17,
                           ),
                         ),
@@ -1136,7 +1131,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                             style: const TextStyle(
                               fontFamily: 'Inter_SemiBold',
                               fontSize: 13,
-                              color: textDark,
+                              color: AppColors.textDark,
                             ),
                           ),
                         ),
@@ -1202,7 +1197,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   }) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: primary),
+        Icon(icon, size: 16, color: AppColors.primaryColor),
         const SizedBox(width: 5),
         Expanded(
           child: Text(
@@ -1210,7 +1205,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             style: const TextStyle(
               fontFamily: 'Inter_Regular',
               fontSize: 12,
-              color: textGrey,
+              color: AppColors.textGrey,
             ),
           ),
         ),
@@ -1225,7 +1220,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 style: const TextStyle(
                   fontFamily: 'Inter_Medium',
                   fontSize: 12,
-                  color: textDark,
+                  color: AppColors.textDark,
                 ),
               ),
         ),
@@ -1358,7 +1353,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                         style: TextStyle(
                           fontFamily: 'Inter_Regular',
                           fontSize: 11,
-                          color: textGrey,
+                          color: AppColors.textGrey,
                         ),
                       ),
                     )
@@ -1391,7 +1386,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                     const SizedBox(height: 8),
                     Container(
                       decoration: BoxDecoration(
-                        border: Border.all(color: borderColor),
+                        border: Border.all(color: AppColors.borderColor),
                         borderRadius: BorderRadius.circular(11),
                       ),
                       child: Column(
@@ -1400,14 +1395,14 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
 
                           return CheckboxListTile(
                             dense: true,
-                            activeColor: primary,
+                            activeColor: AppColors.primaryColor,
                             controlAffinity: ListTileControlAffinity.leading,
                             title: Text(
                               agent.name,
                               style: const TextStyle(
                                 fontFamily: 'Inter_Regular',
                                 fontSize: 13,
-                                color: textDark,
+                                color: AppColors.textDark,
                               ),
                             ),
                             value: viewerIds.contains(id),
@@ -1535,7 +1530,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                                   ? 'Category added successfully'
                                   : 'Category updated successfully',
                             ),
-                            backgroundColor: primary,
+                            backgroundColor: AppColors.primaryColor,
                           ),
                         );
                       } catch (e) {
@@ -1572,7 +1567,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   }) {
     return CheckboxListTile(
       value: value,
-      activeColor: primary,
+      activeColor: AppColors.primaryColor,
       contentPadding: EdgeInsets.zero,
       controlAffinity: ListTileControlAffinity.leading,
       title: Text(
@@ -1580,7 +1575,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         style: const TextStyle(
           fontFamily: 'Inter_Regular',
           fontSize: 13,
-          color: textDark,
+          color: AppColors.textDark,
         ),
       ),
       onChanged: (value) => onChanged(value ?? false),
@@ -1727,7 +1722,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                         vertical: 15,
                       ),
                       decoration: BoxDecoration(
-                        border: Border.all(color: borderColor),
+                        border: Border.all(color: AppColors.borderColor),
                         borderRadius: BorderRadius.circular(11),
                       ),
                       child: Row(
@@ -1735,7 +1730,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                           const Icon(
                             Icons.attach_file_rounded,
                             size: 19,
-                            color: primary,
+                            color: AppColors.primaryColor,
                           ),
                           const SizedBox(width: 9),
                           Expanded(
@@ -1748,7 +1743,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                               style: const TextStyle(
                                 fontFamily: 'Inter_Regular',
                                 fontSize: 13,
-                                color: textDark,
+                                color: AppColors.textDark,
                               ),
                             ),
                           ),
@@ -1760,14 +1755,14 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                                         setDialogState(() => pickedFile = null),
                               child: const Icon(
                                 Icons.close_rounded,
-                                color: textGrey,
+                                color: AppColors.textGrey,
                                 size: 20,
                               ),
                             )
                           else
                             const Icon(
                               Icons.upload_file_rounded,
-                              color: textGrey,
+                              color: AppColors.textGrey,
                               size: 20,
                             ),
                         ],
@@ -1844,7 +1839,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                         ScaffoldMessenger.of(this.context).showSnackBar(
                           const SnackBar(
                             content: Text('Ticket created successfully'),
-                            backgroundColor: primary,
+                            backgroundColor: AppColors.primaryColor,
                           ),
                         );
                       } catch (e) {
@@ -1884,7 +1879,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             color: const Color(0xFFE5F4F0),
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Icon(icon, color: primary, size: 21),
+          child: Icon(icon, color: AppColors.primaryColor, size: 21),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1893,13 +1888,13 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             style: const TextStyle(
               fontFamily: 'Inter_Bold',
               fontSize: 18,
-              color: textDark,
+              color: AppColors.textDark,
             ),
           ),
         ),
         IconButton(
           onPressed: () => Navigator.pop(dialogContext),
-          icon: const Icon(Icons.close_rounded, color: textGrey),
+          icon: const Icon(Icons.close_rounded, color: AppColors.textGrey),
         ),
       ],
     );
@@ -1911,7 +1906,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       style: const TextStyle(
         fontFamily: 'Inter_SemiBold',
         fontSize: 12,
-        color: textDark,
+        color: AppColors.textDark,
       ),
     );
   }
@@ -1927,8 +1922,8 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           child: OutlinedButton(
             onPressed: () => Navigator.pop(context),
             style: OutlinedButton.styleFrom(
-              foregroundColor: primaryDark,
-              side: const BorderSide(color: borderColor),
+              foregroundColor: AppColors.primaryDark,
+              side: const BorderSide(color: AppColors.borderColor),
               padding: const EdgeInsets.symmetric(vertical: 13),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -1945,7 +1940,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           child: ElevatedButton(
             onPressed: onSave,
             style: ElevatedButton.styleFrom(
-              backgroundColor: primary,
+              backgroundColor: AppColors.primaryColor,
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(vertical: 13),
@@ -1968,7 +1963,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: primary,
+        backgroundColor: AppColors.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1996,7 +1991,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       hintStyle: const TextStyle(
         fontFamily: 'Inter_Regular',
         fontSize: 13,
-        color: textGrey,
+        color: AppColors.textGrey,
       ),
       prefixIcon: prefix,
       filled: true,
@@ -2004,15 +1999,15 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(color: borderColor),
+        borderSide: const BorderSide(color: AppColors.borderColor),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(color: borderColor),
+        borderSide: const BorderSide(color: AppColors.borderColor),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(color: primary, width: 1.2),
+        borderSide: const BorderSide(color: AppColors.primaryColor, width: 1.2),
       ),
     );
   }
@@ -2023,7 +2018,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       borderRadius: BorderRadius.circular(17),
       boxShadow: [
         BoxShadow(
-          color: primary.withValues(alpha: 0.05),
+          color: AppColors.primaryColor.withValues(alpha: 0.05),
           blurRadius: 15,
           offset: const Offset(0, 5),
         ),

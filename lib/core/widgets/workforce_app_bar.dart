@@ -20,29 +20,47 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool decorated;
 
   @override
-  Size get preferredSize => const Size.fromHeight(60);
+  Size get preferredSize => const Size.fromHeight(64);
 
   @override
   Widget build(BuildContext context) {
+    // decorated: teal header, warna simple white header
+    final foreground = decorated ? Colors.white : AppColors.title;
+
     return AppBar(
-      backgroundColor: Colors.blue,
-      // backgroundColor: decorated ? Colors.transparent : const Color(0xFFF8FAFC),
+      backgroundColor: decorated ? Colors.transparent : Colors.white,
       surfaceTintColor: Colors.transparent,
-      elevation: decorated ? 0 : 5,
+      elevation: 0,
       scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
       toolbarHeight: preferredSize.height,
-      titleSpacing: 0,
-      flexibleSpace: decorated ? const _MintAppBarBackground() : null,
-      systemOverlayStyle: const SystemUiOverlayStyle(
+      titleSpacing: 12,
+      leadingWidth: 56,
+      flexibleSpace: decorated ? const _TealAppBarBackground() : null,
+      systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness:
+        decorated ? Brightness.light : Brightness.dark,
+        statusBarBrightness: decorated ? Brightness.dark : Brightness.light,
       ),
-      iconTheme: const IconThemeData(color: Color(0xff0F172A)),
-      leading: InkWell(
-        onTap: () => Navigator.of(context).pop(),
-        child: const Icon(Icons.arrow_back_ios_new_outlined),
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 16),
+        child: Center(
+          child: Material(
+            color: foreground.withValues(alpha: decorated ? 0.16 : 0.06),
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => Navigator.of(context).pop(),
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(Icons.arrow_back_ios_new_rounded,
+                    size: 18, color: foreground),
+              ),
+            ),
+          ),
+        ),
       ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,113 +68,106 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Text(
             title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.manrope(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xff0F172A),
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: foreground,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 2),
           Text(
             'Trackora Workforce',
             style: GoogleFonts.manrope(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppColors.appColor,
+              color: decorated
+                  ? Colors.white.withValues(alpha: 0.75)
+                  : AppColors.appColor,
             ),
           ),
         ],
       ),
       actions: showAction
-       ? [
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
-            height: 35,
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(decorated ? 18 : 8),
-              color: onTap == null
-                  ? AppColors.appColor.withValues(alpha: 0.5)
-                  : const Color(0xff38847C),
-              boxShadow: decorated
-                  ? const [
-                      BoxShadow(
-                        color: Color(0x401B6B63),
-                        offset: Offset(0, 6),
-                        blurRadius: 14,
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.add, color: Colors.white),
-                const SizedBox(width: 5),
-                Text(
-                  actionLabel,
-                  style: GoogleFonts.manrope(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+          ? [
+        Center(
+          child: Opacity(
+            opacity: onTap == null ? 0.5 : 1,
+            child: GestureDetector(
+              onTap: onTap,
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: decorated ? Colors.white : AppColors.appColor,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ],
+                child: Row(
+                  children: [
+                    Icon(Icons.add_rounded,
+                        size: 18,
+                        color: decorated
+                            ? AppColors.appColor
+                            : Colors.white),
+                    const SizedBox(width: 4),
+                    Text(
+                      actionLabel,
+                      style: GoogleFonts.manrope(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: decorated
+                            ? AppColors.appColor
+                            : Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-        const SizedBox(width: 15),
-      ]: null
+        const SizedBox(width: 16),
+      ]
+          : null,
     );
   }
 }
 
-class _MintAppBarBackground extends StatelessWidget {
-  const _MintAppBarBackground();
+class _TealAppBarBackground extends StatelessWidget {
+  const _TealAppBarBackground();
 
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFFE7F6F2), Color(0xFFD5EFEA)],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x241B6B63),
-            offset: Offset(0, 4),
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        clipBehavior: Clip.hardEdge,
-        children: [
-          Positioned(
-            top: -18,
-            right: -24,
-            child: _AppBarCurve(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AppBarCurve extends StatelessWidget {
-  const _AppBarCurve();
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: -0.45,
-      child: Container(
-        width: 120,
-        height: 70,
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFF92BCB7).withValues(alpha: 0.28),
-          borderRadius: BorderRadius.circular(70),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.appColor,
+              Color.lerp(AppColors.appColor, Colors.black, 0.25)!,
+            ],
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              top: -40,
+              right: -30,
+              child: Container(
+                width: 130,
+                height: 130,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

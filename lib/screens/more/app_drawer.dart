@@ -7,6 +7,8 @@ import 'package:trackora/app/routes.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
+import 'package:trackora/screens/approvals/approvals_screen.dart';
+import 'package:trackora/screens/approvals/providers/approval_provider.dart';
 import 'package:trackora/screens/CRM/crm_screen.dart';
 import 'package:trackora/screens/Department/Provider/Department_provider.dart';
 import 'package:trackora/screens/Department/Department_view.dart';
@@ -23,6 +25,10 @@ import '../../core/constants/api_constants.dart';
 import '../../core/constants/api_service.dart';
 import '../Earnings/earnings_screen.dart';
 import '../helpdesk/helpdesk_screen.dart';
+import '../my_team/my_team_screen.dart';
+import '../org_chart/org_chart_screen.dart';
+import '../salary/salary_screen.dart';
+import '../who_is_away/who_is_away_screen.dart';
 
 class AppDrawer extends StatelessWidget {
   final VoidCallback? onChildScreenClosed;
@@ -82,6 +88,7 @@ class AppDrawer extends StatelessWidget {
     await GetStorageData.removeData(GetStorageData.userType);
     if (!context.mounted) return;
     context.read<NotificationProvider>().reset();
+    context.read<ApprovalProvider>().reset();
     context.read<HomeProvider>().resetSession();
     if (!context.mounted) return;
     Fluttertoast.showToast(
@@ -112,6 +119,7 @@ class AppDrawer extends StatelessWidget {
     final email = user['email']?.toString() ?? '';
     final company = tenant['name']?.toString() ?? '';
     final userRole = user['role']?.toString().toUpperCase() ?? '';
+    final approvalCount = context.watch<ApprovalProvider>().inboxCount;
 
     return Drawer(
       backgroundColor: AppColors.scaffoldBg,
@@ -178,6 +186,74 @@ class AppDrawer extends StatelessWidget {
                 child: Column(
                   children: [
                     _DrawerTile(
+                      icon: Icons.fact_check_outlined,
+                      title: 'Approvals',
+                      subtitle: 'Review requests waiting on you',
+                      badgeCount: approvalCount,
+                      onTap: () {
+                        final approvals = context.read<ApprovalProvider>();
+                        Navigator.pop(context);
+                        approvals.loadCount();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ApprovalsScreen(),
+                          ),
+                        ).then((_) {
+                          approvals.loadCount();
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
+                    _DrawerTile(
+                      icon: Icons.event_busy_outlined,
+                      title: 'Who is Away',
+                      subtitle: 'Manage your availability status',
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const WhoIsAwayScreen(),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
+                    _DrawerTile(
+                      icon: Icons.account_tree_outlined,
+                      title: 'Org Chart',
+                      subtitle: 'View organization structure and reporting hierarchy',
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const OrgChartScreen(),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
+                    _DrawerTile(
+                      icon: Icons.groups_outlined,
+                      title: 'My Team',
+                      subtitle: 'View your team members and their details',
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyTeamScreen(),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
+                    _DrawerTile(
                       icon: Icons.format_quote_rounded,
                       title: 'Daily Thoughts',
                       subtitle: 'Quotes to start your day',
@@ -230,6 +306,23 @@ class AppDrawer extends StatelessWidget {
                           });
                         },
                       ),
+
+                    _DrawerTile(
+                      icon: Icons.payments_outlined,
+                      title: 'Salary',
+                      subtitle: 'Bank, salary, slips and tax details',
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SalaryScreen(),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
 
                     if (userRole == 'ADMIN' || userRole == 'HR')
                       _DrawerTile(
@@ -383,12 +476,14 @@ class _DrawerTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -419,7 +514,31 @@ class _DrawerTile extends StatelessWidget {
           fontSize: 12,
         ),
       ),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.textGrey),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (badgeCount > 0)
+            Container(
+              constraints: const BoxConstraints(minWidth: 22),
+              height: 22,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE53935),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Text(
+                badgeCount > 99 ? '99+' : '$badgeCount',
+                style: const TextStyle(
+                  fontFamily: 'Inter_SemiBold',
+                  color: Colors.white,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          const Icon(Icons.chevron_right, color: AppColors.textGrey),
+        ],
+      ),
     );
   }
 }

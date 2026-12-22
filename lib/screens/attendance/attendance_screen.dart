@@ -9,6 +9,7 @@ import 'package:trackora/data/models/attendance_model.dart';
 import 'package:trackora/screens/attendance/Provider/attendance_provider.dart';
 import 'package:trackora/screens/attendance/widgets/manage_attendance_view.dart';
 import 'package:trackora/screens/home/providers/home_provider.dart';
+import 'package:trackora/screens/approvals/providers/approval_provider.dart';
 import 'package:trackora/screens/notifications/providers/notification_provider.dart';
 
 import '../bottom-bar/bottm_bar_screen.dart';
@@ -593,6 +594,8 @@ class _AttendanceHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final unread = context.watch<NotificationProvider>().unreadCount;
+    final approvalCount = context.watch<ApprovalProvider>().inboxCount;
+    final showDot = unread > 0 || approvalCount > 0;
 
     return AppBar(
       backgroundColor: Color(0xF6FAFAF2),
@@ -661,15 +664,15 @@ class _AttendanceHeader extends StatelessWidget implements PreferredSizeWidget {
                 size: 18,
                 color: _AttStyle.title,
               ),
-              if (unread > 0)
+              if (showDot)
                 Positioned(
-                  right: -1,
-                  top: -2,
+                  right: -2,
+                  top: -5,
                   child: Container(
                     width: 7,
                     height: 7,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF16C79A),
+                      color: const Color(0xFFE53935),
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 1),
                     ),

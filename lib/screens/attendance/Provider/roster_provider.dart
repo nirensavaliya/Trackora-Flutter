@@ -1,5 +1,4 @@
-// lib/screens/attendance/Provider/roster_provider.dart
-
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/api_service.dart';
@@ -8,9 +7,12 @@ import 'package:trackora/data/models/roster_model.dart';
 
 class RosterProvider extends ChangeNotifier {
   static const int _pageSize = 25;
+  static const int _maxPages = 100;
 
   bool isLoading = false;
+  bool isSaving = false;
   String? errorMessage;
+  int lastSaved = 0;
 
   DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime selectedDate =
@@ -101,11 +103,17 @@ class RosterProvider extends ChangeNotifier {
           .toList();
 
       final result = <RosterEmployee>[];
+      final seen = <String>{};
       var page = 1;
-      while (true) {
+      while (page <= _maxPages) {
         final response = await ApiService().getRequest(
-          '${ApiConstants.roster}?from=$from&to=$to'
-              '&page=$page&pageSize=$_pageSize',
+          ApiConstants.roster,
+          queryParams: {
+            'from': from,
+            'to': to,
+            'page': page,
+            'pageSize': _pageSize,
+          },
           headers: _headers,
         );
         if (response.statusCode != 200 || response.data['success'] != true) {
@@ -114,12 +122,26 @@ class RosterProvider extends ChangeNotifier {
 
         final data = Map<String, dynamic>.from(response.data['data']);
         final list = data['items'] as List? ?? [];
-        result.addAll(list.map(
-              (e) => RosterEmployee.fromJson(Map<String, dynamic>.from(e)),
-        ));
+        var added = 0;
+        for (final raw in list) {
+          final employee =
+              RosterEmployee.fromJson(Map<String, dynamic>.from(raw));
+          if (employee.id.isEmpty || !seen.add(employee.id)) continue;
+          result.add(employee);
+          added++;
+        }
 
-        final total = (data['total'] as num?)?.toInt() ?? 0;
-        if (list.isEmpty || result.length >= total) break;
+        final total = (data['total'] as num?)?.toInt();
+        final totalPages = (data['totalPages'] as num?)?.toInt();
+        debugPrint(
+          'ROSTER PAGE $page: got ${list.length}, loaded ${result.length}'
+          '${total == null ? '' : ', total $total'}',
+        );
+
+        if (list.isEmpty || added == 0) break;
+        if (total != null && result.length >= total) break;
+        if (totalPages != null && page >= totalPages) break;
+        if (list.length < _pageSize) break;
         page++;
       }
 
@@ -164,5 +186,63 @@ class RosterProvider extends ChangeNotifier {
     branchId = branch;
     departmentId = department;
     notifyListeners();
+  }
+
+  String _apiMessage(dynamic data, String fallback) {
+    if (data is Map && data['message'] != null) {
+      final message = data['message'].toString().trim();
+      if (message.isNotEmpty) return message;
+    }
+    return fallback;
+  }
+
+  /// PUT /roster. Weekly off uses the confirmed entry shape.
+  Future<bool> saveEntries(List<Map<String, dynamic>> entries) async {
+    if (entries.isEmpty || isSaving) return false;
+
+    isSaving = true;
+    errorMessage = null;
+    notifyListeners();
+
+    final payload = {'entries': entries};
+    debugPrint('ROSTER SAVE BODY: $payload');
+
+    try {
+      final response = await ApiService().putRequest(
+        ApiConstants.roster,
+        data: payload,
+        headers: _headers,
+      );
+      debugPrint('ROSTER SAVE RESPONSE: ${response.data}');
+
+      final body = response.data;
+      if (response.statusCode != 200 ||
+          body is! Map ||
+          body['success'] != true) {
+        errorMessage = _apiMessage(body, 'Unable to save roster');
+        isSaving = false;
+        notifyListeners();
+        return false;
+      }
+
+      final data = body['data'];
+      lastSaved = data is Map ? (data['saved'] as num?)?.toInt() ?? entries.length : entries.length;
+      isSaving = false;
+      notifyListeners();
+      await load();
+      return true;
+    } on DioException catch (e) {
+      debugPrint('ROSTER SAVE ERROR: ${e.response?.data ?? e.message}');
+      errorMessage = _apiMessage(e.response?.data, 'Unable to save roster');
+      isSaving = false;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      debugPrint('ROSTER SAVE ERROR: $e');
+      errorMessage = e.toString().replaceFirst('Exception: ', '');
+      isSaving = false;
+      notifyListeners();
+      return false;
+    }
   }
 }

@@ -11,5 +11,19 @@ class AppColors {
   static const Color primaryColor = Color(0xff246D68);
   static const Color backgroundColor = Color(0xffEAF7F7);
   static const Color pageBg = Color(0xFFF7F9F9);
+  static const Color border = Color(0xFFE8EEED);
+  static const Color title = Color(0xFF1F2A30);
+  static const Color muted = Color(0xFF6B7280);
+  static const Color mint = Color(0xFFE8F3F1);
+  static final Color offColor = Color(0xFF64748B);
+  static const Color holidayColor = Color(0xFF8B5CF6);
+  static const Color changeBorder = Color(0xFFD97706);
+  static const Color genFill = Color(0xFFDDF3F0);
+  static const Color woFill = Color(0xFFEEF1F4);
+  static const Color primaryDark = Color(0xFF17584F);
+  static const Color borderColor = Color(0xFFE1E8E5);
+  static const Color danger = Color(0xFFD64545);
+  static const Color warning = Color(0xFFB26A00);
+  static const Color warningBg = Color(0xFFFFF4E0);
 
 }

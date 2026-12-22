@@ -101,11 +101,9 @@ class NotificationProvider extends ChangeNotifier {
     isMarking = true;
     notifyListeners();
     try {
-      final error = await _postRead([
-        {'ids': [id]},
-        {'id': id},
-        {'notificationIds': [id]},
-      ]);
+      final error = await _postRead({
+        'notification_ids': [id],
+      });
       if (error != null) return error;
       items = [
         for (final item in items)
@@ -131,10 +129,10 @@ class NotificationProvider extends ChangeNotifier {
         for (final item in items)
           if (!item.isRead && item.id.isNotEmpty) item.id,
       ];
-      final error = await _postRead([
-        {'all': true},
-        if (unreadIds.isNotEmpty) {'ids': unreadIds},
-      ]);
+      if (unreadIds.isEmpty) return 'Notification id missing';
+      final error = await _postRead({
+        'notification_ids': unreadIds,
+      });
       if (error != null) return error;
       items = [for (final item in items) item.copyWith(isRead: true)];
       unreadCount = 0;
@@ -147,38 +145,31 @@ class NotificationProvider extends ChangeNotifier {
     }
   }
 
-  Future<String?> _postRead(List<Map<String, dynamic>> payloads) async {
+  Future<String?> _postRead(Map<String, dynamic> data) async {
     final headers = _headers;
     if (headers == null) return 'Please login again';
 
-    String? lastError;
-    for (final data in payloads) {
-      try {
-        debugPrint('NOTIFICATIONS READ REQUEST: $data');
-        final response = await ApiService().postRequest(
-          ApiConstants.notificationsRead,
-          headers: headers,
-          data: data,
-        );
-        debugPrint('NOTIFICATIONS READ STATUS: ${response.statusCode}');
-        debugPrint('NOTIFICATIONS READ BODY: ${response.data}');
+    try {
+      debugPrint('NOTIFICATIONS READ REQUEST: $data');
+      final response = await ApiService().postRequest(
+        ApiConstants.notificationsRead,
+        headers: headers,
+        data: data,
+      );
+      debugPrint('NOTIFICATIONS READ STATUS: ${response.statusCode}');
+      debugPrint('NOTIFICATIONS READ BODY: ${response.data}');
 
-        final body = response.data;
-        final ok = (response.statusCode == 200 || response.statusCode == 201) &&
-            (body is! Map || body['success'] != false);
-        if (ok) return null;
-        lastError = _message(body, 'Unable to mark notification read');
-        if (response.statusCode == 401 || response.statusCode == 403) {
-          return lastError;
-        }
-      } on DioException catch (e) {
-        lastError = _message(e.response?.data, 'Unable to mark notification read');
-      } catch (e) {
-        debugPrint('NOTIFICATIONS READ ERROR: $e');
-        lastError = e.toString().replaceFirst('Exception: ', '');
-      }
+      final body = response.data;
+      final ok = (response.statusCode == 200 || response.statusCode == 201) &&
+          (body is! Map || body['success'] != false);
+      if (ok) return null;
+      return _message(body, 'Unable to mark notification read');
+    } on DioException catch (e) {
+      return _message(e.response?.data, 'Unable to mark notification read');
+    } catch (e) {
+      debugPrint('NOTIFICATIONS READ ERROR: $e');
+      return e.toString().replaceFirst('Exception: ', '');
     }
-    return lastError ?? 'Unable to mark notification read';
   }
 
   void reset() {

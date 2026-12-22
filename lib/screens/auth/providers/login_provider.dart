@@ -11,6 +11,7 @@ import 'package:trackora/core/storage/local_storage.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/face/face_profile_store.dart';
 import '../../../screens/home/providers/home_provider.dart';
+import '../../../screens/approvals/providers/approval_provider.dart';
 import '../../../screens/notifications/providers/notification_provider.dart';
 
 enum LoginRole { admin, hr, user }
@@ -100,6 +101,7 @@ class LoginProvider extends ChangeNotifier {
       await Future.wait([
         context.read<HomeProvider>().refreshSession(),
         context.read<NotificationProvider>().load(),
+        context.read<ApprovalProvider>().loadCount(),
       ]);
       if (!context.mounted) return;
       Navigator.pushReplacementNamed(context, AppRoutes.homeScreen);

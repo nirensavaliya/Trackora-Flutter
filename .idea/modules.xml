@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/Trackora-Flutter.iml" filepath="$PROJECT_DIR$/.idea/Trackora-Flutter.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Trackora-Flutter.iml" filepath="$PROJECT_DIR$/Trackora-Flutter.iml" />
     </modules>
   </component>
 </project>

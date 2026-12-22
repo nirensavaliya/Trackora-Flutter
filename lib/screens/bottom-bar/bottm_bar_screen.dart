@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
@@ -9,6 +10,7 @@ import '../../core/constants/app_images.dart';
 import '../../app/routes.dart';
 import '../home/home_screen.dart';
 import '../more/app_drawer.dart';
+import '../approvals/providers/approval_provider.dart';
 import '../notifications/providers/notification_provider.dart';
 import '../tasks/tasks_screen.dart';
 
@@ -25,15 +27,48 @@ class BottomBarScreen extends StatefulWidget {
   State<BottomBarScreen> createState() => _BottomBarScreenState();
 }
 
-class _BottomBarScreenState extends State<BottomBarScreen> {
+class _BottomBarScreenState extends State<BottomBarScreen>
+    with WidgetsBindingObserver {
   int index = 0;
+  ApprovalProvider? _approvals;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<NotificationProvider>().load();
+      if (!mounted) return;
+      context.read<NotificationProvider>().load();
+      context.read<ApprovalProvider>().startCountPolling();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _approvals = context.read<ApprovalProvider>();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final approvals = _approvals;
+    if (approvals == null) return;
+    if (state == AppLifecycleState.resumed) {
+      approvals.startCountPolling();
+      return;
+    }
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      approvals.stopCountPolling();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _approvals?.stopCountPolling();
+    super.dispose();
   }
 
   final pages = [
@@ -232,36 +267,99 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
   const _HomeHeader();
 
   @override
-  Size get preferredSize => const Size.fromHeight(76);
+  Size get preferredSize => const Size.fromHeight(72);
 
   @override
   Widget build(BuildContext context) {
     final unread = context.watch<NotificationProvider>().unreadCount;
+    final approvalCount = context.watch<ApprovalProvider>().inboxCount;
+    final showDot = unread > 0 || approvalCount > 0;
+    final darkTeal = Color.lerp(AppColors.appColor, Colors.black, 0.35)!;
 
     return AppBar(
-      backgroundColor: Colors.white,
+      // body jaisa hi color, taaki header alag block na lage
+      backgroundColor: AppColors.scaffoldBg,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
       toolbarHeight: preferredSize.height,
-      shape: const Border(bottom: BorderSide(color: _HomeStyle.border)),
       titleSpacing: 16,
-      title: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF7DB9B1), Color(0xFF4F9A91)],
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+      // soft shades wala background
+      flexibleSpace: ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFDDF3EE), Color(0xFFF4FAF9)],
+                ),
               ),
             ),
-            child: Image.asset(AppImages.splashLogo, fit: BoxFit.contain),
+            Positioned(
+              top: -60,
+              right: -30,
+              child: _shade(170, AppColors.appColor, 0.22),
+            ),
+            Positioned(
+              top: -50,
+              left: 110,
+              child: _shade(140, const Color(0xFF7C6FD6), 0.14),
+            ),
+            Positioned(
+              bottom: -70,
+              left: -40,
+              child: _shade(150, const Color(0xFF34C3A6), 0.20),
+            ),
+            Positioned(
+              bottom: -60,
+              right: 70,
+              child: _shade(120, const Color(0xFFF59E6B), 0.14),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.center,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.scaffoldBg.withValues(alpha: 0),
+                    AppColors.scaffoldBg,
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      title: Row(
+        children: [
+          Card(
+            elevation: 4,
+             shape: RoundedRectangleBorder(
+               borderRadius: BorderRadius.circular(14)
+             ),
+            child: Container(
+              width: 44,
+              height: 44,
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppColors.mint, AppColors.mint],
+                ),
+              ),
+              child: Image.asset(AppImages.splashLogo, fit: BoxFit.contain,scale: 3,),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -269,38 +367,17 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      'Trackora',
-                      style: _HomeStyle.text(18, weight: FontWeight.w800),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _HomeStyle.mint,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFCFE5E1)),
-                      ),
-                      child: Text(
-                        'HRMS',
-                        style: _HomeStyle.text(
-                          9,
-                          weight: FontWeight.w800,
-                          color: AppColors.appColor,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Trackora',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _HomeStyle.text(19, weight: FontWeight.w800),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(
                   'Workforce Overview',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: _HomeStyle.text(12, color: _HomeStyle.subtle),
                 ),
               ],
@@ -309,63 +386,84 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
-        IconButton(
-          onPressed: () {
-            Navigator.pushNamed(context, AppRoutes.notifications);
-          },
-          icon: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Icon(
-                Icons.notifications_none_rounded,
-                color: _HomeStyle.muted,
-                size: 24,
-              ),
-              if (unread > 0)
-                Positioned(
-                  right: 0,
-                  top: -1,
-                  child: Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF16C79A),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
-                  ),
-                ),
-            ],
+        _actionButton(
+            icon: Icons.notifications_none_rounded,
+            showBadge: showDot,
+            onTap: () {
+              Navigator.pushNamed(context, AppRoutes.notifications);
+            },
           ),
-        ),
-        const SizedBox(width: 4),
-        GestureDetector(
+        const SizedBox(width: 10),
+        _actionButton(
+          icon: Icons.menu_rounded,
           onTap: BottomBarScreen.openDrawer,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: _HomeStyle.mint,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFCFE5E1)),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF1B6B63).withValues(alpha: 0.12),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.menu_rounded,
-              color: Color(0xFF1F4F4A),
-              size: 22,
-            ),
-          ),
         ),
         const SizedBox(width: 16),
       ],
     );
   }
-}
 
+  // kinaron par fade hota hua gola
+  Widget _shade(double size, Color color, double opacity) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            color.withValues(alpha: opacity),
+            color.withValues(alpha: 0),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _actionButton({
+    required IconData icon,
+    required VoidCallback onTap,
+    bool showBadge = false,
+  }) {
+    return Center(
+      child: Card(
+        child: Material(
+          elevation: 4,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: _HomeStyle.border),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 42,
+              height: 42,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(icon, color: AppColors.appColor, size: 22),
+                  if (showBadge)
+                    Positioned(
+                      right: 11,
+                      top: 9,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE53935),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

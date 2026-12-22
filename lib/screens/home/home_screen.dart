@@ -10,6 +10,7 @@ import 'package:trackora/data/models/home_dashboard_model.dart';
 import 'package:trackora/data/models/leave_model.dart';
 import 'package:trackora/screens/bottom-bar/bottm_bar_screen.dart';
 import 'package:trackora/screens/home/providers/home_provider.dart';
+import 'package:trackora/screens/approvals/providers/approval_provider.dart';
 import 'package:trackora/screens/notifications/providers/notification_provider.dart';
 
 import '../../app/routes.dart';
@@ -33,6 +34,7 @@ class HomeScreen extends StatelessWidget {
             onRefresh: () => Future.wait([
               context.read<HomeProvider>().refreshSession(),
               context.read<NotificationProvider>().load(),
+              context.read<ApprovalProvider>().loadCount(),
             ]),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),

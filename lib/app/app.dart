@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +14,7 @@ import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
 import 'package:trackora/screens/attendance/Provider/attendance_provider.dart';
 import 'package:trackora/screens/splash/providers/splash_provider.dart';
 import 'package:trackora/screens/splash/splash_screen.dart';
+import 'package:trackora/screens/who_is_away/providers/who_is_away_provider.dart';
 
 import '../screens/Earnings/Provider/earnings_provider.dart';
 import '../screens/attendance/Provider/attendace_request_provider.dart';
@@ -21,7 +23,11 @@ import '../screens/attendance/Provider/roster_provider.dart';
 import '../screens/deals/Provider/DealsProvider.dart';
 import '../screens/helpdesk/providers/helpdesk_provider.dart';
 import '../screens/home/providers/home_provider.dart';
+import '../screens/approvals/providers/approval_provider.dart';
+import '../screens/my_team/providers/my_team_provider.dart';
 import '../screens/notifications/providers/notification_provider.dart';
+import '../screens/org_chart/providers/org_chart_provider.dart';
+import '../screens/salary/providers/salary_provider.dart';
 import '../screens/leave/providers/leave_provider.dart';
 import '../screens/leave/providers/leave_types_provider.dart';
 
@@ -37,6 +43,7 @@ class TrackoraApp extends StatelessWidget {
 
         ChangeNotifierProvider(create: (_) => HomeProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        ChangeNotifierProvider(create: (_) => ApprovalProvider()),
         ChangeNotifierProvider(create: (_) => MusterProvider()),
         ChangeNotifierProvider(create: (_) => RosterProvider()),
         ChangeNotifierProvider(create: (_) => AttendanceRequestProvider()),
@@ -57,6 +64,10 @@ class TrackoraApp extends StatelessWidget {
 
         ChangeNotifierProvider(create: (_) => DealsProvider()),
         ChangeNotifierProvider(create: (_) => EarningsProvider()),
+        ChangeNotifierProvider(create: (_) => SalaryProvider()),
+        ChangeNotifierProvider(create: (_) => WhoIsAwayProvider()),
+        ChangeNotifierProvider(create: (_) => OrgChartProvider()),
+        ChangeNotifierProvider(create: (_) => MyTeamProvider())
       ],
       child: AnnotatedRegion(
         value: const SystemUiOverlayStyle(
@@ -73,6 +84,12 @@ class TrackoraApp extends StatelessWidget {
             scaffoldBackgroundColor: AppColors.scaffoldBg,
             fontFamily: 'Inter_Regular',
             useMaterial3: true,
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+                TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+              },
+            ),
           ),
           home: const SplashScreen(),
           onGenerateRoute: AppRoutes.onGenerateRoute,

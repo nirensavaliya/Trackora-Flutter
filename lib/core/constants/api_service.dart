@@ -292,13 +292,20 @@ class ApiService {
         dynamic data,
         Map<String, dynamic>? queryParams,
         Map<String, dynamic>? headers,
+        ResponseType? responseType,
+        Duration? receiveTimeout,
       }) async {
     try {
       final response = await _dio.post(
         endpoint,
         data: data,
         queryParameters: queryParams,
-        options: Options(headers: headers, validateStatus: (status) => true),
+        options: Options(
+          headers: headers,
+          validateStatus: (status) => true,
+          responseType: responseType,
+          receiveTimeout: receiveTimeout,
+        ),
       );
       print('POST--API---${response}');
       return response;
