@@ -24,6 +24,8 @@ import '../screens/Setting/profile/my_profile_view.dart';
 import '../screens/auth/change_password/change_password_screen.dart';
 import '../screens/auth/change_password/providers/change_password_provider.dart';
 import '../screens/auth/forgot_password/forgot_password_screen.dart';
+import '../screens/expenses/expenses_screen.dart';
+import '../screens/expenses/provider/expense_provider.dart';
 import '../screens/notifications/notifications_screen.dart';
 import '../screens/auth/login/login_screen.dart';
 import '../screens/auth/providers/login_provider.dart';
@@ -49,6 +51,7 @@ class AppRoutes {
   static const String employee = '/EmployeeView';
   static const String departmentView = '/DepartmentView';
   static const String leads = '/LeadView';
+  static const String expenses = '/Expenses';
   static const String earning = '/Earning';
   static const String task = '/TaskView';
   static const String contact = '/Contact';
@@ -144,7 +147,13 @@ class AppRoutes {
             return const DepartmentView();
           },
         );
-
+      case expenses:
+        return MaterialPageRoute(
+          builder: (_) => ChangeNotifierProvider(
+            create: (_) => ExpenseProvider(),
+            child: const ExpensesScreen(),
+          ),
+        );
       case earning:
         return MaterialPageRoute(builder: (_) => const EarningsScreen());
 

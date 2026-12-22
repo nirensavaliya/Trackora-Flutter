@@ -55,4 +55,20 @@ class PostModel {
       .replaceAll('&#39;', "'")
       .replaceAll('&amp;', '&')
       .trim();
+
+  factory PostModel.fromAnnouncementJson(Map<String, dynamic> json) {
+    final date = DateTime.tryParse(
+      (json['publish_at'] ?? json['publish_date'] ?? '').toString(),
+    );
+
+    return PostModel(
+      id: (json['id'] ?? '').toString(),
+      name: (json['publish_by'] ?? json['action_by'] ?? '').toString(),
+      date: date == null ? '' : date.toLocal().toString().substring(0, 10),
+      title: (json['announcement_title'] ?? '').toString(),
+      content: _plainText((json['announcement_description'] ?? '').toString()),
+      type: 'announcement',
+      acknowledgementRequired: json['needs_acknowledgement'] == true,
+    )..acknowledged = json['is_acknowledged'] == true;
+  }
 }

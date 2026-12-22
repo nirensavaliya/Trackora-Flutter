@@ -21,6 +21,9 @@ class WallProvider extends ChangeNotifier {
   bool isPostsLoading = false;
   String? postsError;
 
+  List<PostModel> announcements = [];
+  bool isAnnouncementsLoading = false;
+  String? announcementsError;
   // Comments are cached separately for each post.
   final Map<String, List<CommentModel>> commentsByPost = {};
 
@@ -92,12 +95,13 @@ class WallProvider extends ChangeNotifier {
 
   // ---------------- COMMENTS API ----------------
 
-  Future<List<CommentModel>> getComments(String postId) async {
+  Future<List<CommentModel>> getComments(String postId,
+      {bool isAnnouncement = false}) async {
     if (postId.isEmpty) return [];
 
     final res = await _api.postRequest(
       ApiConstants.commentsList,
-      data: {'post_id': postId},
+      data: {isAnnouncement ? 'announcement_id' : 'post_id': postId},
       headers: _authHeader,
     );
 
@@ -125,6 +129,7 @@ class WallProvider extends ChangeNotifier {
   Future<void> addComment({
     required String postId,
     required String content,
+    bool isAnnouncement = false,
   }) async {
     if (postId.isEmpty) {
       throw Exception('Invalid post ID');
@@ -140,14 +145,17 @@ class WallProvider extends ChangeNotifier {
 
     final res = await _api.postRequest(
       ApiConstants.comments,
-      data: {'post_id': postId, 'content': '<p>$html</p>'},
+      data: {
+        isAnnouncement ? 'announcement_id' : 'post_id': postId,
+        'content': '<p>$html</p>',
+      },
       headers: _authHeader,
     );
 
     _ensureOk(res, 'Failed to add comment');
 
     // Refresh comments from the server after successful submission.
-    await getComments(postId);
+    await getComments(postId, isAnnouncement: isAnnouncement);
   }
 
   // ---------------- HOLIDAYS API ----------------
@@ -272,10 +280,13 @@ class WallProvider extends ChangeNotifier {
 
   // ---------------- REACTIONS API ----------------
 
-  Future<List<ReactionModel>> getReactions(String postId) async {
+  Future<List<ReactionModel>> getReactions(
+      String postId, {
+        bool isAnnouncement = false,
+      }) async {
     final res = await _api.postRequest(
       ApiConstants.reactionsList,
-      data: {'post_id': postId},
+      data: {isAnnouncement ? 'announcement_id' : 'post_id': postId},
       headers: _authHeader,
     );
 
@@ -284,27 +295,94 @@ class WallProvider extends ChangeNotifier {
     final body = res.data;
     final raw = body is Map ? body['data'] : null;
 
-    return raw is List
+    final List list = raw is List
         ? raw
-              .whereType<Map>()
-              .map(
-                (item) =>
-                    ReactionModel.fromJson(Map<String, dynamic>.from(item)),
-              )
-              .toList()
+        : raw is Map && raw['items'] is List
+        ? raw['items'] as List
         : [];
+
+    return list
+        .whereType<Map>()
+        .map((item) => ReactionModel.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
   }
 
   Future<void> addReaction({
     required String postId,
     required String type,
+    bool isAnnouncement = false,
   }) async {
     final res = await _api.postRequest(
       ApiConstants.reactions,
-      data: {'post_id': postId, 'reaction_type': type},
+      data: {
+        isAnnouncement ? 'announcement_id' : 'post_id': postId,
+        'reaction_type': type,
+      },
       headers: _authHeader,
     );
 
     _ensureOk(res, 'Failed to add reaction');
+  }
+
+  Future<void> getAnnouncements() async {
+    isAnnouncementsLoading = true;
+    announcementsError = null;
+    notifyListeners();
+
+    try {
+      final res = await _api.postRequest(
+        ApiConstants.announcementsList,
+        data: <String, dynamic>{},
+        headers: _authHeader,
+      );
+
+      _ensureOk(res, 'Failed to load announcements');
+
+      final body = res.data;
+      final raw = body is Map ? body['data'] : null;
+      final List list = raw is List
+          ? raw
+          : raw is Map && raw['items'] is List
+          ? raw['items'] as List
+          : [];
+
+      announcements = list
+          .whereType<Map>()
+          .map((e) => PostModel.fromAnnouncementJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } catch (e) {
+      announcementsError = e.toString().replaceFirst('Exception: ', '');
+      debugPrint('ANNOUNCEMENTS ERROR: $announcementsError');
+    } finally {
+      isAnnouncementsLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> createAnnouncement({
+    required String title,
+    required String description,
+    required bool needsAcknowledgement,
+  }) async {
+    final html = const HtmlEscape(HtmlEscapeMode.element)
+        .convert(description.trim())
+        .replaceAll('\n', '<br>');
+
+    final res = await _api.postRequest(
+      ApiConstants.announcements,
+      data: {
+        'announcement_title': title.trim(),
+        'announcement_description': '<p>$html</p>',
+        'announcement_type': 'general',
+        'needs_acknowledgement': needsAcknowledgement,
+        'audience_type': 'organization',
+        'publish_now': true,
+      },
+      headers: _authHeader,
+    );
+
+    _ensureOk(res, 'Failed to publish announcement');
+
+    await getAnnouncements();
   }
 }

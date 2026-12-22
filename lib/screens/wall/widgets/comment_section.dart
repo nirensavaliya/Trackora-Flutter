@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/common_textfild.dart';
 import '../../../data/models/comment_model.dart';
 import '../provider/wall_provider.dart';
 import '../../../core/constants/app_colors.dart';
 
 class CommentSection extends StatefulWidget {
-  const CommentSection({super.key, required this.postId});
+  const CommentSection({
+    super.key,
+    required this.postId,
+    this.isAnnouncement = false,
+  });
 
   // Empty for local announcements: their comments stay on the device.
   final String postId;
+  final bool isAnnouncement;
+
 
   @override
   State<CommentSection> createState() => _CommentSectionState();
@@ -50,6 +57,7 @@ class _CommentSectionState extends State<CommentSection> {
     try {
       final comments = await context.read<WallProvider>().getComments(
         widget.postId,
+        isAnnouncement: widget.isAnnouncement,
       );
 
       if (!mounted) return;
@@ -95,6 +103,7 @@ class _CommentSectionState extends State<CommentSection> {
       await context.read<WallProvider>().addComment(
         postId: widget.postId,
         content: text,
+        isAnnouncement: widget.isAnnouncement,
       );
 
       if (!mounted) return;
@@ -125,18 +134,6 @@ class _CommentSectionState extends State<CommentSection> {
       _load();
     }
   }
-
-  String _plain(dynamic html) => (html ?? '')
-      .toString()
-      .replaceAll(RegExp(r'<br\s*/?>|</p>', caseSensitive: false), '\n')
-      .replaceAll(RegExp(r'<[^>]*>'), '')
-      .replaceAll('&nbsp;', ' ')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#39;', "'")
-      .replaceAll('&amp;', '&')
-      .trim();
 
   Widget _tile(CommentModel c, {double indent = 0}) {
     final displayName = c.actionBy;
@@ -220,66 +217,29 @@ class _CommentSectionState extends State<CommentSection> {
     );
   }
 
+
   Widget _commentInput() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // Comment input field
         Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 13,
-              vertical: 3,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.cardWhite,
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(
-                color: borderColor,
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.textDark.withValues(alpha: 0.035),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: TextField(
-              controller: _controller,
-              enabled: !_sending,
-              onSubmitted: (_) => _add(),
-              minLines: 1,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(
-                fontFamily: 'Inter_Regular',
-                fontSize: 12,
-                height: 1.4,
-                color: textDark,
-              ),
-              decoration: const InputDecoration(
-                hintText: 'Write a comment...',
-                hintStyle: TextStyle(
-                  fontFamily: 'Inter_Regular',
-                  fontSize: 11.5,
-                  color: textGrey,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 9),
-              ),
-            ),
+          child: CommonTextField(
+            controller: _controller,
+            hintText: 'Write a comment...',
+            maxLine: 1,
+            fontSize: 12,
+            borderRadius: 13,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.send,
+            textInputType: TextInputType.multiline,
+            onFieldSubmitted: (_) => _add(),
+            // Prevent editing while comment is being submitted.
+            readOnly: _sending,
           ),
         ),
 
         const SizedBox(width: 9),
 
-        // Separate Send button
         GestureDetector(
           onTap: _sending ? null : _add,
           child: AnimatedContainer(
@@ -288,7 +248,7 @@ class _CommentSectionState extends State<CommentSection> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: primary,
+              color: _sending ? primary.withValues(alpha: 0.6) : primary,
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
@@ -320,6 +280,7 @@ class _CommentSectionState extends State<CommentSection> {
       ],
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

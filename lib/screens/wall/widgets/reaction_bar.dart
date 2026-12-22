@@ -9,11 +9,12 @@ class ReactionBar extends StatefulWidget {
     super.key,
     required this.postId,
     required this.localCounts,
+    this.isAnnouncement = false,
   });
 
-  // Empty for local announcements: their reactions stay on the device.
   final String postId;
   final Map<String, int> localCounts;
+  final bool isAnnouncement;
 
   @override
   State<ReactionBar> createState() => _ReactionBarState();
@@ -47,6 +48,7 @@ class _ReactionBarState extends State<ReactionBar> {
     try {
       final list = await context.read<WallProvider>().getReactions(
         widget.postId,
+        isAnnouncement: widget.isAnnouncement,
       );
       if (mounted) setState(() => _reactions = list);
     } catch (e) {
@@ -69,6 +71,7 @@ class _ReactionBarState extends State<ReactionBar> {
       await context.read<WallProvider>().addReaction(
         postId: widget.postId,
         type: _types[emoji]!,
+        isAnnouncement: widget.isAnnouncement,
       );
       // Reload so the counts always match the server.
       if (mounted) await _load();
@@ -84,10 +87,15 @@ class _ReactionBarState extends State<ReactionBar> {
 
   @override
   Widget build(BuildContext context) {
+    // Announcements: first 3 only. Posts: all 6.
+    final entries = widget.isAnnouncement
+        ? _types.entries.take(3)
+        : _types.entries;
+
     return Wrap(
       spacing: 6,
       runSpacing: 6,
-      children: _types.entries.map((entry) {
+      children: entries.map((entry) {
         final matches = _reactions.where((r) => r.type == entry.value).toList();
 
         final count = _isLocal

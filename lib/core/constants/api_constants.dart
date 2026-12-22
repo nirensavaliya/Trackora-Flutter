@@ -54,6 +54,10 @@ class ApiConstants {
   static const reactions = '/engage/reactions';
   static const reactionsList = '/engage/reactions/list';
   static const String holidays = "/holidays";
+  static const String announcements = '/dashboard/announcement';
+  static const String announcementsList = '/dashboard/announcement/list';
+  static const String expenses = "/expenses";
+  static const String expenseCategories = "/expenses/categories";
 
 
   static const String attendanceMuster = '/attendance/muster';

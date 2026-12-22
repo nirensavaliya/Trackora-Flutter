@@ -88,7 +88,6 @@ class AppDrawer extends StatelessWidget {
     await GetStorageData.removeData(GetStorageData.userType);
     if (!context.mounted) return;
     context.read<NotificationProvider>().reset();
-    context.read<ApprovalProvider>().reset();
     context.read<HomeProvider>().resetSession();
     if (!context.mounted) return;
     Fluttertoast.showToast(
@@ -306,7 +305,21 @@ class AppDrawer extends StatelessWidget {
                           });
                         },
                       ),
+                    _DrawerTile(
+                      icon: Icons.receipt_long_rounded,
+                      title: 'Expenses',
+                      subtitle: 'Submit and track expense claims',
+                      onTap: () {
+                        Navigator.pop(context);
 
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.expenses,
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
                     _DrawerTile(
                       icon: Icons.payments_outlined,
                       title: 'Salary',
@@ -323,7 +336,6 @@ class AppDrawer extends StatelessWidget {
                         });
                       },
                     ),
-
                     if (userRole == 'ADMIN' || userRole == 'HR')
                       _DrawerTile(
                         icon: Icons.account_balance_wallet_rounded,
