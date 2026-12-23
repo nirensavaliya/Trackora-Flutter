@@ -14,6 +14,7 @@ import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
 import 'package:trackora/screens/attendance/Provider/attendance_provider.dart';
 import 'package:trackora/screens/splash/providers/splash_provider.dart';
 import 'package:trackora/screens/splash/splash_screen.dart';
+import 'package:trackora/screens/wall/provider/wall_provider.dart';
 import 'package:trackora/screens/who_is_away/providers/who_is_away_provider.dart';
 
 import '../screens/Earnings/Provider/earnings_provider.dart';
@@ -30,6 +31,8 @@ import '../screens/attendance/Provider/muster_provider.dart';
 import '../screens/attendance/Provider/roster_provider.dart';
 import '../screens/deals/Provider/DealsProvider.dart';
 import '../screens/documents/providers/documents_providers.dart';
+import '../screens/exits/provider/exit_provider.dart';
+import '../screens/expenses/provider/expense_provider.dart';
 import '../screens/helpdesk/providers/helpdesk_provider.dart';
 import '../screens/home/providers/home_provider.dart';
 import '../screens/approvals/providers/approval_provider.dart';
@@ -70,6 +73,7 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ContactProvider()),
         ChangeNotifierProvider(create: (_) => SettingProvider()),
         ChangeNotifierProvider(create: (_) => HelpdeskProvider()),
+        ChangeNotifierProvider(create: (_) => WallProvider()),
 
         ChangeNotifierProvider(create: (_) => DealsProvider()),
         ChangeNotifierProvider(create: (_) => EarningsProvider()),
@@ -86,6 +90,9 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => FamilyProvider()),
         ChangeNotifierProvider(create: (_) => RelativeProvider()),
         ChangeNotifierProvider(create: (_) => ReferenceProvider()),
+        ChangeNotifierProvider(create: (_) => MyTeamProvider()),
+        ChangeNotifierProvider(create: (_) => ExitProvider()),
+        ChangeNotifierProvider(create: (_) => ExpenseProvider()),
       ],
       child: AnnotatedRegion(
         value: const SystemUiOverlayStyle(

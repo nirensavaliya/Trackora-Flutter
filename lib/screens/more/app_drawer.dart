@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/app/routes.dart';
@@ -25,6 +26,7 @@ import '../../core/constants/api_constants.dart';
 import '../../core/constants/api_service.dart';
 import '../Earnings/earnings_screen.dart';
 import '../documents/documents_Screen.dart';
+import '../exits/exits_screen.dart';
 import '../helpdesk/helpdesk_screen.dart';
 import '../my_team/my_team_screen.dart';
 import '../org_chart/org_chart_screen.dart';
@@ -231,6 +233,23 @@ class AppDrawer extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const OrgChartScreen(),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
+                    _DrawerTile(
+                      icon: Icons.exit_to_app_rounded,
+                      title: 'Exits',
+                      subtitle: 'Manage resignations and full & final settlement',
+                      onTap: () {
+                        Navigator.pop(context);
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ExitsScreen(),
                           ),
                         ).then((_) {
                           onChildScreenClosed?.call();

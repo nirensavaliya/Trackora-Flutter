@@ -24,6 +24,7 @@
         "intl",
         "path",
         "path_provider",
+        "pdfrx",
         "permission_handler",
         "provider",
         "shared_preferences",
@@ -58,6 +59,25 @@
         "stream_channel",
         "test_api",
         "vector_math"
+      ]
+    },
+    {
+      "name": "pdfrx",
+      "version": "2.4.8",
+      "dependencies": [
+        "collection",
+        "crypto",
+        "flutter",
+        "path",
+        "path_provider",
+        "pdfium_flutter",
+        "pdfrx_engine",
+        "rxdart",
+        "synchronized",
+        "url_launcher",
+        "vector_math",
+        "web",
+        "yaml"
       ]
     },
     {
@@ -302,7 +322,7 @@
     },
     {
       "name": "meta",
-      "version": "1.19.0",
+      "version": "1.18.0",
       "dependencies": []
     },
     {
@@ -323,7 +343,7 @@
     },
     {
       "name": "vector_math",
-      "version": "2.4.4",
+      "version": "2.2.0",
       "dependencies": []
     },
     {
@@ -348,7 +368,7 @@
     },
     {
       "name": "matcher",
-      "version": "0.12.20",
+      "version": "0.12.19",
       "dependencies": [
         "async",
         "meta",
@@ -359,7 +379,7 @@
     },
     {
       "name": "test_api",
-      "version": "0.7.12",
+      "version": "0.7.11",
       "dependencies": [
         "async",
         "boolean_selector",
@@ -370,6 +390,67 @@
         "stream_channel",
         "string_scanner",
         "term_glyph"
+      ]
+    },
+    {
+      "name": "yaml",
+      "version": "3.1.3",
+      "dependencies": [
+        "collection",
+        "source_span",
+        "string_scanner"
+      ]
+    },
+    {
+      "name": "web",
+      "version": "1.1.1",
+      "dependencies": []
+    },
+    {
+      "name": "synchronized",
+      "version": "3.6.1+3",
+      "dependencies": []
+    },
+    {
+      "name": "rxdart",
+      "version": "0.28.0",
+      "dependencies": []
+    },
+    {
+      "name": "crypto",
+      "version": "3.0.7",
+      "dependencies": [
+        "typed_data"
+      ]
+    },
+    {
+      "name": "pdfium_flutter",
+      "version": "0.2.3",
+      "dependencies": [
+        "code_assets",
+        "ffi",
+        "flutter",
+        "hooks",
+        "path",
+        "pdfium_dart"
+      ]
+    },
+    {
+      "name": "pdfrx_engine",
+      "version": "0.4.7",
+      "dependencies": [
+        "archive",
+        "collection",
+        "crypto",
+        "ffi",
+        "http",
+        "image",
+        "meta",
+        "path",
+        "pdfium_dart",
+        "rxdart",
+        "synchronized",
+        "vector_math"
       ]
     },
     {
@@ -647,18 +728,6 @@
         "meta",
         "web"
       ]
-    },
-    {
-      "name": "crypto",
-      "version": "3.0.7",
-      "dependencies": [
-        "typed_data"
-      ]
-    },
-    {
-      "name": "web",
-      "version": "1.1.1",
-      "dependencies": []
     },
     {
       "name": "flutter_web_plugins",
@@ -1061,6 +1130,45 @@
       ]
     },
     {
+      "name": "typed_data",
+      "version": "1.4.0",
+      "dependencies": [
+        "collection"
+      ]
+    },
+    {
+      "name": "hooks",
+      "version": "2.0.2",
+      "dependencies": [
+        "collection",
+        "crypto",
+        "logging",
+        "meta",
+        "pub_semver",
+        "record_use",
+        "yaml"
+      ]
+    },
+    {
+      "name": "code_assets",
+      "version": "1.2.1",
+      "dependencies": [
+        "collection",
+        "hooks"
+      ]
+    },
+    {
+      "name": "pdfium_dart",
+      "version": "0.2.5",
+      "dependencies": [
+        "archive",
+        "code_assets",
+        "ffi",
+        "hooks",
+        "http"
+      ]
+    },
+    {
       "name": "win32",
       "version": "6.4.0",
       "dependencies": [
@@ -1160,13 +1268,6 @@
       ]
     },
     {
-      "name": "typed_data",
-      "version": "1.4.0",
-      "dependencies": [
-        "collection"
-      ]
-    },
-    {
       "name": "stream_transform",
       "version": "2.1.1",
       "dependencies": []
@@ -1253,17 +1354,29 @@
       ]
     },
     {
-      "name": "yaml",
-      "version": "3.1.3",
+      "name": "vm_service",
+      "version": "15.3.0",
+      "dependencies": []
+    },
+    {
+      "name": "record_use",
+      "version": "0.6.0",
       "dependencies": [
         "collection",
-        "source_span",
-        "string_scanner"
+        "meta",
+        "pub_semver"
       ]
     },
     {
-      "name": "vm_service",
-      "version": "15.3.0",
+      "name": "pub_semver",
+      "version": "2.2.0",
+      "dependencies": [
+        "collection"
+      ]
+    },
+    {
+      "name": "logging",
+      "version": "1.3.0",
       "dependencies": []
     },
     {
@@ -1310,39 +1423,6 @@
       ]
     },
     {
-      "name": "pub_semver",
-      "version": "2.2.0",
-      "dependencies": [
-        "collection"
-      ]
-    },
-    {
-      "name": "logging",
-      "version": "1.3.0",
-      "dependencies": []
-    },
-    {
-      "name": "hooks",
-      "version": "2.0.2",
-      "dependencies": [
-        "collection",
-        "crypto",
-        "logging",
-        "meta",
-        "pub_semver",
-        "record_use",
-        "yaml"
-      ]
-    },
-    {
-      "name": "code_assets",
-      "version": "1.2.1",
-      "dependencies": [
-        "collection",
-        "hooks"
-      ]
-    },
-    {
       "name": "package_config",
       "version": "3.0.0",
       "dependencies": [
@@ -1369,15 +1449,6 @@
       "version": "1.0.2",
       "dependencies": [
         "source_span"
-      ]
-    },
-    {
-      "name": "record_use",
-      "version": "0.6.0",
-      "dependencies": [
-        "collection",
-        "meta",
-        "pub_semver"
       ]
     }
   ],

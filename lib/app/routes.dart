@@ -32,6 +32,8 @@ import '../screens/Setting/profile/my_profile_view.dart';
 import '../screens/auth/change_password/change_password_screen.dart';
 import '../screens/auth/change_password/providers/change_password_provider.dart';
 import '../screens/auth/forgot_password/forgot_password_screen.dart';
+import '../screens/exits/exits_screen.dart';
+import '../screens/exits/provider/exit_provider.dart';
 import '../screens/expenses/expenses_screen.dart';
 import '../screens/expenses/provider/expense_provider.dart';
 import '../screens/notifications/notifications_screen.dart';
@@ -78,6 +80,7 @@ class AppRoutes {
   static const String family = '/family';
   static const String relatives = '/relatives';
   static const String references = '/references';
+  static const String exits = '/Exits';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -121,7 +124,13 @@ class AppRoutes {
             child: const WallScreen(),
           ),
         );
-
+      case exits:
+        return MaterialPageRoute(
+          builder: (_) => ChangeNotifierProvider(
+            create: (_) => ExitProvider(),
+            child: const ExitsScreen(),
+          ),
+        );
       case helpdesk:
         return MaterialPageRoute(
           builder: (_) => const HelpdeskScreen(),

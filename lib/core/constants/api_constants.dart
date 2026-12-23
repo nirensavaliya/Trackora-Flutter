@@ -55,6 +55,8 @@ class ApiConstants {
   static const String helpdeskAgents = "/helpdesk/agents";
   static const String helpdeskCategories = "/helpdesk/categories";
   static const String helpdeskAttachments = "/helpdesk/attachments";
+  static const String expenseReceipts = "/expenses/receipts";
+
 
   static const String posts = '/engage/posts';
   static const String postsList = '/engage/posts/list';
@@ -89,6 +91,10 @@ class ApiConstants {
   static const String relativeList = '/me/relative-details/list';
   static const String relativeDetails = '/me/relative-details';
   static const String referenceDetail = '/me/reference-detail';
+  static const String exits = '/exit';
+  static const String exitResignations = '/exit/resignations';
+  static const String exitSettings = '/exit/settings';
+  static const String startExit = '/exit/start';
 
   static const String notifications = '/me/notifications';
   static const String notificationsRead = '/me/notifications/read';

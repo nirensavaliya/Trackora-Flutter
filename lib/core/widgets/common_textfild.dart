@@ -59,6 +59,10 @@ class CommonTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveKeyboardType = textInputAction == TextInputAction.newline
+        ? TextInputType.multiline
+        : (textInputType ?? TextInputType.text);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -91,25 +95,17 @@ class CommonTextField extends StatelessWidget {
           ),
           maxLength: maxLength,
           textInputAction: textInputAction ?? TextInputAction.done,
-          keyboardType: textInputType ?? TextInputType.text,
+          keyboardType: effectiveKeyboardType,
           obscureText: obscureText,
 
-          inputFormatters: inputFormatters ??
+          inputFormatters:
+              inputFormatters ??
               ((textInputType == TextInputType.number ||
-                  textInputType ==
-                      const TextInputType.numberWithOptions())
-                  ? [
-                FilteringTextInputFormatter.digitsOnly,
-              ]
+                      textInputType == const TextInputType.numberWithOptions())
+                  ? [FilteringTextInputFormatter.digitsOnly]
                   : (textInputType ==
-                  const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ))
-                  ? [
-                FilteringTextInputFormatter.allow(
-                  RegExp(r'^\d*\.?\d*'),
-                ),
-              ]
+                        const TextInputType.numberWithOptions(decimal: true))
+                  ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))]
                   : null),
 
           readOnly: readOnly,
@@ -147,29 +143,17 @@ class CommonTextField extends StatelessWidget {
             ),
 
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                borderRadius ?? 13,
-              ),
-              borderSide: const BorderSide(
-                color: Color(0xFFDCE5E4),
-                width: 1,
-              ),
+              borderRadius: BorderRadius.circular(borderRadius ?? 13),
+              borderSide: const BorderSide(color: Color(0xFFDCE5E4), width: 1),
             ),
 
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                borderRadius ?? 13,
-              ),
-              borderSide: const BorderSide(
-                color: Color(0xFFDCE5E4),
-                width: 1,
-              ),
+              borderRadius: BorderRadius.circular(borderRadius ?? 13),
+              borderSide: const BorderSide(color: Color(0xFFDCE5E4), width: 1),
             ),
 
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                borderRadius ?? 13,
-              ),
+              borderRadius: BorderRadius.circular(borderRadius ?? 13),
               borderSide: const BorderSide(
                 color: AppColors.appColor,
                 width: 1.2,
@@ -177,9 +161,7 @@ class CommonTextField extends StatelessWidget {
             ),
 
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                borderRadius ?? 13,
-              ),
+              borderRadius: BorderRadius.circular(borderRadius ?? 13),
               borderSide: const BorderSide(
                 color: AppColors.appColor,
                 width: 1.2,
@@ -187,9 +169,7 @@ class CommonTextField extends StatelessWidget {
             ),
 
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                borderRadius ?? 13,
-              ),
+              borderRadius: BorderRadius.circular(borderRadius ?? 13),
               borderSide: const BorderSide(
                 color: AppColors.appColor,
                 width: 1.2,
@@ -205,13 +185,12 @@ class CommonTextField extends StatelessWidget {
 class DateInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue,
-      TextEditingValue newValue,
-      ) {
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     String text = newValue.text;
 
-    if (newValue.selection.baseOffset <
-        oldValue.selection.baseOffset) {
+    if (newValue.selection.baseOffset < oldValue.selection.baseOffset) {
       return newValue;
     }
 
@@ -223,9 +202,7 @@ class DateInputFormatter extends TextInputFormatter {
 
     return TextEditingValue(
       text: text,
-      selection: TextSelection.collapsed(
-        offset: text.length,
-      ),
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

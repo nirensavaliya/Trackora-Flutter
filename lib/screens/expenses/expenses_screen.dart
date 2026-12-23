@@ -1,10 +1,14 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/constants/App_Font.dart';
 import 'package:trackora/screens/expenses/provider/expense_provider.dart';
+import 'package:trackora/screens/expenses/receipt_viewer_screen.dart';
 
+import '../../core/storage/local_storage.dart';
 import '../../core/widgets/app_dialog.dart';
+import '../../core/widgets/app_loader.dart';
 import '../../core/widgets/common_textfild.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import '../../data/models/expense_category_model.dart';
@@ -39,8 +43,26 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     'Cancelled',
   ];
 
+  String userType = '';
+
+  bool get isAdmin => userType == 'ADMIN';
+  bool get isHr => userType == 'HR';
+  bool get isUser => userType == 'USER';
+
+  // Available tabs according to role
+  List<String> get availableTabs {
+    if (isAdmin) {
+      return ['My Claims', 'All Claims', 'Categories'];
+    }
+
+    if (isHr) {
+      return ['My Claims', 'All Claims'];
+    }
+
+    return ['My Claims'];
+  }
   Color get _primary => AppColors.appColor;
-  Color get _border => const Color(0xFFE5ECEA);
+  Color get _border => AppColors.border;
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -68,18 +90,83 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
+  Future<void> _cancelClaim(ExpenseModel claim) async {
+    final provider = context.read<ExpenseProvider>();
+
+    // Ignore repeat taps while this claim is already cancelling.
+    if (provider.cancellingIds.contains(claim.id)) return;
+
+    final success = await provider.cancelClaim(claim.id);
+    if (!mounted) return;
+
+    _showMessage(
+      success
+          ? 'Claim cancelled successfully'
+          : provider.claimActionError ?? 'Failed to cancel claim',
+    );
+  }
+
+  Future<void> _exportClaims() async {
+    final message = await context.read<ExpenseProvider>().exportClaims(
+      mine: selectedTab == 0,
+    );
+    if (!mounted || message == null) return;
+    _showMessage(message);
+  }
+
+  Widget _buildExportButton() {
+    final isExporting = context.read<ExpenseProvider>().isExporting;
+
+    return InkWell(
+      onTap: isExporting ? null : widget.onExport ?? _exportClaims,
+      borderRadius: BorderRadius.circular(11),
+      child: Container(
+        height: 44,
+        decoration: BoxDecoration(
+          color: AppColors.cardWhite,
+          border: Border.all(color: _border),
+          borderRadius: BorderRadius.circular(11),
+        ),
+        alignment: Alignment.center,
+        child: isExporting
+            ? const SizedBox(
+                height: 18,
+                width: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(
+                'Export Excel',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _textStyle(size: 12, font: FontFamily.interSemiBold),
+              ),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+
+    userType = (GetStorageData.readString(GetStorageData.userType) ?? '')
+        .toString()
+        .trim()
+        .toUpperCase();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
+      // Fetch claims
       _loadClaims();
+      // Fetch categories for ALL roles.
+      // USER and HR need categories for New Claim.
       context.read<ExpenseProvider>().fetchCategories();
     });
   }
 
   Future<void> _loadClaims() async {
-    if (!mounted || selectedTab == 2) return;
+    if (!mounted || (isAdmin && selectedTab == 2)) return;
+
     await context.read<ExpenseProvider>().fetchClaims(mine: selectedTab == 0);
   }
 
@@ -88,7 +175,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final claims = selectedTab == 0 ? provider.myClaims : provider.allClaims;
     if (selectedStatus == 'All statuses') return claims;
     return claims
-        .where((e) => e.status.toLowerCase() == selectedStatus.toLowerCase())
+        .where(
+          (e) =>
+              provider.statusOf(e).toLowerCase() ==
+              selectedStatus.toLowerCase(),
+        )
         .toList();
   }
 
@@ -96,104 +187,54 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<ExpenseProvider>();
 
-    return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
-      appBar: WorkforceAppBar(
-        title: 'Expenses',
-        showAction: false,
-        onTap: () {},
-      ),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(15, 16, 15, 25),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 18),
-              _buildTabs(),
-              const SizedBox(height: 18),
-              if (selectedTab == 2) ...[
-                _buildCategories(provider),
-              ] else ...[
-                _buildActions(),
-                const SizedBox(height: 12),
-                _buildClaimsSection(provider),
-              ],
-            ],
+    final isLoading =
+        provider.isExporting ||
+        (isAdmin && provider.isCategoryLoading) ||
+        provider.mine.isLoading ||
+        ((isAdmin || isHr) && provider.team.isLoading) ||
+        provider.cancellingIds.isNotEmpty;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Scaffold(
+          backgroundColor: AppColors.scaffoldBg,
+          appBar: WorkforceAppBar(
+            title: 'Expenses',
+            showAction: false,
+            onTap: () {},
+          ),
+          body: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(15, 16, 15, 25),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTabs(),
+                  const SizedBox(height: 18),
+                  if (isAdmin && selectedTab == 2) ...[
+                    _buildCategories(provider),
+                  ] else ...[
+                    _buildActions(),
+                    const SizedBox(height: 12),
+                    _buildClaimsSection(provider),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    );
-  }
-
-  // Header
-  Widget _buildHeader() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardWhite,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 48,
-            width: 48,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [_primary, AppColors.primaryColor],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: _primary.withValues(alpha: 0.16),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.receipt_long_rounded,
-              color: Colors.white,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Expenses',
-                  style: _textStyle(size: 16, font: FontFamily.interBold),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  'Claim an expense with the bill. Once approved it is paid in your next salary, or HR pays it separately.',
-                  style: _textStyle(
-                    size: 11,
-                    color: AppColors.textGrey,
-                  ).copyWith(height: 1.5),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        // Global loading overlay
+        if (isLoading) const Positioned.fill(child: AppLoaderOverlay()),
+      ],
     );
   }
 
   // Tabs
   Widget _buildTabs() {
-    final tabs = ['My Claims', 'All Claims', 'Categories'];
+    final tabs = availableTabs;
 
     return Container(
       height: 52,
@@ -213,6 +254,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   selectedTab = index;
                   selectedStatus = 'All statuses';
                 });
+
                 _loadClaims();
               },
               borderRadius: BorderRadius.circular(12),
@@ -292,30 +334,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
         const SizedBox(width: 10),
 
-        Expanded(
-          flex: 4,
-          child: InkWell(
-            onTap:
-                widget.onExport ??
-                () => _showMessage('Connect Excel export here'),
-            borderRadius: BorderRadius.circular(11),
-            child: Container(
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.cardWhite,
-                border: Border.all(color: _border),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                'Export Excel',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _textStyle(size: 12, font: FontFamily.interSemiBold),
-              ),
-            ),
-          ),
-        ),
+        Expanded(flex: 4, child: _buildExportButton()),
 
         if (selectedTab == 0) ...[
           const SizedBox(width: 10),
@@ -353,14 +372,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   // New Expense Claim Dialog
+
   void _showNewClaimDialog() {
     final amountController = TextEditingController();
     final descriptionController = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
-    final activeCategories = context
-        .read<ExpenseProvider>()
-        .categories
+    // Get provider from ExpensesScreen context
+    final provider = context.read<ExpenseProvider>();
+
+    final activeCategories = provider.categories
         .where((c) => c.isActive)
         .toList();
 
@@ -373,7 +394,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     String selectedCategoryId = activeCategories.first.id;
     DateTime selectedDate = DateTime.now();
-    String? attachedBill;
+    PlatformFile? attachedBill;
+    bool isSubmitting = false;
 
     String formatDate(DateTime date) {
       return '${date.day.toString().padLeft(2, '0')}/'
@@ -390,6 +412,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             final category = activeCategories.firstWhere(
               (c) => c.id == selectedCategoryId,
             );
+
             final billRequired = category.needsReceipt;
 
             return AppDialogShell(
@@ -540,7 +563,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         return null;
                       },
                     ),
-
+                    // Monthly category limit
+                    if (category.monthlyLimit != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'Monthly limit for ${category.name}: ${category.limitText}',
+                        style: _textStyle(
+                          size: 11,
+                          color: AppColors.textGrey,
+                          font: FontFamily.interMedium,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 16),
 
                     // Description
@@ -569,8 +603,17 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     const SizedBox(height: 8),
 
                     OutlinedButton.icon(
-                      onPressed: () {
-                        _showMessage('Connect file picker to attach a bill');
+                      onPressed: () async {
+                        if (isSubmitting) return;
+
+                        final file = await FilePicker.pickFile(
+                          type: FileType.custom,
+                          allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
+                        );
+
+                        if (file != null && dialogContext.mounted) {
+                          setDialogState(() => attachedBill = file);
+                        }
                       },
                       icon: Icon(
                         Icons.attach_file_rounded,
@@ -578,7 +621,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         color: _primary,
                       ),
                       label: Text(
-                        attachedBill ?? 'Attach bill (photo or PDF)',
+                        attachedBill?.name ?? 'Attach bill (photo or PDF)',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: _textStyle(
@@ -614,12 +657,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     // Shared Actions
                     AppDialogActions(
                       cancelLabel: 'Cancel',
-                      primaryLabel: 'Submit claim',
+                      primaryLabel: isSubmitting
+                          ? 'Submitting...'
+                          : 'Submit claim',
                       onCancel: () {
-                        Navigator.pop(dialogContext);
+                        if (!isSubmitting) {
+                          Navigator.pop(dialogContext);
+                        }
                       },
-                      onPrimary: () {
-                        if (!formKey.currentState!.validate()) {
+                      onPrimary: () async {
+                        if (isSubmitting || !formKey.currentState!.validate()) {
                           return;
                         }
 
@@ -628,15 +675,36 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           return;
                         }
 
-                        final amount = double.parse(
-                          amountController.text.trim(),
+                        setDialogState(() => isSubmitting = true);
+
+                        // Use the provider declared outside StatefulBuilder
+                        final success = await provider.addClaim(
+                          categoryId: selectedCategoryId,
+                          date: selectedDate,
+                          amount: double.parse(amountController.text.trim()),
+                          description: descriptionController.text,
+                          bill: attachedBill,
                         );
 
-                        final description = descriptionController.text.trim();
+                        if (!mounted || !dialogContext.mounted) return;
 
-                        Navigator.pop(dialogContext);
+                        if (success) {
+                          debugPrint('Expense claim submitted successfully');
 
-                        _showMessage('Expense claim submitted successfully');
+                          Navigator.pop(dialogContext);
+                          _showMessage('Expense claim submitted successfully');
+                        } else {
+                          setDialogState(() => isSubmitting = false);
+
+                          debugPrint(
+                            'Expense claim error: '
+                            '${provider.claimActionError}',
+                          );
+
+                          _showMessage(
+                            provider.claimActionError ?? 'Failed to add claim',
+                          );
+                        }
                       },
                     ),
                   ],
@@ -647,8 +715,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         );
       },
     ).then((_) {
-      amountController.dispose();
-      descriptionController.dispose();
+      // Wait for the close animation before disposing.
+      Future.delayed(const Duration(milliseconds: 400), () {
+        amountController.dispose();
+        descriptionController.dispose();
+      });
     });
   }
 
@@ -799,7 +870,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  _buildStatus(claim.status),
+                  _buildStatus(context.read<ExpenseProvider>().statusOf(claim)),
                 ],
               ),
 
@@ -968,6 +1039,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
   // Individual Claim Card - My Claims
   Widget _buildClaimCard(ExpenseModel claim) {
+    final status = context.read<ExpenseProvider>().statusOf(claim);
+
     Widget detailRow(IconData icon, String label, String value) {
       return Row(
         children: [
@@ -1062,7 +1135,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              _buildStatus(claim.status),
+              _buildStatus(status),
             ],
           ),
 
@@ -1150,6 +1223,42 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         ),
                       ),
                     ),
+                    if (status.toLowerCase() == 'pending') ...[
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        height: 30,
+                        child: OutlinedButton(
+                          onPressed:
+                              context
+                                  .read<ExpenseProvider>()
+                                  .cancellingIds
+                                  .contains(claim.id)
+                              ? null
+                              : () => _cancelClaim(claim),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _primary,
+                            backgroundColor: Colors.white,
+                            side: BorderSide(
+                              color: _primary.withValues(alpha: 0.22),
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            minimumSize: const Size(58, 30),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: Text(
+                            'Cancel',
+                            style: _textStyle(
+                              size: 10,
+                              color: _primary,
+                              font: FontFamily.interSemiBold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -1188,6 +1297,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
   // View Claim Details
   void _showClaimDetails(ExpenseModel claim) {
+    final status = context.read<ExpenseProvider>().statusOf(claim);
+
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -1238,7 +1349,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       ),
                     ),
                   ),
-                  _buildStatus(claim.status),
+                  _buildStatus(status),
                 ],
               ),
 
@@ -1294,44 +1405,55 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
                   final isPdf = fileName.toLowerCase().endsWith('.pdf');
 
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 7),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF6F9F8),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: _border),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          isPdf
-                              ? Icons.picture_as_pdf_rounded
-                              : Icons.image_outlined,
-                          size: 19,
-                          color: isPdf ? const Color(0xFFD94343) : _primary,
+                  return InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ReceiptViewerScreen(
+                          source: receipt.url, // or receipt.url
+                          name: fileName,
                         ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            fileName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _textStyle(
-                              size: 11,
-                              font: FontFamily.interMedium,
+                      ),
+                    ),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 7),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF6F9F8),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: _border),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isPdf
+                                ? Icons.picture_as_pdf_rounded
+                                : Icons.image_outlined,
+                            size: 19,
+                            color: isPdf ? const Color(0xFFD94343) : _primary,
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              fileName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _textStyle(
+                                size: 11,
+                                font: FontFamily.interMedium,
+                              ),
                             ),
                           ),
-                        ),
-                        const Icon(
-                          Icons.check_circle_rounded,
-                          size: 16,
-                          color: Color(0xFF16834A),
-                        ),
-                      ],
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            size: 16,
+                            color: Color(0xFF16834A),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }),
@@ -1423,8 +1545,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
         const SizedBox(height: 16),
 
-        // Loading
-        if (provider.isCategoryLoading) ...[
+        // Loading (first time only)
+        if (provider.isCategoryLoading && provider.categories.isEmpty) ...[
           const LinearProgressIndicator(),
           const SizedBox(height: 12),
         ],
@@ -1631,7 +1753,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                   value.trim().toLowerCase(),
                         );
 
-                        return exists ? 'Category already exists' : null;
+                        // The list updates while saving, so skip it then.
+                        return exists && !isSaving
+                            ? 'Category already exists'
+                            : null;
                       },
                     ),
 
@@ -1836,8 +1961,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         );
       },
     ).then((_) {
-      nameController.dispose();
-      limitController.dispose();
+      // Wait for the close animation before disposing.
+      Future.delayed(const Duration(milliseconds: 400), () {
+        nameController.dispose();
+        limitController.dispose();
+      });
     });
   }
 
