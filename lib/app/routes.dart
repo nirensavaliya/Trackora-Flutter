@@ -12,6 +12,14 @@ import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 import 'package:trackora/screens/OnBoarding/OnBoardingView.dart';
 import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
 import 'package:trackora/screens/Setting/SettingView.dart';
+import 'package:trackora/screens/Setting/address/address_view.dart';
+import 'package:trackora/screens/Setting/education/education_view.dart';
+import 'package:trackora/screens/Setting/experience/experience_view.dart';
+import 'package:trackora/screens/Setting/emergency/emergency_contact_view.dart';
+import 'package:trackora/screens/Setting/family/family_view.dart';
+import 'package:trackora/screens/Setting/personal_profile/personal_profile_view.dart';
+import 'package:trackora/screens/Setting/references/references_view.dart';
+import 'package:trackora/screens/Setting/relatives/relatives_view.dart';
 import 'package:trackora/screens/attendance/attendance_screen.dart';
 import 'package:trackora/screens/bottom-bar/bottm_bar_screen.dart';
 import 'package:trackora/screens/deals/deals_screen.dart';
@@ -62,6 +70,14 @@ class AppRoutes {
   static const String wall = '/WallScreen';
   static const String helpdesk = '/Helpdesk';
   static const String notifications = '/NotificationsScreen';
+  static const String personalProfile = '/PersonalInfoScreen';
+  static const String address = '/address';
+  static const String emergencyContact = '/emergencyContact';
+  static const String education = '/education';
+  static const String experience = '/experience';
+  static const String family = '/family';
+  static const String relatives = '/relatives';
+  static const String references = '/references';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -198,6 +214,46 @@ class AppRoutes {
       case AppRoutes.myProfile:
         return MaterialPageRoute(
           builder: (_) => const MyProfileView(),
+        );
+
+      case AppRoutes.personalProfile:
+        return MaterialPageRoute(
+          builder: (_) => const PersonalInfoScreen(),
+        );
+
+      case AppRoutes.address:
+        return MaterialPageRoute(
+          builder: (_) => const AddressView(),
+        );
+
+      case AppRoutes.emergencyContact:
+        return MaterialPageRoute(
+          builder: (_) => const EmergencyContactView(),
+        );
+
+      case AppRoutes.education:
+        return MaterialPageRoute(
+          builder: (_) => const EducationView(),
+        );
+
+      case AppRoutes.experience:
+        return MaterialPageRoute(
+          builder: (_) => const ExperienceView(),
+        );
+
+      case AppRoutes.family:
+        return MaterialPageRoute(
+          builder: (_) => const FamilyView(),
+        );
+
+      case AppRoutes.relatives:
+        return MaterialPageRoute(
+          builder: (_) => const RelativeView(),
+        );
+
+      case AppRoutes.references:
+        return MaterialPageRoute(
+          builder: (_) => const ReferencesView(),
         );
 
       case AppRoutes.changePassword:

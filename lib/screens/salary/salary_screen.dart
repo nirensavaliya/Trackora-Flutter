@@ -1,10 +1,10 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
+import 'package:trackora/core/utills/file_download.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/salary_finance_model.dart';
@@ -155,17 +155,11 @@ class _SalaryScreenState extends State<SalaryScreen> {
     }
 
     try {
-      final saved = await FilePicker.saveFile(
+      await saveDownloadedFile(
         fileName: 'salary-slip-${slip.monthYear}.pdf',
         bytes: result.bytes!,
-        mimeType: 'application/pdf',
-        dialogTitle: 'Save salary slip',
       );
       if (!mounted) return;
-      if (saved == null) {
-        _toast('Download cancelled');
-        return;
-      }
       _toast('Salary slip downloaded');
     } catch (e) {
       if (!mounted) return;
@@ -217,7 +211,8 @@ class _SalaryScreenState extends State<SalaryScreen> {
               ],
             ),
           ),
-          if (provider.isLoading) const AppLoaderOverlay(),
+          if (provider.isLoading || provider.downloadingMonth != null)
+            const AppLoaderOverlay(),
         ],
       ),
     );

@@ -85,7 +85,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         style: TextStyle(
                           fontFamily: 'Inter_Bold',
                           color: Color(0xff0F172A),
-                          fontSize: 32,
+                          fontSize: 30,
                           height: 1.2,
                         ),
                         ),

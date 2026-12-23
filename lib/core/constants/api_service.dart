@@ -273,16 +273,25 @@ class ApiService {
         Map<String, dynamic>? queryParams,
         Map<String, dynamic>? headers,
         ResponseType? responseType,
+        Duration? receiveTimeout,
+        bool Function(int?)? validateStatus,
       }) async {
     try {
       final response = await _dio.get(
         endpoint,
         queryParameters: queryParams,
-        options: Options(headers: headers, responseType: responseType),
+        options: Options(
+          headers: headers,
+          responseType: responseType,
+          receiveTimeout: receiveTimeout,
+          validateStatus: validateStatus,
+        ),
       );
       return response;
     } on DioException catch (e) {
-      throw Exception(e.response?.data?["message"] ?? "API Error");
+      final data = e.response?.data;
+      final message = data is Map ? data["message"] : null;
+      throw Exception(message ?? "API Error");
     }
   }
 

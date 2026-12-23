@@ -24,6 +24,7 @@ import 'package:trackora/screens/thoughts/daily_thoughts_screen.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/constants/api_service.dart';
 import '../Earnings/earnings_screen.dart';
+import '../documents/documents_Screen.dart';
 import '../helpdesk/helpdesk_screen.dart';
 import '../my_team/my_team_screen.dart';
 import '../org_chart/org_chart_screen.dart';
@@ -246,6 +247,22 @@ class AppDrawer extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const MyTeamScreen(),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
+                    _DrawerTile(
+                      icon: Icons.folder_outlined,
+                      title: 'My Documents',
+                      subtitle: 'Upload your documents and files',
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const DocumentsScreen(),
                           ),
                         ).then((_) {
                           onChildScreenClosed?.call();

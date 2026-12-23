@@ -17,10 +17,19 @@ import 'package:trackora/screens/splash/splash_screen.dart';
 import 'package:trackora/screens/who_is_away/providers/who_is_away_provider.dart';
 
 import '../screens/Earnings/Provider/earnings_provider.dart';
+import '../screens/Setting/Provider/address_provider.dart';
+import '../screens/Setting/Provider/education_provider.dart';
+import '../screens/Setting/Provider/experience_provider.dart';
+import '../screens/Setting/Provider/emergency_contact_provider.dart';
+import '../screens/Setting/Provider/family_provider.dart';
+import '../screens/Setting/Provider/personal_profile_provider.dart';
+import '../screens/Setting/Provider/reference_provider.dart';
+import '../screens/Setting/Provider/relatives_provider.dart';
 import '../screens/attendance/Provider/attendace_request_provider.dart';
 import '../screens/attendance/Provider/muster_provider.dart';
 import '../screens/attendance/Provider/roster_provider.dart';
 import '../screens/deals/Provider/DealsProvider.dart';
+import '../screens/documents/providers/documents_providers.dart';
 import '../screens/helpdesk/providers/helpdesk_provider.dart';
 import '../screens/home/providers/home_provider.dart';
 import '../screens/approvals/providers/approval_provider.dart';
@@ -67,7 +76,16 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SalaryProvider()),
         ChangeNotifierProvider(create: (_) => WhoIsAwayProvider()),
         ChangeNotifierProvider(create: (_) => OrgChartProvider()),
-        ChangeNotifierProvider(create: (_) => MyTeamProvider())
+        ChangeNotifierProvider(create: (_) => MyTeamProvider()),
+        ChangeNotifierProvider(create: (_) => DocumentsProvider()),
+        ChangeNotifierProvider(create: (_) => PersonalInfoProvider()),
+        ChangeNotifierProvider(create: (_) => AddressProvider()),
+        ChangeNotifierProvider(create: (_) => EmergencyContactProvider()),
+        ChangeNotifierProvider(create: (_) => EducationProvider()),
+        ChangeNotifierProvider(create: (_) => ExperienceProvider()),
+        ChangeNotifierProvider(create: (_) => FamilyProvider()),
+        ChangeNotifierProvider(create: (_) => RelativeProvider()),
+        ChangeNotifierProvider(create: (_) => ReferenceProvider()),
       ],
       child: AnnotatedRegion(
         value: const SystemUiOverlayStyle(

@@ -12,171 +12,39 @@ import '../providers/login_provider.dart';
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
+  static const _dark = Color(0xFF14504A);
+  static const _teal = Color(0xFF38847C);
+
   @override
   Widget build(BuildContext context) {
     final login = context.watch<LoginProvider>();
+    // paddingOf: keyboard ke har frame par rebuild nahi hoga
+    final top = MediaQuery.paddingOf(context).top;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(
+      // teal header hai, isliye status bar icons white
+      value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
       ),
       child: Scaffold(
         backgroundColor: const Color(0xFFF2F7F6),
         body: Stack(
-          // fit: StackFit.expand,
-          clipBehavior: Clip.none,
+          // poori screen bharo, tabhi loader niche tak aayega
+          fit: StackFit.expand,
           children: [
-            const Positioned(
-              top: -26,
-              right: -28,
-              child: _TopRightDecor(),
-            ),
-            Positioned(
-              left: 0,
-              bottom: -MediaQuery.of(context).viewInsets.bottom,
-              child: const IgnorePointer(
-                child: _BottomLeftDecor(),
-              ),
-            ),
-            SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
-                  child: Form(
-                    key: login.formKey,
+            SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Stack(
+                children: [
+                  RepaintBoundary(child: _Header(topPadding: top)),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20, top + 210, 20, 24),
                     child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Image.asset(
-                            AppImages.splashLogo,
-                            width: 54 ,
-                            height: 54 ,
-                            fit: BoxFit.cover,
-                          ),
-                          SizedBox(height: 16),
-                          Text(
-                            'TRACKORA',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.cinzel(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF38847C),
-                              height: 1.1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Welcome back',
-                        style: GoogleFonts.manrope(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.55,
-                          color: const Color(0xFF111827),
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                       Text(
-                        'Sign in to continue to Trackora',
-                        style: GoogleFonts.manrope(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF6B7280),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      const Text(
-                        'LOGIN AS',
-                        style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
-                          color: AppColors.textGrey,
-                          fontSize: 12,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      // _RoleSelector(
-                      //   selected: login.selectedRole,
-                      //   onSelected: login.selectRole,
-                      // ),
-                      // const SizedBox(height: 24),
-                        _LabeledField(
-                        label: 'Client Code',
-                        controller: login.clientCode,
-                        icon: Icons.badge_outlined,
-                        keyboardType: TextInputType.text,
-                        validator: login.validateClientCode,
-                      ),
-                      const SizedBox(height: 18),
-                      _LabeledField(
-                        label: 'Email Address',
-                        controller: login.email,
-                        icon: Icons.mail_outline_rounded,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: login.validateEmail,
-                      ),
-                      const SizedBox(height: 18),
-                      _LabeledField(
-                        label: 'Password',
-                        controller: login.password,
-                        icon: Icons.lock_outline_rounded,
-                        hintText: 'Enter your password',
-                        obscure: login.obscure,
-                        suffix: IconButton(
-                          onPressed: login.toggleObscure,
-                          icon: Icon(
-                            login.obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            color: AppColors.textGrey,
-                            size: 22,
-                          ),
-                        ),
-                        validator: login.validatePassword,
-                      ),
-                      const SizedBox(height: 10),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: login.isLoading
-                              ? null
-                              : () {
-                            Navigator.pushNamed(
-                              context,
-                              AppRoutes.forgotPassword,
-                            );
-                          },
-                          style: TextButton.styleFrom(
-                            foregroundColor: Color(0xff6B7280),
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child:  Text(
-                            'Forgot Password?',
-                            style: GoogleFonts.manrope(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: Color(0xff6B7280),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      _LoginButton(
-                        label: login.isLoading ? 'Login....' : 'Login',
-                        isLoading: login.isLoading,
-                        onTap: () => login.onLogin(context),
-                      ),
-                      const SizedBox(height: 28),
-                      /*const Row(
+                      children: [
+                        _formCard(context, login),
+                        const SizedBox(height: 22),
+                        _signUpText(context),
+                        /*const Row(
                         children: [
                           Expanded(child: Divider(color: Color(0xFFD7DEDC))),
                           Padding(
@@ -224,48 +92,12 @@ class LoginScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 36),*/
-                      Center(
-                        child: Text.rich(
-                          TextSpan(
-                            text: 'New company? ',
-                            style: GoogleFonts.manrope(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: Color(0xff6B7280),
-                            ),
-                            children: [
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.baseline,
-                                baseline: TextBaseline.alphabetic,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    Navigator.pushNamed(
-                                      context,
-                                      AppRoutes.signUpScreen,
-                                    );
-                                  },
-                                  child:  Text(
-                                    'Create an account',
-                                    style: GoogleFonts.manrope(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xff1B6B63),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
+                ],
+              ),
+            ),
             if (login.isLoading)
               const Positioned.fill(child: AppLoaderOverlay()),
           ],
@@ -273,72 +105,229 @@ class LoginScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-/// Figma: tilted ellipse (#92BCB7 @ 20%) clipped at the top-right corner.
-class _TopRightDecor extends StatelessWidget {
-  const _TopRightDecor();
-
-  static const _fill = Color(0xFF92BCB7);
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Transform.rotate(
-        angle: 0.17,
-        child: Container(
-          width: 134.43,
-          height: 77,
-          decoration: ShapeDecoration(
-            color: _fill.withValues(alpha: 0.2),
-            shape: const OvalBorder(),
+  Widget _formCard(BuildContext context, LoginProvider login) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: _dark.withValues(alpha: 0.12),
+            blurRadius: 30,
+            offset: const Offset(0, 12),
           ),
+        ],
+      ),
+      child: Form(
+        key: login.formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sign in',
+              style: GoogleFonts.manrope(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF111827),
+              ),
+            ),
+            const SizedBox(height: 18),
+            // _RoleSelector(
+            //   selected: login.selectedRole,
+            //   onSelected: login.selectRole,
+            // ),
+            // const SizedBox(height: 24),
+            _LabeledField(
+              label: 'Client Code',
+              controller: login.clientCode,
+              icon: Icons.badge_outlined,
+              hintText: 'Enter client code',
+              keyboardType: TextInputType.text,
+              validator: login.validateClientCode,
+            ),
+            const SizedBox(height: 16),
+            _LabeledField(
+              label: 'Email Address',
+              controller: login.email,
+              icon: Icons.mail_outline_rounded,
+              hintText: 'Enter your email',
+              keyboardType: TextInputType.emailAddress,
+              validator: login.validateEmail,
+            ),
+            const SizedBox(height: 16),
+            _LabeledField(
+              label: 'Password',
+              controller: login.password,
+              icon: Icons.lock_outline_rounded,
+              hintText: 'Enter your password',
+              obscure: login.obscure,
+              suffix: IconButton(
+                onPressed: login.toggleObscure,
+                icon: Icon(
+                  login.obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  color: AppColors.textGrey,
+                  size: 20,
+                ),
+              ),
+              validator: login.validatePassword,
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: login.isLoading
+                    ? null
+                    : () {
+                  Navigator.pushNamed(context, AppRoutes.forgotPassword);
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: _teal,
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'Forgot Password?',
+                  style: GoogleFonts.manrope(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: _teal,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            _LoginButton(
+              label: login.isLoading ? 'Login....' : 'Login',
+              isLoading: login.isLoading,
+              onTap: () => login.onLogin(context),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Widget _signUpText(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          'New company? ',
+          style: GoogleFonts.manrope(
+            fontSize: 13,
+            color: const Color(0xff6B7280),
+          ),
+        ),
+        GestureDetector(
+          onTap: () {
+            Navigator.pushNamed(context, AppRoutes.signUpScreen);
+          },
+          child: Text(
+            'Create an account',
+            style: GoogleFonts.manrope(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xff1B6B63),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-/// Figma: concentric quarter-circles anchored at bottom-left.
-class _BottomLeftDecor extends StatelessWidget {
-  const _BottomLeftDecor();
+/// Teal gradient header: logo aur welcome text
+class _Header extends StatelessWidget {
+  const _Header({required this.topPadding});
 
-  static const _outer = Color(0xFFE6F0EE);
-  static const _inner = Color(0xFF8FB3B0);
-  static const double _outerSize = 125;
-  static const double _innerSize = 90;
+  final double topPadding;
+
+  Widget _circle(double size, double alpha) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Colors.white.withValues(alpha: alpha),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: SizedBox(
-        width: _outerSize,
-        height: _outerSize,
-        child: Stack(
-          alignment: Alignment.bottomLeft,
-          children: [
-            Container(
-              width: _outerSize,
-              height: _outerSize,
-              decoration: const BoxDecoration(
-                color: _outer,
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(_outerSize),
-                ),
-              ),
-            ),
-            Container(
-              width: _innerSize,
-              height: _innerSize,
-              decoration: const BoxDecoration(
-                color: _inner,
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(_innerSize),
-                ),
-              ),
-            ),
-          ],
+    return Container(
+      width: double.infinity,
+      height: topPadding + 260,
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF38847C), Color(0xFF14504A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
+      ),
+      child: Stack(
+        children: [
+          Positioned(top: -50, right: -40, child: _circle(170, 0.08)),
+          Positioned(top: 60, right: 50, child: _circle(60, 0.07)),
+          Positioned(bottom: -60, left: -50, child: _circle(160, 0.06)),
+          Padding(
+            padding: EdgeInsets.fromLTRB(26, topPadding + 24, 26, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Image.asset(
+                        AppImages.splashLogo,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'TRACKORA',
+                      style: GoogleFonts.cinzel(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 30),
+                Text(
+                  'Welcome back',
+                  style: GoogleFonts.manrope(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Sign in to continue to Trackora',
+                  style: GoogleFonts.manrope(
+                    fontSize: 13,
+                    color: Colors.white.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -355,49 +344,50 @@ class _LoginButton extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onTap;
 
-  static const _fill = Color(0xFF38847C);
-  static const _shadow = Color(0xFF1B6B63);
-
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: isLoading ? null : onTap,
-      child: Container(
-        width: double.infinity,
-        height: 44,
-        decoration: BoxDecoration(
-          color: _fill,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: _shadow.withValues(alpha: 0.45),
-              offset: const Offset(0, 10),
-              blurRadius: 25,
-              spreadRadius: -4,
-            ),
-          ],
+    return Container(
+      height: 50,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF38847C), Color(0xFF1B6B63)],
         ),
-        alignment: Alignment.center,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: GoogleFonts.manrope(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1B6B63).withValues(alpha: 0.35),
+            offset: const Offset(0, 8),
+            blurRadius: 18,
+            spreadRadius: -4,
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: isLoading ? null : onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                label,
+                style: GoogleFonts.manrope(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
               ),
-            ),
-            if (!isLoading) ...[
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
+              if (!isLoading) ...[
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -503,13 +493,13 @@ class _RoleChip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 boxShadow: selected
                     ? [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          offset: const Offset(0, 1),
-                          blurRadius: 2,
-                          spreadRadius: 0,
-                        ),
-                      ]
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    offset: const Offset(0, 1),
+                    blurRadius: 2,
+                    spreadRadius: 0,
+                  ),
+                ]
                     : null,
               ),
               alignment: Alignment.center,
@@ -530,7 +520,7 @@ class _RoleChip extends StatelessWidget {
                       style: GoogleFonts.manrope(
                         fontSize: 12,
                         fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w600,
+                        selected ? FontWeight.w700 : FontWeight.w600,
                         color: selected ? Colors.white : _unselectedFg,
                       ),
                     ),
@@ -604,22 +594,22 @@ class _LabeledField extends StatelessWidget {
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle:GoogleFonts.manrope(
-              fontSize: 14,
+            hintStyle: GoogleFonts.manrope(
+              fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: Color(0xff1F2937),
+              color: const Color(0xff9CA3AF),
             ),
-            prefixIcon: Icon(icon, color: AppColors.textGrey, size: 22),
+            prefixIcon: Icon(icon, color: AppColors.appColor, size: 20),
             suffixIcon: suffix,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: const Color(0xFFF5F9F8),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 16,
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFDDE4E2)),
+              borderSide: const BorderSide(color: Color(0xFFE3ECEA)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -640,47 +630,3 @@ class _LabeledField extends StatelessWidget {
   }
 }
 
-class _GoogleMark extends StatelessWidget {
-  const _GoogleMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 20,
-      height: 20,
-      child: CustomPaint(painter: _GoogleGPainter()),
-    );
-  }
-}
-
-class _GoogleGPainter extends CustomPainter {
-  const _GoogleGPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round;
-    final rect = Rect.fromLTWH(1.5, 1.5, size.width - 3, size.height - 3);
-    stroke.color = const Color(0xFF4285F4);
-    canvas.drawArc(rect, -0.4, 1.8, false, stroke);
-    stroke.color = const Color(0xFF34A853);
-    canvas.drawArc(rect, 1.4, 1.1, false, stroke);
-    stroke.color = const Color(0xFFFBBC05);
-    canvas.drawArc(rect, 2.5, 0.9, false, stroke);
-    stroke.color = const Color(0xFFEA4335);
-    canvas.drawArc(rect, 3.4, 1.3, false, stroke);
-    canvas.drawLine(
-      Offset(size.width * 0.52, size.height * 0.5),
-      Offset(size.width - 2, size.height * 0.5),
-      Paint()
-        ..color = const Color(0xFF4285F4)
-        ..strokeWidth = 2.6
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

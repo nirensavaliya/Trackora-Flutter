@@ -15,8 +15,6 @@ class SettingProvider extends ChangeNotifier {
   String get token => GetStorageData.readString(GetStorageData.token) ?? '';
   Map<String, String> get _headers => {'Authorization': 'Bearer $token'};
 
-  // ───────────── My profile (admin / HR / user) ─────────────
-
   bool isProfileLoading = false;
   bool isProfileSaving = false;
   BasicDetailsModel? profile;
@@ -38,8 +36,6 @@ class SettingProvider extends ChangeNotifier {
   final reportingManagerController = TextEditingController();
   final workTypeController = TextEditingController();
   String? gender;
-
-  // Photo changes wait here until Save is tapped.
   String? newAvatarPath;
   bool removeAvatar = false;
 
@@ -121,7 +117,7 @@ class SettingProvider extends ChangeNotifier {
   Future<void> getProfile() async {
     isProfileLoading = true;
     errorMessage = null;
-    profile = null; // never show the previous account's data
+    profile = null;
     gender = null;
     newAvatarPath = null;
     removeAvatar = false;

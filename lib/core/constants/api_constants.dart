@@ -32,6 +32,11 @@ class ApiConstants {
   static const String employees = "/employees";
   static const String deals = "/deals";
   static const String myProfile = "/me/basic-details";
+  static const String myAddress = "/me/address";
+  static const String locationCountries = "/locations/country";
+  static String locationStates(String countryId) =>
+      "/locations/state/$countryId";
+  static String locationCities(String stateId) => "/locations/city/$stateId";
   static const String financePaymentDetails = "/me/finance/payment-details";
   static const String financeStatutoryDetails = "/me/finance/statutory-details";
   static const String financeSalarySetupTimeline =
@@ -41,6 +46,10 @@ class ApiConstants {
       "/me/finance/salary-slip/official_salary_slip";
   static const String taxDeclarations = "/me/tax-declarations";
   static const String taxDeclarationProof = "/me/tax-declarations/proof";
+
+  static const String organizationDocument = "/me/organization-document";
+  static const String organizationDocumentList =
+      "/me/organization-document/list";
   static const String upload = "/aws/upload";
   static const String helpdeskTickets = "/helpdesk/tickets";
   static const String helpdeskAgents = "/helpdesk/agents";
@@ -68,6 +77,18 @@ class ApiConstants {
   static const String approvalsInboxCount = '/approvals/inbox/count';
   static const String whoIsAway = '/calendar';
   static const String orgChart = '/org-chart';
+  static const String personalInformation = '/me/personal-information';
+  static const String relationOptions = '/settings/relation/options';
+  static const String emergencyContact = '/me/emergency-contact';
+  static const String educationDetail = '/me/education-detail';
+  static const String educationDetailList = '/me/education-detail/list';
+  static const String pastWorkEmployment = '/me/past-work-employment';
+  static const String pastWorkEmploymentList = '/me/past-work-employment/list';
+  static const String familyList = '/me/family-details/list';
+  static const String familyDetails = '/me/family-details';
+  static const String relativeList = '/me/relative-details/list';
+  static const String relativeDetails = '/me/relative-details';
+  static const String referenceDetail = '/me/reference-detail';
 
   static const String notifications = '/me/notifications';
   static const String notificationsRead = '/me/notifications/read';
@@ -86,4 +107,19 @@ class ApiConstants {
   static String helpdeskTicketComments(String id) => '$helpdeskTickets/$id/comments';
   static String helpdeskTicketRespond(String id) => '$helpdeskTickets/$id/respond';
   static String holidayById(String id) => "/holidays/$id";
+
+  static String employeeLetter(String employeeId) => "/employee-management/employee/$employeeId/letter";
+  static String employeeLetterList(String employeeId) => "/employee-management/employee/$employeeId/letter/list";
+  static String employeeLetterFile(String employeeId, String letterId) => "/employee-management/employee/$employeeId/letter/$letterId";
+  static String employeeDocumentOptions(String employeeId) => "/employee-management/employee/$employeeId/document/options";
+  static String employeeDocument(String employeeId) => "/employee-management/employee/$employeeId/document";
+  static String employeeDocumentById(String employeeId, String documentId) => "/employee-management/employee/$employeeId/document/$documentId";
+  static String employeeDocumentList(String employeeId) => "/employee-management/employee/$employeeId/document/list";
+  static String organizationDocumentAction(String id) => "/me/organization-document/$id/employee-action";
+  static String pastWorkEmploymentById(String id) => '/me/past-work-employment/$id';
+  static String educationDetailById(String id) => '/me/education-detail/$id';
+  static String familyDetail(String id) => '$familyDetails/$id';
+  static String relativeDetail(String id) => '$relativeDetails/$id';
+
+
 }
