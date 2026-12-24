@@ -24,7 +24,6 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    // decorated: teal header, warna simple white header
     final foreground = decorated ? Colors.white : AppColors.title;
 
     return AppBar(

@@ -11,17 +11,15 @@ import 'package:trackora/data/models/attendance_request_model.dart';
 
 import '../Provider/attendace_request_provider.dart';
 
-const _border = Color(0xFFE8EEED);
-const _title = Color(0xFF1F2A30);
-const _muted = Color(0xFF6B7280);
+
 
 TextStyle _text(double size,
-    {FontWeight weight = FontWeight.w500, Color color = _title}) =>
+    {FontWeight weight = FontWeight.w500, Color color = AppColors.title}) =>
     GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
 
 OutlineInputBorder get _inputBorder => OutlineInputBorder(
   borderRadius: BorderRadius.circular(10),
-  borderSide: const BorderSide(color: _border),
+  borderSide: const BorderSide(color: AppColors.border),
 );
 
 InputDecoration _decoration(String hint, {Widget? prefix, Widget? suffix}) =>
@@ -42,18 +40,18 @@ String _two(int n) => n.toString().padLeft(2, '0');
 String _dateKey(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}';
 
 Color _statusColor(String status) => switch (status) {
-  'PENDING' => const Color(0xFFD97706),
-  'APPROVED' => const Color(0xFF16A37F),
-  'REJECTED' => const Color(0xFFDC2626),
-  'CANCELLED' => const Color(0xFFDC2626),
-  _ => _muted,
+  'PENDING' =>  AppColors.changeBorder,
+  'APPROVED' => AppColors.greenColor,
+  'REJECTED' => AppColors.redColor,
+  'CANCELLED' => AppColors.redColor,
+  _ => AppColors.muted,
 };
 
 Color _statusBg(String status) => switch (status) {
-  'PENDING' => const Color(0xFFFFF3E6),
-  'APPROVED' => const Color(0xFFE7F7F1),
-  'REJECTED' => const Color(0xFFFDECEC),
-  'CANCELLED' => const Color(0xFFFDECEC),
+  'PENDING' => AppColors.orangeShadesColor,
+  'APPROVED' => AppColors.greenShadesColor,
+  'REJECTED' => AppColors.redShadesColor,
+  'CANCELLED' => AppColors.redShadesColor,
   _ => const Color(0xFFF3F4F6),
 };
 
@@ -183,7 +181,7 @@ class _RequestsViewState extends State<RequestsView> {
                         child: Column(
                           children: [
                             Text(p.errorMessage!,
-                                style: _text(13, color: _muted)),
+                                style: _text(13, color: AppColors.muted)),
                             TextButton(
                                 onPressed: p.load, child: const Text('Retry')),
                           ],
@@ -194,7 +192,7 @@ class _RequestsViewState extends State<RequestsView> {
                         padding: const EdgeInsets.all(32),
                         child: Center(
                           child: Text('No requests found',
-                              style: _text(13, color: _muted)),
+                              style: _text(13, color: AppColors.muted)),
                         ),
                       ),
                     for (final item in items) _card(item, p),
@@ -221,7 +219,7 @@ class _RequestsViewState extends State<RequestsView> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _border),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,12 +253,12 @@ class _RequestsViewState extends State<RequestsView> {
             Text('Decision: ${r.decisionComment}',
                 style: _text(12, color: color)),
           ],
-          const Divider(height: 20, color: _border),
+          const Divider(height: 20, color: AppColors.border),
           Row(
             children: [
               Expanded(
                 child: Text('Applied $applied',
-                    style: _text(11, color: _muted)),
+                    style: _text(11, color: AppColors.muted)),
               ),
               if (pending)
                 cancelling
@@ -453,7 +451,7 @@ class _RequestFormState extends State<_RequestForm> {
             Text(
               'Give the in time, the out time, or both. '
               'After approval the day counts as present.',
-              style: _text(12, color: _muted),
+              style: _text(12, color: AppColors.muted),
             ),
           ],
           const SizedBox(height: 14),

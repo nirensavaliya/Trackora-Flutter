@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:path/path.dart';
+import 'package:path/path.dart' as Get;
+import 'package:trackora/core/constants/app_colors.dart';
+
+import '../../app/routes.dart';
+import '../../core/widgets/workforce_app_bar.dart';
+import '../Setting/SettingView.dart';
+
+class CompanySettingView extends StatelessWidget {
+  const CompanySettingView({super.key, this.clientCode});
+
+  final String? clientCode;
+
+  static final List<_SettingSection> _sections = [
+    _SettingSection('Organisation', [
+      _SettingItem(
+        icon: Icons.business_outlined,
+        title: 'Company',
+        subtitle: 'View and manage company profile',
+        onTap: (context){
+          Navigator.pushNamed(context, AppRoutes.companyProfile);
+        }
+      ),
+       _SettingItem(
+        icon: Icons.account_tree_outlined,
+        title: 'Branches',
+        subtitle: 'Add and manage company branches',
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.branches);
+        },
+      ),
+       _SettingItem(
+        icon: Icons.badge_outlined,
+        title: 'Designations',
+        subtitle: 'Add and manage job designations',
+        onTap: (context){
+          Navigator.pushNamed(context, AppRoutes.designation);
+        }
+
+       ),
+       _SettingItem(
+        icon: Icons.stairs_outlined,
+        title: 'Grades',
+        subtitle: 'Add and manage employee grades',
+        onTap: (context){
+                    Navigator.pushNamed(context, AppRoutes.grades);
+         }
+       ),
+    ]),
+     _SettingSection('Attendance & Leave', [
+      _SettingItem(
+        icon: Icons.schedule_rounded,
+        title: 'Shifts',
+        subtitle: 'Manage shift names and timings',
+        onTap: (context){
+                              Navigator.pushNamed(context, AppRoutes.shift);
+        }
+      ),
+      _SettingItem(
+        icon: Icons.weekend_outlined,
+        title: 'Weekly Offs',
+        subtitle: 'Set weekly off days',
+          onTap: (context){
+                 Navigator.pushNamed(context, AppRoutes.weeklyOff);
+          }
+      ),
+      _SettingItem(
+        icon: Icons.fact_check_outlined,
+        title: 'Attendance Policy',
+        subtitle: 'Manage attendance rules',
+          onTap: (context){
+                           Navigator.pushNamed(context, AppRoutes.attendancePolicy);
+
+          }
+      ),
+      _SettingItem(
+        icon: Icons.celebration_outlined,
+        title: 'Holidays',
+        subtitle: 'Add and manage the holiday list',
+          onTap: (context){
+                           Navigator.pushNamed(context, AppRoutes.companyHolidays);
+
+          }
+      ),
+      _SettingItem(
+        icon: Icons.event_available_outlined,
+        title: 'Leave Policies',
+        subtitle: 'Manage leave types and rules',
+          onTap: (context){
+                       Navigator.pushNamed(context, AppRoutes.leavePolicy);
+
+          }
+      ),
+    ]),
+    _SettingSection('Payroll & Employee Setup', [
+      _SettingItem(
+        icon: Icons.payments_outlined,
+        title: 'Payroll',
+        subtitle: 'Manage payroll settings',
+          onTap: (context){
+            Navigator.pushNamed(context, AppRoutes.payRollSetting);
+          }
+      ),
+       _SettingItem(
+        icon: Icons.mail_outline_rounded,
+        title: 'Letter Templates',
+        subtitle: 'Create and manage letter formats',
+          onTap: (context){
+                      Navigator.pushNamed(context, AppRoutes.letterTemplate);
+
+          }
+      ),
+       _SettingItem(
+        icon: Icons.list_alt_rounded,
+        title: 'Employee Fields',
+        subtitle: 'Manage employee form fields',
+          onTap: (context){
+                                Navigator.pushNamed(context, AppRoutes.employeeField);
+
+          }
+      ),
+    ]),
+     _SettingSection('Access & Approvals', [
+      _SettingItem(
+        icon: Icons.admin_panel_settings_outlined,
+        title: 'Roles & Permissions',
+        subtitle: 'Define roles and their access',
+          onTap: (context){}
+      ),
+      _SettingItem(
+        icon: Icons.manage_accounts_outlined,
+        title: 'Users & Roles',
+        subtitle: 'Assign roles to users',
+          onTap: (context){}
+      ),
+      _SettingItem(
+        icon: Icons.approval_outlined,
+        title: 'Approval Flows',
+        subtitle: 'Set up approval levels',
+          onTap: (context){}
+      ),
+    ]),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.scaffoldBg,
+      appBar: WorkforceAppBar(
+        title: 'Company Settings',
+        showAction: false,
+        onTap: () {},
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(15, 20, 15, 30),
+        children: [
+          if (clientCode != null && clientCode!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 15),
+              child: Text(
+                'Client code $clientCode',
+                style: GoogleFonts.manrope(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.appColor,
+                ),
+              ),
+            ),
+          for (final section in _sections) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 4, top: 6, bottom: 10),
+              child: Text(
+                section.title,
+                style: GoogleFonts.manrope(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textGrey,
+                ),
+              ),
+            ),
+            for (final item in section.items)
+              CommonSettingTile(
+                icon: item.icon,
+                title: item.title,
+                subtitle: item.subtitle,
+                onTap: () => item.onTap(context),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+}
+
+class _SettingSection {
+  final String title;
+  final List<_SettingItem> items;
+
+  const _SettingSection(this.title, this.items);
+}
+
+class _SettingItem {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final void Function(BuildContext context) onTap;
+
+  const _SettingItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+}

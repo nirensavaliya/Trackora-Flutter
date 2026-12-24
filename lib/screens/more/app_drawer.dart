@@ -25,6 +25,7 @@ import 'package:trackora/screens/thoughts/daily_thoughts_screen.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/constants/api_service.dart';
 import '../Earnings/earnings_screen.dart';
+import '../company_setting/company_setting_view.dart';
 import '../documents/documents_Screen.dart';
 import '../exits/exits_screen.dart';
 import '../helpdesk/helpdesk_screen.dart';
@@ -481,6 +482,23 @@ class AppDrawer extends StatelessWidget {
                           });
                         },
                       ),
+                    _DrawerTile(
+                      icon: Icons.business_outlined,
+                      title: 'Company Setting',
+                      subtitle: 'Manage company profile and preferences',
+                      onTap: () {
+                        Navigator.pop(context);
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const CompanySettingView(),
+                          ),
+                        ).then((_) {
+                          onChildScreenClosed?.call();
+                        });
+                      },
+                    ),
                   ],
                 ),
               ),

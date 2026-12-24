@@ -79,7 +79,6 @@ class RelativeProvider extends ChangeNotifier {
         headers: _headers,
       );
       _check(response, 'Unable to save relative');
-      // Save ho chuka hai, refresh fail ho to save ko error na dikhayein.
       try {
         await _fetch();
       } catch (e) {

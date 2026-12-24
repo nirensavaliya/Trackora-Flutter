@@ -23,7 +23,7 @@ class _ManagerAttendanceViewState extends State<ManagerAttendanceView> {
   static const _tabs = ['Muster', 'Roster', 'Requests'];
 
   int _index = 0;
-  final Set<int> _opened = {0}; // tab khulne par hi API call hogi
+  final Set<int> _opened = {0};
 
   TextStyle _text(double size, FontWeight weight, Color color) =>
       GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);

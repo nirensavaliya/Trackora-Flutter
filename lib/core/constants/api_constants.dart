@@ -28,14 +28,15 @@ class ApiConstants {
   static const String contact = "/contacts";
   static const String task = "/tasks";
   static const String tenants = "/tenants/me";
+  static const String companySettings = "/company-settings";
+  static const String branchStates = "/branches/states";
   static const String attendance = "/attendance";
   static const String employees = "/employees";
   static const String deals = "/deals";
   static const String myProfile = "/me/basic-details";
   static const String myAddress = "/me/address";
   static const String locationCountries = "/locations/country";
-  static String locationStates(String countryId) =>
-      "/locations/state/$countryId";
+  static String locationStates(String countryId) => "/locations/state/$countryId";
   static String locationCities(String stateId) => "/locations/city/$stateId";
   static const String financePaymentDetails = "/me/finance/payment-details";
   static const String financeStatutoryDetails = "/me/finance/statutory-details";
@@ -95,6 +96,19 @@ class ApiConstants {
   static const String exitResignations = '/exit/resignations';
   static const String exitSettings = '/exit/settings';
   static const String startExit = '/exit/start';
+  static const String designations = '/designations';
+  static const String grades = '/grades';
+  static const String weeklyOffPatterns = '/weekly-off-patterns';
+  static const String attendancePolicies = '/attendance-policies';
+  static const String attendancePolicyAssignments =
+      '/attendance-policies/assignments';
+  static const String branches = '/branches';
+  static const String leavePolicies = '/leave-policies';
+  static const String payrollComponents = '/payroll/components';
+  static const String letterTemplates = '/letters/templates';
+  static const String letterPlaceholders = '/letters/placeholders';
+  static const String customFields = '/custom-fields';
+
 
   static const String notifications = '/me/notifications';
   static const String notificationsRead = '/me/notifications/read';

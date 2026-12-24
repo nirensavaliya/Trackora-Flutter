@@ -58,7 +58,7 @@ class EmbeddingService {
     final e = List<double>.from(output[0]);
     final norm = sqrt(e.fold<double>(0, (s, v) => s + v * v));
     if (norm == 0) return e;
-    return e.map((v) => v / norm).toList(); // L2 normalize
+    return e.map((v) => v / norm).toList();
   }
 
   void dispose() {

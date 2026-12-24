@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/screens/Report/Report_View.dart';
 import 'package:trackora/screens/attendance/attendance_screen.dart';
-
 import '../../core/constants/app_images.dart';
 import '../../app/routes.dart';
 import '../home/home_screen.dart';

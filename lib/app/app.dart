@@ -12,6 +12,14 @@ import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 import 'package:trackora/screens/Report/Provider/Report_Provider.dart';
 import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
 import 'package:trackora/screens/attendance/Provider/attendance_provider.dart';
+import 'package:trackora/screens/company_setting/providers/company_holiday_provider.dart';
+import 'package:trackora/screens/company_setting/providers/branch_provider.dart';
+import 'package:trackora/screens/company_setting/providers/company_profile_provider.dart';
+import 'package:trackora/screens/company_setting/providers/employee_field_provider.dart';
+import 'package:trackora/screens/company_setting/providers/leave_policy_provider.dart';
+import 'package:trackora/screens/company_setting/providers/letter_template_provider.dart';
+import 'package:trackora/screens/company_setting/providers/payroll_setting_provider.dart';
+import 'package:trackora/screens/company_setting/providers/weekly_off_provider.dart';
 import 'package:trackora/screens/splash/providers/splash_provider.dart';
 import 'package:trackora/screens/splash/splash_screen.dart';
 import 'package:trackora/screens/wall/provider/wall_provider.dart';
@@ -29,6 +37,10 @@ import '../screens/Setting/Provider/relatives_provider.dart';
 import '../screens/attendance/Provider/attendace_request_provider.dart';
 import '../screens/attendance/Provider/muster_provider.dart';
 import '../screens/attendance/Provider/roster_provider.dart';
+import '../screens/company_setting/providers/attendanc_policy_provider.dart';
+import '../screens/company_setting/providers/designation_provider.dart';
+import '../screens/company_setting/providers/grade_provider.dart';
+import '../screens/company_setting/providers/shift_provider.dart';
 import '../screens/deals/Provider/DealsProvider.dart';
 import '../screens/documents/providers/documents_providers.dart';
 import '../screens/exits/provider/exit_provider.dart';
@@ -93,6 +105,20 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => MyTeamProvider()),
         ChangeNotifierProvider(create: (_) => ExitProvider()),
         ChangeNotifierProvider(create: (_) => ExpenseProvider()),
+        ChangeNotifierProvider(create: (_) => DesignationProvider()),
+        ChangeNotifierProvider(create: (_) => GradeProvider()),
+        ChangeNotifierProvider(create: (_) => ShiftProvider()),
+        ChangeNotifierProvider(create: (_) => WeeklyOffProvider()),
+        ChangeNotifierProvider(create: (_) => AttendancePolicyProvider()),
+        ChangeNotifierProvider(create: (_) => CompanyHolidayProvider()),
+        ChangeNotifierProvider(create: (_) => LeavePolicyProvider()),
+        ChangeNotifierProvider(create: (_) => SalaryComponentProvider()),
+        ChangeNotifierProvider(create: (_) => CompanyProfileProvider()),
+        ChangeNotifierProvider(create: (_) => BranchProvider()),
+        ChangeNotifierProvider(create: (_) => LetterTemplateProvider()),
+        ChangeNotifierProvider(create: (_) => EmployeeFieldProvider()),
+
+
       ],
       child: AnnotatedRegion(
         value: const SystemUiOverlayStyle(

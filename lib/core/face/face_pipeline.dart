@@ -14,7 +14,7 @@ class FacePipeline {
 
   final SpoofDetector _spoof = SpoofDetector();
 
-  static const double spoofThreshold = 0.6; // apne test se tune karo
+  static const double spoofThreshold = 0.6;
   double lastRealScore = 0;
   bool lastSpoofRejected = false;
 

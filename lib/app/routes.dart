@@ -22,6 +22,16 @@ import 'package:trackora/screens/Setting/references/references_view.dart';
 import 'package:trackora/screens/Setting/relatives/relatives_view.dart';
 import 'package:trackora/screens/attendance/attendance_screen.dart';
 import 'package:trackora/screens/bottom-bar/bottm_bar_screen.dart';
+import 'package:trackora/screens/company_setting/attendance-policy/attendance_policy_view.dart';
+import 'package:trackora/screens/company_setting/designations/designation_view.dart';
+import 'package:trackora/screens/company_setting/grade/grade_view.dart';
+import 'package:trackora/screens/company_setting/leave-policy/leave_policy_view.dart';
+import 'package:trackora/screens/company_setting/branches/branch_view.dart';
+import 'package:trackora/screens/company_setting/company/company_profile_view.dart';
+import 'package:trackora/screens/company_setting/letter-template/letter_template_view.dart';
+import 'package:trackora/screens/company_setting/payroll-setting/payroll_setting_view.dart';
+import 'package:trackora/screens/company_setting/shift/shift_view.dart';
+import 'package:trackora/screens/company_setting/weekly-off/weekly_off_view.dart';
 import 'package:trackora/screens/deals/deals_screen.dart';
 import 'package:trackora/screens/face-verify/providers/face_verify_provider.dart';
 import 'package:trackora/screens/leave/leave_screen.dart';
@@ -32,6 +42,8 @@ import '../screens/Setting/profile/my_profile_view.dart';
 import '../screens/auth/change_password/change_password_screen.dart';
 import '../screens/auth/change_password/providers/change_password_provider.dart';
 import '../screens/auth/forgot_password/forgot_password_screen.dart';
+import '../screens/company_setting/employee-field/employee_field_view.dart';
+import '../screens/company_setting/holidays/company_holiday_view.dart';
 import '../screens/exits/exits_screen.dart';
 import '../screens/exits/provider/exit_provider.dart';
 import '../screens/expenses/expenses_screen.dart';
@@ -81,6 +93,19 @@ class AppRoutes {
   static const String relatives = '/relatives';
   static const String references = '/references';
   static const String exits = '/Exits';
+  static const String companySetting = '/companySetting';
+  static const String designation = '/designation';
+  static const String grades = '/grades';
+  static const String shift = '/shift';
+  static const String weeklyOff = '/weeklyOff';
+  static const String attendancePolicy = '/attendancePolicy';
+  static const String companyHolidays = '/companyHolidays';
+  static const String leavePolicy = '/leavePolicy';
+  static const String payRollSetting = '/payRollSetting';
+  static const String companyProfile = '/companyProfile';
+  static const String branches = '/branches';
+  static const String letterTemplate = '/letterTemplate';
+  static const String employeeField = '/employeeField';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -150,11 +175,9 @@ class AppRoutes {
         );
 
       case leave:
-        // LeaveProvider already global; LeaveScreen.initState → loadRequests
         return MaterialPageRoute(builder: (_) => const LeaveScreen());
 
       case report:
-        // ReportProvider already global; ReportView.initState → initialize
         return MaterialPageRoute(builder: (_) => const ReportView());
 
       case employee:
@@ -183,7 +206,6 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const EarningsScreen());
 
       case leads:
-        // LeadView.initState loads data (same pattern as Attendance)
         return MaterialPageRoute(builder: (_) => const LeadView());
 
       case task:
@@ -263,6 +285,66 @@ class AppRoutes {
       case AppRoutes.references:
         return MaterialPageRoute(
           builder: (_) => const ReferencesView(),
+        );
+
+      case AppRoutes.designation:
+        return MaterialPageRoute(
+          builder: (_) => const DesignationView(),
+        );
+
+      case AppRoutes.grades:
+        return MaterialPageRoute(
+          builder: (_) => const GradeView(),
+        );
+
+      case AppRoutes.shift:
+        return MaterialPageRoute(
+          builder: (_) => const ShiftView(),
+        );
+
+      case AppRoutes.weeklyOff:
+        return MaterialPageRoute(
+          builder: (_) => const WeeklyOffView(),
+        );
+
+      case AppRoutes.attendancePolicy:
+        return MaterialPageRoute(
+          builder: (_) => const AttendancePolicyView(),
+        );
+
+      case AppRoutes.companyHolidays:
+        return MaterialPageRoute(
+          builder: (_) => const CompanyHolidayView(),
+        );
+
+      case AppRoutes.leavePolicy:
+        return MaterialPageRoute(
+          builder: (_) => const LeavePolicyView(),
+        );
+
+      case AppRoutes.payRollSetting:
+        return MaterialPageRoute(
+          builder: (_) => const PayrollSettingView(),
+        );
+
+      case AppRoutes.companyProfile:
+        return MaterialPageRoute(
+          builder: (_) => const CompanyProfileView(),
+        );
+
+      case AppRoutes.branches:
+        return MaterialPageRoute(
+          builder: (_) => const BranchView(),
+        );
+
+      case AppRoutes.letterTemplate:
+        return MaterialPageRoute(
+          builder: (_) => const LetterTemplateView(),
+        );
+
+      case AppRoutes.employeeField:
+        return MaterialPageRoute(
+          builder: (_) => const CustomFieldView(),
         );
 
       case AppRoutes.changePassword:

@@ -27,5 +27,10 @@ class AppColors {
   static const Color warningBg = Color(0xFFFFF4E0);
   static const Color green = Color(0xFF137A55);
   static const Color orange = Color(0xFFB4541F);
+  static const Color greenColor = Color(0xFF16A37F);
+  static const Color redColor = Color(0xFFDC2626);
+  static const Color orangeShadesColor = Color(0xFFFFF3E6);
+  static const Color greenShadesColor = Color(0xFFE7F7F1);
+  static const Color redShadesColor = Color(0xFFFDECEC);
 
 }

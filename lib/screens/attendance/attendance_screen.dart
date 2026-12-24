@@ -83,7 +83,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         backgroundColor: _AttStyle.pageBg,
         body: ManagerAttendanceView(
           onRefresh: home.loadTodayAttendance,
-          // HR ko punch allowed ho to punch card upar dikhega
           header: !showPunch
               ? null
               : Padding(

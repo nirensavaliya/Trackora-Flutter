@@ -169,48 +169,59 @@ class CommonSettingTile extends StatelessWidget {
   });
 
   @override
+  @override
   Widget build(BuildContext context) {
-    return Container(
+    return Card(
+      elevation: 4,
+      shadowColor: Colors.black.withValues(alpha: 0.12),
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.textGrey.withValues(alpha: 0.15)),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
-          leading: Container(
-            height: 44,
-            width: 44,
-            decoration: BoxDecoration(
-              color: AppColors.appColor.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: AppColors.appColor, size: 23),
-          ),
-          title: Text(
-            title,
-            style: GoogleFonts.manrope(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1F2A30),
-            ),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: GoogleFonts.manrope(fontSize: 11, color: Colors.grey),
-          ),
-          trailing: Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: 16,
-            color: AppColors.textGrey,
-          ),
-          onTap: onTap,
+        side: BorderSide(
+          color: AppColors.textGrey.withValues(alpha: 0.12),
         ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 0,
+        ),
+        leading: Container(
+          height: 44,
+          width: 44,
+          decoration: BoxDecoration(
+            color: AppColors.appColor.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            icon,
+            color: AppColors.appColor,
+            size: 23,
+          ),
+        ),
+        title: Text(
+          title,
+          style: GoogleFonts.manrope(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF1F2A30),
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: GoogleFonts.manrope(
+            fontSize: 11,
+            color: Colors.grey,
+          ),
+        ),
+        trailing: Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 16,
+          color: AppColors.textGrey,
+        ),
+        onTap: onTap,
       ),
     );
   }
