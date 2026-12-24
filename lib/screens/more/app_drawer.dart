@@ -240,23 +240,23 @@ class AppDrawer extends StatelessWidget {
                         });
                       },
                     ),
-                    _DrawerTile(
-                      icon: Icons.exit_to_app_rounded,
-                      title: 'Exits',
-                      subtitle: 'Manage resignations and full & final settlement',
-                      onTap: () {
-                        Navigator.pop(context);
-
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ExitsScreen(),
-                          ),
-                        ).then((_) {
-                          onChildScreenClosed?.call();
-                        });
-                      },
-                    ),
+                    if (userRole != 'USER')
+                      _DrawerTile(
+                        icon: Icons.exit_to_app_rounded,
+                        title: 'Exits',
+                        subtitle: 'Manage resignations and full & final settlement',
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ExitsScreen(),
+                            ),
+                          ).then((_) {
+                            onChildScreenClosed?.call();
+                          });
+                        },
+                      ),
                     _DrawerTile(
                       icon: Icons.groups_outlined,
                       title: 'My Team',
@@ -464,6 +464,18 @@ class AppDrawer extends StatelessWidget {
                         });
                       },
                     ),
+                    if (userRole != 'USER')
+                      _DrawerTile(
+                        icon: Icons.inventory_2_outlined,
+                        title: 'Assets',
+                        subtitle: 'Laptops, phones, ID cards: who has what. Return them before the final settlement.',
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(context, AppRoutes.assets).then((_) {
+                            onChildScreenClosed?.call();
+                          });
+                        },
+                      ),
                     if (userRole != 'USER' && userRole != 'HR')
                       _DrawerTile(
                         icon: Icons.settings,

@@ -39,6 +39,8 @@ import 'package:trackora/screens/Report/Report_View.dart';
 
 import '../screens/Earnings/earnings_screen.dart';
 import '../screens/Setting/profile/my_profile_view.dart';
+import '../screens/assets/assets_screen.dart';
+import '../screens/assets/provider/asset_provider.dart';
 import '../screens/auth/change_password/change_password_screen.dart';
 import '../screens/auth/change_password/providers/change_password_provider.dart';
 import '../screens/auth/forgot_password/forgot_password_screen.dart';
@@ -83,6 +85,7 @@ class AppRoutes {
   static const String myProfile = '/my-profile';
   static const String wall = '/WallScreen';
   static const String helpdesk = '/Helpdesk';
+  static const String assets = '/Assets';
   static const String notifications = '/NotificationsScreen';
   static const String personalProfile = '/PersonalInfoScreen';
   static const String address = '/address';
@@ -159,6 +162,13 @@ class AppRoutes {
       case helpdesk:
         return MaterialPageRoute(
           builder: (_) => const HelpdeskScreen(),
+        );
+      case assets:
+        return MaterialPageRoute(
+          builder: (_) => ChangeNotifierProvider(
+            create: (_) => AssetProvider()..fetchAssets(),
+            child: const AssetsScreen(),
+          ),
         );
       case attendance:
         // AttendanceProvider already global; screen loads in initState

@@ -109,6 +109,12 @@ class ApiConstants {
   static const String letterPlaceholders = '/letters/placeholders';
   static const String customFields = '/custom-fields';
 
+  static const String onboardingTasks = '/onboarding/tasks';
+  static String exitFullFinal(String employeeId) => '/exit/full-final/$employeeId';
+  static const String assets = "/assets";
+  static String assetById(String id) => "$assets/$id";
+  static String assetAssign(String id) => "$assets/$id/assign";
+  static String assetReturn(String id) => "$assets/$id/return";
 
   static const String notifications = '/me/notifications';
   static const String notificationsRead = '/me/notifications/read';

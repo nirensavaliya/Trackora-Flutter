@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/screens/exits/provider/exit_provider.dart';
 
+import '../../core/constants/App_Font.dart';
+import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_loader.dart';
+import '../../core/widgets/common_textfild.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import '../../data/models/exit_model.dart';
+import '../../data/models/exit_task_model.dart';
 import '../../data/models/resignation_model.dart';
+import '../Employee/Provider/employee_provider.dart';
 
 class ExitsScreen extends StatefulWidget {
   const ExitsScreen({super.key});
@@ -151,27 +155,12 @@ class _ExitsScreenState extends State<ExitsScreen>
   String _formatExitDate(String? date) {
     if (date == null || date.isEmpty) return '-';
 
-    try {
-      final parsed = DateTime.parse(date);
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
+    final parsed = DateTime.tryParse(date);
+    if (parsed == null) return date;
 
-      return '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
-    } catch (_) {
-      return date;
-    }
+    return '${parsed.year}-'
+        '${parsed.month.toString().padLeft(2, '0')}-'
+        '${parsed.day.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -219,7 +208,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                   (p.isResignationsLoading && p.resignations.isEmpty) ||
                   p.isSettingsLoading ||
                   p.isSettingsSaving,
-              builder: (_, showLoader, __) => showLoader
+              builder: (_, showLoader, _) => showLoader
                   ? const AppLoaderOverlay()
                   : const SizedBox.shrink(),
             ),
@@ -326,9 +315,7 @@ class _ExitsScreenState extends State<ExitsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
-                  onTap: () {
-                    _showMessage('Start an exit');
-                  },
+                  onTap: _showStartExitDialog,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,
@@ -453,9 +440,7 @@ class _ExitsScreenState extends State<ExitsScreen>
               ),
 
               GestureDetector(
-                onTap: () {
-                  _showMessage('Open exit details: ${exit.employeeId}');
-                },
+                onTap: () => _showExitDetailsDialog(exit),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -907,10 +892,17 @@ class _ExitsScreenState extends State<ExitsScreen>
   }
 
   // Notice Rules
+  // Notice Rules
   Widget _buildNoticeRules() {
     return Consumer<ExitProvider>(
       builder: (context, provider, child) {
         final isBusy = provider.isSettingsLoading || provider.isSettingsSaving;
+
+        final labelStyle = TextStyle(
+          fontFamily: 'Inter_SemiBold',
+          fontSize: 12,
+          color: textGrey,
+        );
 
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
@@ -932,52 +924,31 @@ class _ExitsScreenState extends State<ExitsScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isWide = constraints.maxWidth > 550;
-
-                    if (isWide) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _buildRuleField(
-                              label: 'Notice period (days)',
-                              controller: _noticePeriodController,
-                              hint: 'Enter notice period',
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildRuleField(
-                              label: 'Login allowed after last day (days)',
-                              controller: _loginAllowedController,
-                              hint: 'Enter allowed days',
-                            ),
-                          ),
-                        ],
-                      );
-                    }
-
-                    return Column(
-                      children: [
-                        _buildRuleField(
-                          label: 'Notice period (days)',
-                          controller: _noticePeriodController,
-                          hint: 'Enter notice period',
-                        ),
-                        const SizedBox(height: 10),
-                        _buildRuleField(
-                          label: 'Login allowed after last day (days)',
-                          controller: _loginAllowedController,
-                          hint: 'Enter allowed days',
-                        ),
-                      ],
-                    );
-                  },
+                // Notice period
+                Text('Notice period (days)', style: labelStyle),
+                const SizedBox(height: 9),
+                CommonTextField(
+                  controller: _noticePeriodController,
+                  hintText: 'Enter notice period',
+                  textInputType: TextInputType.number,
+                  fontSize: 14,
+                  borderRadius: 12,
                 ),
 
                 const SizedBox(height: 10),
+
+                // Login allowed days
+                Text('Login allowed after last day (days)', style: labelStyle),
+                const SizedBox(height: 9),
+                CommonTextField(
+                  controller: _loginAllowedController,
+                  hintText: 'Enter allowed days',
+                  textInputType: TextInputType.number,
+                  fontSize: 14,
+                  borderRadius: 12,
+                ),
+
+                const SizedBox(height: 16),
 
                 // Save Button
                 GestureDetector(
@@ -1006,18 +977,13 @@ class _ExitsScreenState extends State<ExitsScreen>
                         ),
                       ],
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          provider.isSettingsSaving ? 'Saving...' : 'Save',
-                          style: const TextStyle(
-                            fontFamily: 'Inter_SemiBold',
-                            fontSize: 12,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      provider.isSettingsSaving ? 'Saving...' : 'Save',
+                      style: const TextStyle(
+                        fontFamily: 'Inter_SemiBold',
+                        fontSize: 12,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -1041,61 +1007,470 @@ class _ExitsScreenState extends State<ExitsScreen>
     );
   }
 
-  // Notice Rule Input Field
-  Widget _buildRuleField({
-    required String label,
-    required TextEditingController controller,
-    required String hint,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Inter_SemiBold',
-            fontSize: 12,
-            color: textGrey,
+  Future<void> _showStartExitDialog() async {
+    final employeeProvider = context.read<EmployeeProvider>();
+
+    // Load employees if they are not already available.
+    if (employeeProvider.employeeResponse?.data == null ||
+        employeeProvider.employeeResponse!.data!.isEmpty) {
+      await employeeProvider.getEmployees();
+    }
+
+    if (!mounted) return;
+
+    final items = (employeeProvider.employeeResponse?.data ?? [])
+        .where((employee) => employee.id != null && employee.id!.isNotEmpty)
+        .map(
+          (employee) => DropdownMenuItem<String>(
+            value: employee.id!,
+            child: Text(
+              '${employee.user?.name ?? 'Unknown Employee'} '
+              '(${employee.employeeCode ?? '-'})',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: FontFamily.interRegular,
+                fontSize: 14,
+                color: AppColors.textDark,
+              ),
+            ),
+          ),
+        )
+        .toList();
+
+    if (items.isEmpty) {
+      _showMessage('No employees found.');
+      return;
+    }
+
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _StartExitDialog(items: items, onMessage: _showMessage),
+    );
+
+    if (!mounted || result != true) return;
+
+    _showMessage('Exit started successfully.');
+    await context.read<ExitProvider>().fetchExits();
+  }
+
+  // today
+  void _showExitDetailsDialog(ExitModel exit) {
+    context.read<ExitProvider>().fetchExitTasks(exit.employeeId);
+    context.read<ExitProvider>().fetchFullFinal(exit.employeeId);
+
+    showDialog(
+      context: context,
+      builder: (_) => AppDialogShell(
+        title: '${exit.name}: exit',
+        maxWidth: 850,
+        child: Consumer<ExitProvider>(
+          builder: (_, provider, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (provider.fullFinalWarning != null) ...[
+                _buildWarning(provider.fullFinalWarning!),
+                const SizedBox(height: 14),
+              ],
+              Text(
+                'Exit checklist',
+                style: TextStyle(
+                  fontFamily: 'Inter_Bold',
+                  fontSize: 13,
+                  color: textDark,
+                ),
+              ),
+              const SizedBox(height: 10),
+              if (provider.isExitTasksLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: AppLoader(
+                      size: 65,
+                      rippleCount: 3,
+                    ),
+                  ),
+                )
+              else if (provider.exitTasksError != null) ...[
+                Text(provider.exitTasksError!),
+                TextButton(
+                  onPressed: () => provider.fetchExitTasks(exit.employeeId),
+                  child: const Text('Retry'),
+                ),
+              ] else if (provider.exitTasks.isEmpty)
+                const Text('No checklist tasks found')
+              else
+                ...[
+                  if (provider.updateTaskError != null)
+                    Text(provider.updateTaskError!),
+                  ...provider.exitTasks.map(
+                        (t) => _buildTaskCard(t, provider, exit.employeeId),
+                  ),
+                ],
+            ],
           ),
         ),
-        const SizedBox(height: 9),
-        TextField(
-          controller: controller,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          style: TextStyle(
+      ),
+    );
+  }
+  Widget _buildWarning(String message) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: const BoxDecoration(
+          color: Color(0xFFFFE9DC),
+          border: Border(
+            left: BorderSide(color: Color(0xFFEE9B5F), width: 3),
+          ),
+        ),
+        child: Text(
+          message,
+          style: const TextStyle(
             fontFamily: 'Inter_Regular',
-            fontSize: 14,
-            color: textDark,
-          ),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(
-              fontFamily: 'Inter_Regular',
-              fontSize: 12,
-              color: textGrey.withValues(alpha: 0.65),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 13,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: primary, width: 1.3),
-            ),
+            fontSize: 12,
+            color: Color(0xFF6B3A1E),
           ),
         ),
-      ],
+      ),
+    );
+  }
+  Widget _buildTaskCard(
+      ExitTaskModel task,
+      ExitProvider provider,
+      String employeeId,
+      ) {
+    final isDone = task.status == 'DONE';
+    final isWaived = task.status == 'WAIVED';
+
+    void update(String status) => provider.updateExitTaskStatus(
+      employeeId: employeeId,
+      taskId: task.id,
+      status: status,
+    );
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      task.title,
+                      style: TextStyle(
+                        fontFamily: 'Inter_SemiBold',
+                        fontSize: 12,
+                        color: textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Owner: ${task.owner}   Due: ${_formatExitDate(task.dueDate)}',
+                      style: TextStyle(
+                        fontFamily: 'Inter_Regular',
+                        fontSize: 10,
+                        color: textGrey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              _buildTaskStatus(isDone, isWaived: isWaived),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (provider.updatingTaskId == task.id)
+                SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: primary,
+                  ),
+                )
+              else if (isDone || isWaived)
+                _taskButton('Reopen', onTap: () => update('OPEN'))
+              else ...[
+                  _taskButton('Done', onTap: () => update('DONE')),
+                  const SizedBox(width: 7),
+                  _taskButton('Waive', onTap: () => update('WAIVED')),
+                ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+  Widget _buildTaskStatus(bool isDone, {bool isWaived = false}) {
+    final Color bgColor;
+    final Color textColor;
+    final String label;
+
+    if (isWaived) {
+      bgColor = const Color(0xFFFFEEEE);   // light red background
+      textColor = const Color(0xFFC44444); // red text
+      label = 'WAIVED';
+    } else if (isDone) {
+      bgColor = const Color(0xFFE7F5EE);
+      textColor = const Color(0xFF31815E);
+      label = 'DONE';
+    } else {
+      bgColor = const Color(0xFFFFF1DF);
+      textColor = const Color(0xFFAD7019);
+      label = 'OPEN';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: 5,
+      ),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Inter_Bold',
+          fontSize: 9,
+          color: textColor,
+        ),
+      ),
+    );
+  }
+  Widget _taskButton(
+    String title, {
+    required VoidCallback onTap,
+  }) {
+    final isReopen = title == 'Reopen';
+    final isWaive = title == 'Waive';
+
+    final Color buttonColor;
+    final Color foregroundColor;
+    final Color borderColor;
+    final IconData icon;
+
+    if (isReopen) {
+      buttonColor = const Color(0xFFF0F6F5);
+      foregroundColor = const Color(0xFF287568);
+      borderColor = const Color(0xFFCFE3DE);
+      icon = Icons.refresh_rounded;
+    } else if (isWaive) {
+      buttonColor = const Color(0xFFFFF8ED);
+      foregroundColor = const Color(0xFFAD7019);
+      borderColor = const Color(0xFFF0DFC0);
+      icon = Icons.remove_circle_outline_rounded;
+    } else {
+      buttonColor = primary;
+      foregroundColor = Colors.white;
+      borderColor = primary;
+      icon = Icons.check_rounded;
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: buttonColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: borderColor),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 13, color: foregroundColor),
+              const SizedBox(width: 4),
+              Text(
+                title,
+                style: TextStyle(
+                  fontFamily: 'Inter_SemiBold',
+                  fontSize: 10,
+                  color: foregroundColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StartExitDialog extends StatefulWidget {
+  const _StartExitDialog({required this.items, required this.onMessage});
+
+  final List<DropdownMenuItem<String>> items;
+  final void Function(String) onMessage;
+
+  @override
+  State<_StartExitDialog> createState() => _StartExitDialogState();
+}
+
+class _StartExitDialogState extends State<_StartExitDialog> {
+  final _reasonController = TextEditingController();
+  final _dateController = TextEditingController();
+
+  String? _employeeId;
+  DateTime? _date;
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    _dateController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      builder: (context, child) => Theme(
+        data: Theme.of(
+          context,
+        ).copyWith(colorScheme: ColorScheme.light(primary: AppColors.appColor)),
+        child: child!,
+      ),
+    );
+
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _date = picked;
+      _dateController.text =
+          '${picked.day.toString().padLeft(2, '0')}/'
+          '${picked.month.toString().padLeft(2, '0')}/'
+          '${picked.year}';
+    });
+  }
+
+  Future<void> _submit() async {
+    final reason = _reasonController.text.trim();
+
+    if (_employeeId == null) {
+      widget.onMessage('Please select an employee.');
+      return;
+    }
+    if (_date == null) {
+      widget.onMessage('Please select last working day.');
+      return;
+    }
+    if (reason.isEmpty) {
+      widget.onMessage('Please enter a reason.');
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    final provider = context.read<ExitProvider>();
+
+    final success = await provider.startExit(
+      employeeId: _employeeId!,
+      lastWorkingDay: _date!,
+      reason: reason,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      Navigator.pop(context, true);
+    } else {
+      widget.onMessage(provider.startExitError ?? 'Unable to start exit.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = context.watch<ExitProvider>().isStartingExit;
+
+    return PopScope(
+      canPop: !busy,
+      child: AppDialogShell(
+        title: 'Start an exit',
+        showClose: false,
+        maxWidth: 540,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AppDialogLabel('Employee'),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _employeeId,
+              isExpanded: true,
+              hint: const Text(
+                'Select',
+                style: TextStyle(fontFamily: 'Inter_Regular', fontSize: 14),
+              ),
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: AppColors.textGrey,
+              ),
+              items: widget.items,
+              onChanged: busy
+                  ? null
+                  : (value) => setState(() => _employeeId = value),
+              decoration: appDialogFieldDecoration(),
+            ),
+            const SizedBox(height: 16),
+            const AppDialogLabel('Last working day'),
+            const SizedBox(height: 8),
+            CommonTextField(
+              controller: _dateController,
+              hintText: 'dd/mm/yyyy',
+              readOnly: true,
+              showCursor: false,
+              onTap: busy ? null : _pickDate,
+              suffix: Icon(
+                Icons.calendar_today_outlined,
+                size: 17,
+                color: AppColors.textDark,
+              ),
+              fontSize: 14,
+              borderRadius: 12,
+            ),
+            const SizedBox(height: 16),
+            const AppDialogLabel('Reason'),
+            const SizedBox(height: 8),
+            CommonTextField(
+              controller: _reasonController,
+              hintText: 'Enter reason',
+              readOnly: busy,
+              fontSize: 14,
+              borderRadius: 12,
+            ),
+            const SizedBox(height: 16),
+            AppDialogActions(
+              primaryLabel: 'Start',
+              cancelLabel: 'Cancel',
+              busy: busy,
+              onCancel: busy ? null : () => Navigator.pop(context, false),
+              onPrimary: busy ? null : _submit,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
