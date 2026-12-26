@@ -5,6 +5,7 @@ import 'package:trackora/core/constants/app_colors.dart';
 
 import '../../data/models/attendance_policy_model.dart';
 import '../../screens/company_setting/providers/attendanc_policy_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 /// Kholne se pehle `provider.initForm(policy)` call hona chahiye.
 class AttendancePolicyFormDialog extends StatefulWidget {
@@ -54,8 +55,10 @@ class _AttendancePolicyFormDialogState
         canPop: !_p.isSaving,
         child: Dialog(
           backgroundColor: Colors.white,
-          insetPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 24,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -73,7 +76,7 @@ class _AttendancePolicyFormDialogState
                             ? 'Edit attendance policy'
                             : 'New attendance policy',
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 18,
                           color: AppColors.appColor,
                         ),
@@ -114,7 +117,7 @@ class _AttendancePolicyFormDialogState
             readOnly: _p.isSaving,
             textCapitalization: TextCapitalization.words,
             style: const TextStyle(
-              fontFamily: 'Inter_Medium',
+              fontFamily: FontFamily.poppinsMedium,
               fontSize: 14,
               color: Color(0xFF1F2A30),
             ),
@@ -189,7 +192,7 @@ class _AttendancePolicyFormDialogState
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter_SemiBold',
+            fontFamily: FontFamily.poppinsSemiBold,
             fontSize: 12,
             color: Color(0xFF1F2A30),
           ),
@@ -205,19 +208,16 @@ class _AttendancePolicyFormDialogState
     filled: true,
     fillColor: const Color(0xFFF5F8F7),
     hintStyle: const TextStyle(
-      fontFamily: 'Inter_Regular',
+      fontFamily: FontFamily.poppinsRegular,
       fontSize: 13,
       color: AppColors.textGrey,
     ),
     errorStyle: const TextStyle(
-      fontFamily: 'Inter_Regular',
+      fontFamily: FontFamily.poppinsRegular,
       fontSize: 12,
       color: AppColors.danger,
     ),
-    contentPadding: const EdgeInsets.symmetric(
-      horizontal: 12,
-      vertical: 13,
-    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
       borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
@@ -245,7 +245,7 @@ class _AttendancePolicyFormDialogState
       controller: controller,
       readOnly: _p.isSaving,
       style: const TextStyle(
-        fontFamily: 'Inter_Medium',
+        fontFamily: FontFamily.poppinsMedium,
         fontSize: 14,
         color: Color(0xFF1F2A30),
       ),
@@ -267,10 +267,7 @@ class _AttendancePolicyFormDialogState
   }) {
     return InputDecorator(
       decoration: _decoration.copyWith(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 2,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
@@ -278,7 +275,7 @@ class _AttendancePolicyFormDialogState
           isExpanded: true,
           dropdownColor: Colors.white,
           style: const TextStyle(
-            fontFamily: 'Inter_Medium',
+            fontFamily: FontFamily.poppinsMedium,
             fontSize: 14,
             color: Color(0xFF1F2A30),
           ),
@@ -289,7 +286,7 @@ class _AttendancePolicyFormDialogState
                 child: Text(
                   label(v),
                   style: const TextStyle(
-                    fontFamily: 'Inter_Medium',
+                    fontFamily: FontFamily.poppinsMedium,
                     fontSize: 14,
                     color: Color(0xFF1F2A30),
                   ),
@@ -299,8 +296,8 @@ class _AttendancePolicyFormDialogState
           onChanged: _p.isSaving
               ? null
               : (v) {
-            if (v != null) onChanged(v);
-          },
+                  if (v != null) onChanged(v);
+                },
         ),
       ),
     );
@@ -317,7 +314,7 @@ class _AttendancePolicyFormDialogState
       title: Text(
         label,
         style: const TextStyle(
-          fontFamily: 'Inter_Medium',
+          fontFamily: FontFamily.poppinsMedium,
           fontSize: 13,
           color: Color(0xFF1F2A30),
         ),
@@ -333,8 +330,9 @@ class _AttendancePolicyFormDialogState
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed:
-                  _p.isSaving ? null : () => Navigator.pop(context, false),
+              onPressed: _p.isSaving
+                  ? null
+                  : () => Navigator.pop(context, false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.appColor,
                 side: const BorderSide(color: AppColors.appColor),
@@ -345,7 +343,10 @@ class _AttendancePolicyFormDialogState
               ),
               child: const Text(
                 'Cancel',
-                style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -355,8 +356,9 @@ class _AttendancePolicyFormDialogState
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.appColor,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                    AppColors.appColor.withValues(alpha: 0.6),
+                disabledBackgroundColor: AppColors.appColor.withValues(
+                  alpha: 0.6,
+                ),
                 elevation: 0,
                 minimumSize: const Size.fromHeight(46),
                 shape: RoundedRectangleBorder(
@@ -376,7 +378,7 @@ class _AttendancePolicyFormDialogState
                   : const Text(
                       'Save',
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 14,
                       ),
                     ),

@@ -5,6 +5,7 @@ import '../../../core/widgets/common_textfild.dart';
 import '../../../data/models/comment_model.dart';
 import '../provider/wall_provider.dart';
 import '../../../core/constants/app_colors.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class CommentSection extends StatefulWidget {
   const CommentSection({
@@ -16,7 +17,6 @@ class CommentSection extends StatefulWidget {
   // Empty for local announcements: their comments stay on the device.
   final String postId;
   final bool isAnnouncement;
-
 
   @override
   State<CommentSection> createState() => _CommentSectionState();
@@ -116,9 +116,7 @@ class _CommentSectionState extends State<CommentSection> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
-        ),
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
       );
     } finally {
       if (mounted) {
@@ -161,7 +159,7 @@ class _CommentSectionState extends State<CommentSection> {
             child: Text(
               initial,
               style: const TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 fontSize: 12,
                 color: primary,
               ),
@@ -173,17 +171,11 @@ class _CommentSectionState extends State<CommentSection> {
           // Comment card
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: AppColors.pageBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: const Color(0xFFE5EEEB),
-                  width: 0.8,
-                ),
+                border: Border.all(color: const Color(0xFFE5EEEB), width: 0.8),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,7 +185,7 @@ class _CommentSectionState extends State<CommentSection> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Inter_SemiBold',
+                      fontFamily: FontFamily.poppinsSemiBold,
                       fontSize: 11.5,
                       color: textDark,
                       height: 1.3,
@@ -202,7 +194,7 @@ class _CommentSectionState extends State<CommentSection> {
                   Text(
                     content,
                     style: const TextStyle(
-                      fontFamily: 'Inter_Regular',
+                      fontFamily: FontFamily.poppinsRegular,
                       fontSize: 11.5,
                       height: 1.5,
                       color: Color(0xFF65716C),
@@ -216,7 +208,6 @@ class _CommentSectionState extends State<CommentSection> {
       ),
     );
   }
-
 
   Widget _commentInput() {
     return Row(
@@ -260,27 +251,26 @@ class _CommentSectionState extends State<CommentSection> {
             ),
             child: _sending
                 ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.8,
-                color: Colors.white,
-              ),
-            )
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.8,
+                      color: Colors.white,
+                    ),
+                  )
                 : const Text(
-              'Send',
-              style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
-                fontSize: 12,
-                color: Colors.white,
-              ),
-            ),
+                    'Send',
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
+                      fontSize: 12,
+                      color: Colors.white,
+                    ),
+                  ),
           ),
         ),
       ],
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -297,10 +287,7 @@ class _CommentSectionState extends State<CommentSection> {
             behavior: HitTestBehavior.opaque,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 6,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: lightPrimary,
                 borderRadius: BorderRadius.circular(20),
@@ -312,7 +299,7 @@ class _CommentSectionState extends State<CommentSection> {
               child: Text(
                 _show ? 'Hide comments' : 'View comments',
                 style: const TextStyle(
-                  fontFamily: 'Inter_SemiBold',
+                  fontFamily: FontFamily.poppinsSemiBold,
                   fontSize: 10.5,
                   color: primary,
                 ),
@@ -359,7 +346,7 @@ class _CommentSectionState extends State<CommentSection> {
                     child: Text(
                       _error!,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Regular',
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 10,
                         color: Color(0xFF9C5147),
                       ),
@@ -370,7 +357,7 @@ class _CommentSectionState extends State<CommentSection> {
                     child: const Text(
                       'Retry',
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 10,
                         color: primary,
                       ),
@@ -387,7 +374,7 @@ class _CommentSectionState extends State<CommentSection> {
                 child: Text(
                   'No comments yet. Be the first to comment!',
                   style: TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 10.5,
                     color: textGrey,
                   ),

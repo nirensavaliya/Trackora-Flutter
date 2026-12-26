@@ -35,11 +35,11 @@ import '../screens/Setting/Provider/personal_profile_provider.dart';
 import '../screens/Setting/Provider/reference_provider.dart';
 import '../screens/Setting/Provider/relatives_provider.dart';
 import '../screens/attendance/Provider/attendace_request_provider.dart';
-import '../screens/attendance/Provider/muster_provider.dart';
-import '../screens/attendance/Provider/roster_provider.dart';
+import '../screens/attendance/Provider/attendance_calendar_provider.dart';
 import '../screens/company_setting/providers/attendanc_policy_provider.dart';
 import '../screens/company_setting/providers/designation_provider.dart';
 import '../screens/company_setting/providers/grade_provider.dart';
+import '../screens/company_setting/providers/role_permission_provider.dart';
 import '../screens/company_setting/providers/shift_provider.dart';
 import '../screens/deals/Provider/DealsProvider.dart';
 import '../screens/documents/providers/documents_providers.dart';
@@ -54,6 +54,7 @@ import '../screens/org_chart/providers/org_chart_provider.dart';
 import '../screens/salary/providers/salary_provider.dart';
 import '../screens/leave/providers/leave_provider.dart';
 import '../screens/leave/providers/leave_types_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class TrackoraApp extends StatelessWidget {
   const TrackoraApp({super.key});
@@ -68,9 +69,8 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => HomeProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
         ChangeNotifierProvider(create: (_) => ApprovalProvider()),
-        ChangeNotifierProvider(create: (_) => MusterProvider()),
-        ChangeNotifierProvider(create: (_) => RosterProvider()),
         ChangeNotifierProvider(create: (_) => AttendanceRequestProvider()),
+        ChangeNotifierProvider(create: (_) => AttendanceCalendarProvider()),
         // Core modules — create only; load data in screen/drawer (after login)
         ChangeNotifierProvider(create: (_) => LeaveProvider()),
         ChangeNotifierProvider(create: (_) => LeaveTypesProvider()),
@@ -117,8 +117,7 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BranchProvider()),
         ChangeNotifierProvider(create: (_) => LetterTemplateProvider()),
         ChangeNotifierProvider(create: (_) => EmployeeFieldProvider()),
-
-
+        ChangeNotifierProvider(create: (_) => RoleProvider()),
       ],
       child: AnnotatedRegion(
         value: const SystemUiOverlayStyle(
@@ -133,7 +132,7 @@ class TrackoraApp extends StatelessWidget {
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: AppColors.appColor),
             scaffoldBackgroundColor: AppColors.scaffoldBg,
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             useMaterial3: true,
             pageTransitionsTheme: const PageTransitionsTheme(
               builders: {

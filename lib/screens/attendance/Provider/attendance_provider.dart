@@ -41,9 +41,9 @@ class AttendanceProvider extends ChangeNotifier {
 
     if (attendance == null) return false;
 
-    return attendance.checkInAt != null &&
-        attendance.checkOutAt == null;
+    return attendance.checkInAt != null && attendance.checkOutAt == null;
   }
+
   String formatTime(DateTime? date) {
     if (date == null) return '—';
 
@@ -55,6 +55,7 @@ class AttendanceProvider extends ChangeNotifier {
 
     return '$hour:$minute $period';
   }
+
   Future<void> initializeAttendance({
     required String from,
     required String to,
@@ -67,21 +68,13 @@ class AttendanceProvider extends ChangeNotifier {
       if (isUser) {
         debugPrint('LOGIN ROLE = USER');
 
-        await getAttendance(
-          from: from,
-          to: to,
-          employeeId: null,
-        );
+        await getAttendance(from: from, to: to, employeeId: null);
       } else {
         debugPrint('LOGIN ROLE = $userRole');
 
         await getEmployee();
 
-        await getAttendance(
-          from: from,
-          to: to,
-          employeeId: null,
-        );
+        await getAttendance(from: from, to: to, employeeId: null);
       }
     } catch (e) {
       errorMessage = e.toString();
@@ -100,9 +93,7 @@ class AttendanceProvider extends ChangeNotifier {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.attendance,
-        headers: {
-          "Authorization": "Bearer $token",
-        },
+        headers: {"Authorization": "Bearer $token"},
       );
 
       debugPrint("ATTENDANCE STATUS: ${response.statusCode}");
@@ -117,8 +108,8 @@ class AttendanceProvider extends ChangeNotifier {
             Map<String, dynamic>.from(item),
           );
 
-          print('Attendance ID: ${attendance.id}',);
-         print('Employee: ${attendance.employee?.user?.name}',);
+          print('Attendance ID: ${attendance.id}');
+          print('Employee: ${attendance.employee?.user?.name}');
           if (attendance.employee?.userId != currentUserId) {
             continue;
           }
@@ -131,8 +122,8 @@ class AttendanceProvider extends ChangeNotifier {
 
           final isToday =
               checkInLocal.year == now.year &&
-                  checkInLocal.month == now.month &&
-                  checkInLocal.day == now.day;
+              checkInLocal.month == now.month &&
+              checkInLocal.day == now.day;
           if (!isToday) {
             continue;
           }
@@ -145,57 +136,53 @@ class AttendanceProvider extends ChangeNotifier {
               currentAttendance = attendance;
             }
           }
-        }if (isUser) {
-          attendanceTableList =
-          List<AttendanceModel>.from(attendanceList);
-          debugPrint('USER TABLE LENGTH = ${attendanceTableList.length}',);
         }
-        debugPrint("Current Attendance: ${currentAttendance?.id}",);
+        if (isUser) {
+          attendanceTableList = List<AttendanceModel>.from(attendanceList);
+          debugPrint('USER TABLE LENGTH = ${attendanceTableList.length}');
+        }
+        debugPrint("Current Attendance: ${currentAttendance?.id}");
         isLoading = false;
         notifyListeners();
         return true;
       }
 
-      errorMessage = _messageFromBody(response.data) ?? 'Failed to load attendance.';
+      errorMessage =
+          _messageFromBody(response.data) ?? 'Failed to load attendance.';
       isLoading = false;
       notifyListeners();
       return false;
     } on DioException catch (e) {
       debugPrint("ATTENDANCE DIO ERROR: ${e.message}");
-      debugPrint("ATTENDANCE STATUS: ${e.response?.statusCode}",);
-      debugPrint("ATTENDANCE RESPONSE: ${e.response?.data}",);
+      debugPrint("ATTENDANCE STATUS: ${e.response?.statusCode}");
+      debugPrint("ATTENDANCE RESPONSE: ${e.response?.data}");
       if (e.response != null) {
-        errorMessage = _messageFromBody(e.response?.data) ??'Failed to load attendance.';
+        errorMessage =
+            _messageFromBody(e.response?.data) ?? 'Failed to load attendance.';
       } else {
         switch (e.type) {
           case DioExceptionType.connectionTimeout:
-            errorMessage =
-            'Connection timeout. Please try again.';
+            errorMessage = 'Connection timeout. Please try again.';
             break;
 
           case DioExceptionType.sendTimeout:
-            errorMessage =
-            'Request timeout. Please try again.';
+            errorMessage = 'Request timeout. Please try again.';
             break;
 
           case DioExceptionType.receiveTimeout:
-            errorMessage =
-            'Server response timeout. Please try again.';
+            errorMessage = 'Server response timeout. Please try again.';
             break;
 
           case DioExceptionType.connectionError:
-            errorMessage =
-            'No internet connection.';
+            errorMessage = 'No internet connection.';
             break;
 
           case DioExceptionType.cancel:
-            errorMessage =
-            'Request cancelled.';
+            errorMessage = 'Request cancelled.';
             break;
 
           default:
-            errorMessage =
-            'Something went wrong. Please try again.';
+            errorMessage = 'Something went wrong. Please try again.';
         }
       }
 
@@ -220,59 +207,48 @@ class AttendanceProvider extends ChangeNotifier {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.attendanceToday,
-        headers: {
-          "Authorization": "Bearer $token",
-        },
+        headers: {"Authorization": "Bearer $token"},
       );
 
-      debugPrint(
-        "TODAY ATTENDANCE STATUS: ${response.statusCode}",
-      );
+      debugPrint("TODAY ATTENDANCE STATUS: ${response.statusCode}");
 
-      debugPrint(
-        "TODAY ATTENDANCE RESPONSE: ${response.data}",
-      );
+      debugPrint("TODAY ATTENDANCE RESPONSE: ${response.data}");
       print("today Punch in----${response.data}");
-      if(response.statusCode ==200){
+      if (response.statusCode == 200) {
         final punchResponse = PunchData.fromJson(response.data);
         currentAttendance = null;
         attendanceList.clear();
         return true;
       }
       errorMessage =
-          _messageFromBody(response.data) ??
-              'Failed to load today attendance.';
+          _messageFromBody(response.data) ?? 'Failed to load today attendance.';
 
       isLoading = false;
       notifyListeners();
 
       return false;
     } on DioException catch (e) {
-      debugPrint(
-        'TODAY ATTENDANCE DIO ERROR: ${e.message}',
-      );
+      debugPrint('TODAY ATTENDANCE DIO ERROR: ${e.message}');
 
       debugPrint(
         'TODAY ATTENDANCE STATUS: '
-            '${e.response?.statusCode}',
+        '${e.response?.statusCode}',
       );
 
       debugPrint(
         'TODAY ATTENDANCE RESPONSE: '
-            '${e.response?.data}',
+        '${e.response?.data}',
       );
 
       errorMessage =
           _messageFromBody(e.response?.data) ??
-              'Failed to load today attendance.';
+          'Failed to load today attendance.';
 
       isLoading = false;
       notifyListeners();
       return false;
     } catch (e) {
-      debugPrint(
-        'TODAY ATTENDANCE ERROR: $e',
-      );
+      debugPrint('TODAY ATTENDANCE ERROR: $e');
 
       errorMessage = e.toString();
 
@@ -282,6 +258,7 @@ class AttendanceProvider extends ChangeNotifier {
       return false;
     }
   }
+
   Future<void> getEmployee() async {
     try {
       var response = await ApiService().getRequest(
@@ -315,35 +292,27 @@ class AttendanceProvider extends ChangeNotifier {
 
       notifyListeners();
 
-      String url =
-          '${ApiConstants.attendance}?from=$from&to=$to';
+      String url = '${ApiConstants.attendance}?from=$from&to=$to';
 
-      if (employeeId != null &&
-          employeeId.isNotEmpty &&
-          employeeId != 'ALL') {
+      if (employeeId != null && employeeId.isNotEmpty && employeeId != 'ALL') {
         url += '&employeeId=$employeeId';
       }
 
-      debugPrint(
-        'GET ATTENDANCE URL = $url',
-      );
+      debugPrint('GET ATTENDANCE URL = $url');
 
-      final response =
-      await ApiService().getRequest(
+      final response = await ApiService().getRequest(
         url,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
       debugPrint(
         'ATTENDANCE TABLE STATUS = '
-            '${response.statusCode}',
+        '${response.statusCode}',
       );
 
       debugPrint(
         'ATTENDANCE TABLE RESPONSE = '
-            '${response.data}',
+        '${response.data}',
       );
 
       if (response.statusCode == 200) {
@@ -352,35 +321,28 @@ class AttendanceProvider extends ChangeNotifier {
         debugPrint('API DATA LENGTH = ${data.length}');
         attendanceList = data
             .map(
-              (item) => AttendanceModel.fromJson(
-            Map<String, dynamic>.from(item),
-          ),
-        ).toList();
+              (item) =>
+                  AttendanceModel.fromJson(Map<String, dynamic>.from(item)),
+            )
+            .toList();
         attendanceTableList = List<AttendanceModel>.from(attendanceList);
 
-        debugPrint(
-          'ATTENDANCE LIST LENGTH = ${attendanceList.length}',
-        );
+        debugPrint('ATTENDANCE LIST LENGTH = ${attendanceList.length}');
 
-        debugPrint(
-          'ATTENDANCE TABLE LENGTH = ${attendanceTableList.length}',
-        );
+        debugPrint('ATTENDANCE TABLE LENGTH = ${attendanceTableList.length}');
 
         notifyListeners();
 
         return true;
       }
 
-      errorMessage =
-      'Unable to fetch attendance';
+      errorMessage = 'Unable to fetch attendance';
 
       return false;
     } catch (e) {
       errorMessage = e.toString();
 
-      debugPrint(
-        'ATTENDANCE TABLE ERROR = $e',
-      );
+      debugPrint('ATTENDANCE TABLE ERROR = $e');
 
       return false;
     } finally {

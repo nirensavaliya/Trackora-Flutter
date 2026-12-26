@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/App_Font.dart';
 import 'package:trackora/core/widgets/CommonAppBar.dart';
@@ -33,8 +32,9 @@ class _ReportViewState extends State<ReportView> {
           backgroundColor: const Color(0xFFF7F9F9),
           body: LayoutBuilder(
             builder: (context, constraints) {
-              final horizontalPadding =
-              constraints.maxWidth > 1100 ? 40.0 : 20.0;
+              final horizontalPadding = constraints.maxWidth > 1100
+                  ? 40.0
+                  : 20.0;
               return SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
                   horizontalPadding,
@@ -44,9 +44,7 @@ class _ReportViewState extends State<ReportView> {
                 ),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 1400,
-                    ),
+                    constraints: const BoxConstraints(maxWidth: 1400),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -54,10 +52,7 @@ class _ReportViewState extends State<ReportView> {
 
                         const SizedBox(height: 15),
 
-                        _buildFilterCard(
-                          context,
-                          provider,
-                        ),
+                        _buildFilterCard(context, provider),
 
                         const SizedBox(height: 15),
 
@@ -90,22 +85,25 @@ class _ReportViewState extends State<ReportView> {
       },
     );
   }
+
   Widget _buildPageHeader() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Reports',
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsSemiBold,
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: const Color(0xFF0F172A),
           ),
         ),
         const SizedBox(height: 4),
         Text(
           'Salary + overtime + bonus − PF − tax − employee tax − unpaid leave.',
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsMedium,
             fontSize: 13,
             fontWeight: FontWeight.w500,
             height: 1.35,
@@ -116,11 +114,7 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-
-  Widget _buildFilterCard(
-      BuildContext context,
-      ReportProvider provider,
-      ) {
+  Widget _buildFilterCard(BuildContext context, ReportProvider provider) {
     return Column(
       children: [
         if (provider.canSelectEmployee) ...[
@@ -139,12 +133,8 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-  Widget _employeeDropdown(
-      BuildContext context,
-      ReportProvider provider,
-      ) {
-    final employees =
-        provider.employeeResponse?.data ?? [];
+  Widget _employeeDropdown(BuildContext context, ReportProvider provider) {
+    final employees = provider.employeeResponse?.data ?? [];
 
     return _dropdownContainer(
       label: 'Employee',
@@ -167,23 +157,18 @@ class _ReportViewState extends State<ReportView> {
 
         items: employees.map((employee) {
           final name =
-              employee.user?.name ??
-                  employee.employeeCode ??
-                  'Employee';
+              employee.user?.name ?? employee.employeeCode ?? 'Employee';
 
-          final role =
-              employee.user?.role ?? '';
+          final role = employee.user?.role ?? '';
 
           return DropdownMenuItem<String>(
             value: employee.id,
             child: Text(
-              role.isNotEmpty
-                  ? '$name • $role'
-                  : name,
+              role.isNotEmpty ? '$name • $role' : name,
               overflow: TextOverflow.ellipsis,
-              style:  TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                fontFamily: FontFamily.interBold,
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textDark,
               ),
             ),
@@ -193,24 +178,16 @@ class _ReportViewState extends State<ReportView> {
         onChanged: (value) async {
           if (value == null) return;
 
-          await provider
-              .selectEmployeeAndLoadReport(value);
+          await provider.selectEmployeeAndLoadReport(value);
         },
       ),
     );
   }
 
-
-  Widget _yearDropdown(
-      BuildContext context,
-      ReportProvider provider,
-      ) {
+  Widget _yearDropdown(BuildContext context, ReportProvider provider) {
     final currentYear = DateTime.now().year;
 
-    final years = List.generate(
-      5,
-          (index) => currentYear - index,
-    );
+    final years = List.generate(5, (index) => currentYear - index);
 
     return _dropdownContainer(
       label: 'Year',
@@ -238,7 +215,7 @@ class _ReportViewState extends State<ReportView> {
               year.toString(),
               style: TextStyle(
                 fontSize: 14,
-                fontFamily: FontFamily.interBold,
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textDark,
               ),
             ),
@@ -254,11 +231,7 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-
-  Widget _monthDropdown(
-      BuildContext context,
-      ReportProvider provider,
-      ) {
+  Widget _monthDropdown(BuildContext context, ReportProvider provider) {
     const months = [
       'January',
       'February',
@@ -298,9 +271,10 @@ class _ReportViewState extends State<ReportView> {
               alignment: Alignment.centerLeft,
               child: Text(
                 '${index + 1}',
-                style: GoogleFonts.manrope(
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: const Color(0xFF0F172A),
                 ),
               ),
@@ -308,24 +282,21 @@ class _ReportViewState extends State<ReportView> {
           });
         },
 
-        items: List.generate(
-          12,
-              (index) {
-            final month = index + 1;
+        items: List.generate(12, (index) {
+          final month = index + 1;
 
-            return DropdownMenuItem<int>(
-              value: month,
-              child: Text(
-                months[index],
-                style: TextStyle(
-                  fontSize: 14,
-                  fontFamily: FontFamily.interBold,
-                  color: AppColors.textDark,
-                ),
+          return DropdownMenuItem<int>(
+            value: month,
+            child: Text(
+              months[index],
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: FontFamily.poppinsSemiBold,
+                color: AppColors.textDark,
               ),
-            );
-          },
-        ),
+            ),
+          );
+        }),
 
         onChanged: (value) {
           if (value == null) return;
@@ -335,19 +306,17 @@ class _ReportViewState extends State<ReportView> {
       ),
     );
   }
-  Widget _dropdownContainer({
-    required String label,
-    required Widget child,
-  }) {
+
+  Widget _dropdownContainer({required String label, required Widget child}) {
     return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label.toUpperCase(),
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsSemiBold,
             fontSize: 10,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             letterSpacing: 0.6,
             color: const Color(0xFF94A3B8),
           ),
@@ -372,49 +341,32 @@ class _ReportViewState extends State<ReportView> {
         fontWeight: FontWeight.w500,
       ),
 
-      prefixIcon: Icon(
-        icon,
-        size: 16,
-        color: const Color(0xFF64748B),
-      ),
+      prefixIcon: Icon(icon, size: 16, color: const Color(0xFF64748B)),
 
       filled: true,
       fillColor: Colors.white,
 
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 10,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
 
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(
-          color: Color(0xFFE2E8F0),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
       ),
 
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(
-          color: Color(0xFFE2E8F0),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
       ),
 
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: AppColors.appColor,
-          width: 1.4,
-        ),
+        borderSide: const BorderSide(color: AppColors.appColor, width: 1.4),
       ),
     );
   }
 
-
-  Widget _buildSummaryCards(
-      ReportProvider provider,
-      ) {
+  Widget _buildSummaryCards(ReportProvider provider) {
     final data = provider.salaryResponse?.data;
 
     return LayoutBuilder(
@@ -465,6 +417,7 @@ class _ReportViewState extends State<ReportView> {
       },
     );
   }
+
   Widget _summaryCard({
     required String title,
     required String value,
@@ -492,9 +445,7 @@ class _ReportViewState extends State<ReportView> {
               )
             : null,
         borderRadius: BorderRadius.circular(16),
-        border: highlight
-            ? null
-            : Border.all(color: const Color(0xFFE8EEED)),
+        border: highlight ? null : Border.all(color: const Color(0xFFE8EEED)),
         boxShadow: [
           BoxShadow(
             color: highlight
@@ -513,9 +464,10 @@ class _ReportViewState extends State<ReportView> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsSemiBold,
                     fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.6,
                     color: highlight
                         ? Colors.white.withValues(alpha: 0.85)
@@ -535,9 +487,10 @@ class _ReportViewState extends State<ReportView> {
                   ),
                   child: Text(
                     'FINAL',
-                    style: GoogleFonts.manrope(
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
                       fontSize: 9,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.4,
                       color: Colors.white,
                     ),
@@ -565,9 +518,10 @@ class _ReportViewState extends State<ReportView> {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 22,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: highlight ? Colors.white : const Color(0xFF0F172A),
             ),
           ),
@@ -576,9 +530,7 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-  Widget _buildSalarySection(
-      ReportProvider provider,
-      ) {
+  Widget _buildSalarySection(ReportProvider provider) {
     final data = provider.salaryResponse?.data;
 
     final components = (data?.components ?? [])
@@ -601,28 +553,24 @@ class _ReportViewState extends State<ReportView> {
               text: 'No salary components available',
             )
           else
-            ...components.map(
-                  (component) {
-                final isDeduction =
-                    component.kind?.toLowerCase() == 'deduct';
+            ...components.map((component) {
+              final isDeduction = component.kind?.toLowerCase() == 'deduct';
 
-                return _salaryRow(
-                  component.label?.trim().isNotEmpty == true
-                      ? component.label!
-                      : component.key ?? 'Salary',
-                  _money(component.amount),
-                  isDeduction: isDeduction,
-                );
-              },
-            ),
+              return _salaryRow(
+                component.label?.trim().isNotEmpty == true
+                    ? component.label!
+                    : component.key ?? 'Salary',
+                _money(component.amount),
+                isDeduction: isDeduction,
+              );
+            }),
 
-          _netPayRow(
-            _money(data?.netPay),
-          ),
+          _netPayRow(_money(data?.netPay)),
         ],
       ),
     );
   }
+
   Widget _sectionCard({
     required String title,
     required String subtitle,
@@ -634,13 +582,10 @@ class _ReportViewState extends State<ReportView> {
       decoration: BoxDecoration(
         color: AppColors.cardWhite,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.progressTrack,
-        ),
+        border: Border.all(color: AppColors.progressTrack),
         boxShadow: [
           BoxShadow(
-            color: AppColors.textDark
-                .withOpacity(.025),
+            color: AppColors.textDark.withOpacity(.025),
             blurRadius: 20,
             offset: const Offset(0, 7),
           ),
@@ -649,44 +594,30 @@ class _ReportViewState extends State<ReportView> {
       child: Column(
         children: [
           Padding(
-            padding:
-            EdgeInsets.fromLTRB(
-              15,
-              15,
-              15,
-              10,
-            ),
+            padding: EdgeInsets.fromLTRB(15, 15, 15, 10),
             child: Row(
               children: [
                 Container(
                   height: 42,
                   width: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.appColor
-                        .withOpacity(.09),
-                    borderRadius:
-                    BorderRadius.circular(12),
+                    color: AppColors.appColor.withOpacity(.09),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    color: AppColors.appColor,
-                    size: 21,
-                  ),
+                  child: Icon(icon, color: AppColors.appColor, size: 21),
                 ),
 
                 const SizedBox(width: 12),
 
                 Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style:
-                      TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textDark,
-                        fontFamily: FontFamily.interBold,
+                        fontFamily: FontFamily.poppinsSemiBold,
                       ),
                     ),
                     SizedBox(height: 3),
@@ -695,8 +626,7 @@ class _ReportViewState extends State<ReportView> {
                       style: TextStyle(
                         fontSize: 11,
                         color: AppColors.textGrey,
-                        fontFamily: FontFamily.interSemiBold,
-
+                        fontFamily: FontFamily.poppinsSemiBold,
                       ),
                     ),
                   ],
@@ -713,20 +643,12 @@ class _ReportViewState extends State<ReportView> {
 
   Widget _salaryHeader() {
     return Container(
-      padding:
-      const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 13,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
       decoration: const BoxDecoration(
         color: AppColors.scaffoldBg,
         border: Border(
-          top: BorderSide(
-            color: AppColors.progressTrack,
-          ),
-          bottom: BorderSide(
-            color: AppColors.progressTrack,
-          ),
+          top: BorderSide(color: AppColors.progressTrack),
+          bottom: BorderSide(color: AppColors.progressTrack),
         ),
       ),
       child: Row(
@@ -737,30 +659,24 @@ class _ReportViewState extends State<ReportView> {
               'COMPONENT',
               style: TextStyle(
                 fontSize: 10,
-                fontWeight:
-                FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: .8,
-                color:
-                AppColors.textGrey,
-                fontFamily: FontFamily.interBold,
-
+                color: AppColors.textGrey,
+                fontFamily: FontFamily.poppinsSemiBold,
               ),
             ),
           ),
           Expanded(
             child: Align(
-              alignment:
-              Alignment.centerRight,
+              alignment: Alignment.centerRight,
               child: Text(
                 'AMOUNT',
                 style: TextStyle(
                   fontSize: 10,
-                  fontWeight:
-                  FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: .8,
-                  color:
-                  AppColors.textGrey,
-                  fontFamily: FontFamily.interBold,
+                  color: AppColors.textGrey,
+                  fontFamily: FontFamily.poppinsSemiBold,
                 ),
               ),
             ),
@@ -770,23 +686,11 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-  Widget _salaryRow(
-      String title,
-      String amount, {
-        bool isDeduction = false,
-      }) {
+  Widget _salaryRow(String title, String amount, {bool isDeduction = false}) {
     return Container(
-      padding:
-      const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 16,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.progressTrack,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: AppColors.progressTrack)),
       ),
       child: Row(
         children: [
@@ -812,11 +716,9 @@ class _ReportViewState extends State<ReportView> {
                     title,
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight:
-                      FontWeight.w600,
-                      color:
-                      AppColors.textDark,
-                      fontFamily: FontFamily.interBold,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textDark,
+                      fontFamily: FontFamily.poppinsSemiBold,
                     ),
                   ),
                 ),
@@ -826,18 +728,14 @@ class _ReportViewState extends State<ReportView> {
 
           Expanded(
             child: Align(
-              alignment:
-              Alignment.centerRight,
+              alignment: Alignment.centerRight,
               child: Text(
                 '${isDeduction ? '-' : ''}$amount',
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight:
-                  FontWeight.w700,
-                  color:
-                  AppColors.textDark,
-                  fontFamily: FontFamily.interBold,
-
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textDark,
+                  fontFamily: FontFamily.poppinsSemiBold,
                 ),
               ),
             ),
@@ -847,18 +745,12 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-
   Widget _netPayRow(String amount) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: const BoxDecoration(
         color: Color(0xFFF7FBFA),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(16),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
       ),
       child: Row(
         children: [
@@ -874,18 +766,20 @@ class _ReportViewState extends State<ReportView> {
           Expanded(
             child: Text(
               'Net pay',
-              style: GoogleFonts.manrope(
+              style: TextStyle(
+                fontFamily: FontFamily.poppinsSemiBold,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: const Color(0xFF0F172A),
               ),
             ),
           ),
           Text(
             amount,
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 14,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: const Color(0xFF16A37F),
             ),
           ),
@@ -894,14 +788,10 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-  Widget _buildLeaveSection(
-      ReportProvider provider,
-      ) {
-    final data =
-        provider.salaryResponse?.data;
+  Widget _buildLeaveSection(ReportProvider provider) {
+    final data = provider.salaryResponse?.data;
 
-    final leaveDeduction =
-        data?.leaveDeduction ?? 0;
+    final leaveDeduction = data?.leaveDeduction ?? 0;
 
     return _sectionCard(
       title: 'Leave Deductions',
@@ -909,41 +799,23 @@ class _ReportViewState extends State<ReportView> {
       icon: Icons.event_busy_outlined,
       child: leaveDeduction == 0
           ? _emptyTable(
-        icon:
-        Icons.event_available_outlined,
-        text:
-        'No leave deductions this month',
-      )
-          : _leaveContent(
-        provider,
-        leaveDeduction,
-      ),
+              icon: Icons.event_available_outlined,
+              text: 'No leave deductions this month',
+            )
+          : _leaveContent(provider, leaveDeduction),
     );
   }
 
-  Widget _leaveContent(
-      ReportProvider provider,
-      dynamic leaveDeduction,
-      ) {
+  Widget _leaveContent(ReportProvider provider, dynamic leaveDeduction) {
     return Column(
       children: [
         Container(
-          padding:
-          const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 13,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           decoration: const BoxDecoration(
             color: AppColors.scaffoldBg,
             border: Border(
-              top: BorderSide(
-                color:
-                AppColors.progressTrack,
-              ),
-              bottom: BorderSide(
-                color:
-                AppColors.progressTrack,
-              ),
+              top: BorderSide(color: AppColors.progressTrack),
+              bottom: BorderSide(color: AppColors.progressTrack),
             ),
           ),
           child: const Row(
@@ -953,11 +825,9 @@ class _ReportViewState extends State<ReportView> {
                   'WHEN',
                   style: TextStyle(
                     fontSize: 10,
-                    fontWeight:
-                    FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: .7,
-                    color:
-                    AppColors.textGrey,
+                    color: AppColors.textGrey,
                   ),
                 ),
               ),
@@ -967,11 +837,9 @@ class _ReportViewState extends State<ReportView> {
                   'TYPE',
                   style: TextStyle(
                     fontSize: 10,
-                    fontWeight:
-                    FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: .7,
-                    color:
-                    AppColors.textGrey,
+                    color: AppColors.textGrey,
                   ),
                 ),
               ),
@@ -981,28 +849,23 @@ class _ReportViewState extends State<ReportView> {
                   'NOTE',
                   style: TextStyle(
                     fontSize: 10,
-                    fontWeight:
-                    FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: .7,
-                    color:
-                    AppColors.textGrey,
+                    color: AppColors.textGrey,
                   ),
                 ),
               ),
 
               Expanded(
                 child: Align(
-                  alignment:
-                  Alignment.centerRight,
+                  alignment: Alignment.centerRight,
                   child: Text(
                     'AMOUNT',
                     style: TextStyle(
                       fontSize: 10,
-                      fontWeight:
-                      FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: .7,
-                      color:
-                      AppColors.textGrey,
+                      color: AppColors.textGrey,
                     ),
                   ),
                 ),
@@ -1012,23 +875,16 @@ class _ReportViewState extends State<ReportView> {
         ),
 
         Padding(
-          padding:
-          const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 17,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   '${provider.selectedMonth}/${provider.selectedYear}',
-                  style:
-                  const TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
-                    fontWeight:
-                    FontWeight.w600,
-                    color:
-                    AppColors.textDark,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textDark,
                   ),
                 ),
               ),
@@ -1038,10 +894,8 @@ class _ReportViewState extends State<ReportView> {
                   'Unpaid leave',
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight:
-                    FontWeight.w600,
-                    color:
-                    AppColors.textDark,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textDark,
                   ),
                 ),
               ),
@@ -1049,27 +903,19 @@ class _ReportViewState extends State<ReportView> {
               const Expanded(
                 child: Text(
                   'Leave deduction',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color:
-                    AppColors.textGrey,
-                  ),
+                  style: TextStyle(fontSize: 13, color: AppColors.textGrey),
                 ),
               ),
 
               Expanded(
                 child: Align(
-                  alignment:
-                  Alignment.centerRight,
+                  alignment: Alignment.centerRight,
                   child: Text(
                     '-${_money(leaveDeduction)}',
-                    style:
-                    const TextStyle(
+                    style: const TextStyle(
                       fontSize: 13,
-                      fontWeight:
-                      FontWeight.w800,
-                      color:
-                      AppColors.appColor,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.appColor,
                     ),
                   ),
                 ),
@@ -1081,15 +927,9 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-  Widget _emptyTable({
-    required IconData icon,
-    required String text,
-  }) {
+  Widget _emptyTable({required IconData icon, required String text}) {
     return Padding(
-      padding:
-      const EdgeInsets.symmetric(
-        vertical: 34,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 34),
       child: Column(
         children: [
           Container(
@@ -1097,14 +937,9 @@ class _ReportViewState extends State<ReportView> {
             width: 48,
             decoration: BoxDecoration(
               color: AppColors.progressTrack,
-              borderRadius:
-              BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              icon,
-              color: AppColors.textGrey,
-              size: 23,
-            ),
+            child: Icon(icon, color: AppColors.textGrey, size: 23),
           ),
 
           const SizedBox(height: 10),
@@ -1122,18 +957,14 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-  Widget _buildError(
-      ReportProvider provider,
-      ) {
+  Widget _buildError(ReportProvider provider) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.cardWhite,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.progressTrack,
-        ),
+        border: Border.all(color: AppColors.progressTrack),
       ),
       child: Row(
         children: [
@@ -1141,10 +972,8 @@ class _ReportViewState extends State<ReportView> {
             height: 38,
             width: 38,
             decoration: BoxDecoration(
-              color: AppColors.appColor
-                  .withOpacity(.10),
-              borderRadius:
-              BorderRadius.circular(11),
+              color: AppColors.appColor.withOpacity(.10),
+              borderRadius: BorderRadius.circular(11),
             ),
             child: const Icon(
               Icons.error_outline_rounded,
@@ -1156,8 +985,7 @@ class _ReportViewState extends State<ReportView> {
 
           Expanded(
             child: Text(
-              provider.errorMessage ??
-                  'Something went wrong',
+              provider.errorMessage ?? 'Something went wrong',
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textDark,
@@ -1170,22 +998,14 @@ class _ReportViewState extends State<ReportView> {
     );
   }
 
-
   Widget _buildNoReport() {
     return Container(
       width: double.infinity,
-      padding:
-      const EdgeInsets.symmetric(
-        vertical: 55,
-        horizontal: 20,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 55, horizontal: 20),
       decoration: BoxDecoration(
         color: AppColors.cardWhite,
-        borderRadius:
-        BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.progressTrack,
-        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.progressTrack),
       ),
       child: Column(
         children: [
@@ -1193,8 +1013,7 @@ class _ReportViewState extends State<ReportView> {
             height: 70,
             width: 70,
             decoration: BoxDecoration(
-              color: AppColors.appColor
-                  .withOpacity(.08),
+              color: AppColors.appColor.withOpacity(.08),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -1210,7 +1029,7 @@ class _ReportViewState extends State<ReportView> {
             'No report available',
             style: TextStyle(
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: AppColors.textDark,
             ),
           ),
@@ -1220,16 +1039,12 @@ class _ReportViewState extends State<ReportView> {
           const Text(
             'There is no salary report for the selected period.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textGrey,
-            ),
+            style: TextStyle(fontSize: 13, color: AppColors.textGrey),
           ),
         ],
       ),
     );
   }
-
 
   String _money(dynamic amount) {
     if (amount == null) {
@@ -1241,4 +1056,3 @@ class _ReportViewState extends State<ReportView> {
     return '₹${value.toStringAsFixed(0)}';
   }
 }
-

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:trackora/app/routes.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/screens/home/providers/home_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class StartMyDayScreen extends StatelessWidget {
   const StartMyDayScreen({super.key});
@@ -29,7 +30,7 @@ class StartMyDayScreen extends StatelessWidget {
               const Text(
                 'GOOD MORNING!',
                 style: TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   color: AppColors.appColor,
                   fontSize: 22,
                   letterSpacing: 0.6,
@@ -39,7 +40,7 @@ class StartMyDayScreen extends StatelessWidget {
               Text(
                 '${home.userName}',
                 style: const TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   color: AppColors.textDark,
                   fontSize: 22,
                 ),
@@ -55,7 +56,7 @@ class StartMyDayScreen extends StatelessWidget {
                   Text(
                     "TODAY'S THOUGHT",
                     style: TextStyle(
-                      fontFamily: 'Inter_Bold',
+                      fontFamily: FontFamily.poppinsBold,
                       color: AppColors.appColor,
                       fontSize: 12,
                       letterSpacing: 1.2,
@@ -81,7 +82,7 @@ class StartMyDayScreen extends StatelessWidget {
               const Text(
                 '— Unknown',
                 style: TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   color: AppColors.textGrey,
                   fontSize: 13,
                 ),
@@ -92,18 +93,9 @@ class StartMyDayScreen extends StatelessWidget {
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _ThoughtItem(
-                    icon: _SmileyIcon(),
-                    label: 'Stay Positive',
-                  ),
-                  _ThoughtItem(
-                    icon: _TargetIcon(),
-                    label: 'Stay Focused',
-                  ),
-                  _ThoughtItem(
-                    icon: _SproutIcon(),
-                    label: 'Keep Growing',
-                  ),
+                  _ThoughtItem(icon: _SmileyIcon(), label: 'Stay Positive'),
+                  _ThoughtItem(icon: _TargetIcon(), label: 'Stay Focused'),
+                  _ThoughtItem(icon: _SproutIcon(), label: 'Keep Growing'),
                 ],
               ),
               const Spacer(),
@@ -115,7 +107,7 @@ class StartMyDayScreen extends StatelessWidget {
                     Navigator.pushNamedAndRemoveUntil(
                       context,
                       AppRoutes.homeScreen,
-                          (route) => false,
+                      (route) => false,
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -132,7 +124,7 @@ class StartMyDayScreen extends StatelessWidget {
                       Text(
                         'Start My Day',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 16,
                         ),
                       ),
@@ -194,7 +186,7 @@ class _ThoughtItem extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter_Medium',
+            fontFamily: FontFamily.poppinsMedium,
             color: AppColors.textDark,
             fontSize: 12,
           ),
@@ -209,10 +201,7 @@ class _SmileyIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(36, 36),
-      painter: _SmileyPainter(),
-    );
+    return CustomPaint(size: const Size(36, 36), painter: _SmileyPainter());
   }
 }
 
@@ -221,10 +210,7 @@ class _TargetIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(36, 36),
-      painter: _TargetPainter(),
-    );
+    return CustomPaint(size: const Size(36, 36), painter: _TargetPainter());
   }
 }
 
@@ -233,10 +219,7 @@ class _SproutIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(36, 36),
-      painter: _SproutPainter(),
-    );
+    return CustomPaint(size: const Size(36, 36), painter: _SproutPainter());
   }
 }
 
@@ -310,7 +293,11 @@ class _SmileyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height / 2);
-    canvas.drawCircle(c, size.width / 2, Paint()..color = const Color(0xFFFFC107));
+    canvas.drawCircle(
+      c,
+      size.width / 2,
+      Paint()..color = const Color(0xFFFFC107),
+    );
     final eye = Paint()..color = const Color(0xFF5D4037);
     canvas.drawCircle(Offset(c.dx - 6, c.dy - 4), 2.1, eye);
     canvas.drawCircle(Offset(c.dx + 6, c.dy - 4), 2.1, eye);
@@ -343,7 +330,11 @@ class _TargetPainter extends CustomPainter {
       ..color = const Color(0xFF6D4C41)
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(c.dx + 4, c.dy - 4), Offset(c.dx + 14, c.dy - 14), arrow);
+    canvas.drawLine(
+      Offset(c.dx + 4, c.dy - 4),
+      Offset(c.dx + 14, c.dy - 14),
+      arrow,
+    );
   }
 
   @override

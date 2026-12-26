@@ -30,6 +30,7 @@ import 'package:trackora/screens/company_setting/branches/branch_view.dart';
 import 'package:trackora/screens/company_setting/company/company_profile_view.dart';
 import 'package:trackora/screens/company_setting/letter-template/letter_template_view.dart';
 import 'package:trackora/screens/company_setting/payroll-setting/payroll_setting_view.dart';
+import 'package:trackora/screens/company_setting/role-permission/role_permission_view.dart';
 import 'package:trackora/screens/company_setting/shift/shift_view.dart';
 import 'package:trackora/screens/company_setting/weekly-off/weekly_off_view.dart';
 import 'package:trackora/screens/deals/deals_screen.dart';
@@ -109,6 +110,7 @@ class AppRoutes {
   static const String branches = '/branches';
   static const String letterTemplate = '/letterTemplate';
   static const String employeeField = '/employeeField';
+  static const String rolePermission = '/rolePermission';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -355,6 +357,11 @@ class AppRoutes {
       case AppRoutes.employeeField:
         return MaterialPageRoute(
           builder: (_) => const CustomFieldView(),
+        );
+
+      case AppRoutes.rolePermission:
+        return MaterialPageRoute(
+          builder: (_) => const RoleView(),
         );
 
       case AppRoutes.changePassword:

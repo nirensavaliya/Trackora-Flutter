@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
@@ -8,6 +7,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/experience_model.dart';
 import 'package:trackora/screens/Setting/Provider/experience_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class ExperienceView extends StatefulWidget {
   const ExperienceView({super.key});
@@ -26,10 +26,16 @@ class _ExperienceViewState extends State<ExperienceView> {
     });
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   void _toast(String message, {bool error = false}) {
     Fluttertoast.showToast(
@@ -97,8 +103,11 @@ class _ExperienceViewState extends State<ExperienceView> {
                     onPressed: provider.load,
                     child: Text(
                       'Try again',
-                      style: _text(14,
-                          weight: FontWeight.w700, color: AppColors.appColor),
+                      style: _text(
+                        14,
+                        weight: FontWeight.w700,
+                        color: AppColors.appColor,
+                      ),
                     ),
                   ),
                 ],
@@ -122,30 +131,37 @@ class _ExperienceViewState extends State<ExperienceView> {
                         children: [
                           CircleAvatar(
                             radius: 20,
-                            backgroundColor:
-                            AppColors.appColor.withValues(alpha: 0.1),
-                            child: const Icon(Icons.work_outline_rounded,
-                                color: AppColors.appColor, size: 22),
+                            backgroundColor: AppColors.appColor.withValues(
+                              alpha: 0.1,
+                            ),
+                            child: const Icon(
+                              Icons.work_outline_rounded,
+                              color: AppColors.appColor,
+                              size: 22,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Experience',
-                                    style:
-                                    _text(16, weight: FontWeight.w800)),
-                                Text('Past companies and roles',
-                                    style:
-                                    _text(12, color: AppColors.muted)),
+                                Text(
+                                  'Experience',
+                                  style: _text(16, weight: FontWeight.w800),
+                                ),
+                                Text(
+                                  'Past companies and roles',
+                                  style: _text(12, color: AppColors.muted),
+                                ),
                               ],
                             ),
                           ),
                           SizedBox(
                             height: 40,
                             child: ElevatedButton(
-                              onPressed:
-                              provider.isSaving ? null : () => _openDialog(),
+                              onPressed: provider.isSaving
+                                  ? null
+                                  : () => _openDialog(),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.appColor,
                                 foregroundColor: Colors.white,
@@ -156,9 +172,11 @@ class _ExperienceViewState extends State<ExperienceView> {
                               ),
                               child: Text(
                                 'Add',
-                                style: _text(14,
-                                    weight: FontWeight.w800,
-                                    color: Colors.white),
+                                style: _text(
+                                  14,
+                                  weight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -233,8 +251,9 @@ class _ExperienceViewState extends State<ExperienceView> {
               Row(
                 children: [
                   TextButton(
-                    onPressed:
-                    provider.isSaving ? null : () => _openDialog(record),
+                    onPressed: provider.isSaving
+                        ? null
+                        : () => _openDialog(record),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.appColor,
                       padding: EdgeInsets.zero,
@@ -243,14 +262,18 @@ class _ExperienceViewState extends State<ExperienceView> {
                     ),
                     child: Text(
                       'Edit',
-                      style: _text(13,
-                          weight: FontWeight.w800, color: AppColors.appColor),
+                      style: _text(
+                        13,
+                        weight: FontWeight.w800,
+                        color: AppColors.appColor,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   TextButton(
-                    onPressed:
-                    provider.isDeleting ? null : () => _delete(record),
+                    onPressed: provider.isDeleting
+                        ? null
+                        : () => _delete(record),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.appColor,
                       padding: EdgeInsets.zero,
@@ -259,8 +282,11 @@ class _ExperienceViewState extends State<ExperienceView> {
                     ),
                     child: Text(
                       'Delete',
-                      style: _text(13,
-                          weight: FontWeight.w800, color: AppColors.appColor),
+                      style: _text(
+                        13,
+                        weight: FontWeight.w800,
+                        color: AppColors.appColor,
+                      ),
                     ),
                   ),
                 ],
@@ -314,10 +340,16 @@ class _ExperienceDialogState extends State<_ExperienceDialog> {
     super.dispose();
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   String _apiDate(DateTime date) {
     final month = date.month.toString().padLeft(2, '0');
@@ -380,8 +412,9 @@ class _ExperienceDialogState extends State<_ExperienceDialog> {
       leavingReason: _reason.text,
     );
     final provider = context.read<ExperienceProvider>();
-    final error =
-    _editing ? await provider.update(record) : await provider.add(record);
+    final error = _editing
+        ? await provider.update(record)
+        : await provider.add(record);
     if (!mounted) return;
     if (error != null) {
       setState(() => _error = error);
@@ -410,12 +443,21 @@ class _ExperienceDialogState extends State<_ExperienceDialog> {
             ],
           ),
           _field('Address', 'Enter address', _address, saving, lines: 2),
-          _field('Leaving reason', 'Enter leaving reason', _reason, saving,
-              lines: 2),
+          _field(
+            'Leaving reason',
+            'Enter leaving reason',
+            _reason,
+            saving,
+            lines: 2,
+          ),
           if (_error != null) ...[
             Text(
               _error!,
-              style: _text(12, weight: FontWeight.w600, color: AppColors.danger),
+              style: _text(
+                12,
+                weight: FontWeight.w600,
+                color: AppColors.danger,
+              ),
             ),
             const SizedBox(height: 10),
           ],
@@ -430,12 +472,12 @@ class _ExperienceDialogState extends State<_ExperienceDialog> {
   }
 
   Widget _field(
-      String label,
-      String hint,
-      TextEditingController controller,
-      bool saving, {
-        int lines = 1,
-      }) {
+    String label,
+    String hint,
+    TextEditingController controller,
+    bool saving, {
+    int lines = 1,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -449,9 +491,9 @@ class _ExperienceDialogState extends State<_ExperienceDialog> {
             minLines: lines,
             maxLines: lines,
             style: _text(14, weight: FontWeight.w600),
-            decoration: appDialogFieldDecoration(hint: hint).copyWith(
-              hintStyle: _text(13, color: AppColors.muted),
-            ),
+            decoration: appDialogFieldDecoration(
+              hint: hint,
+            ).copyWith(hintStyle: _text(13, color: AppColors.muted)),
           ),
         ],
       ),
@@ -479,7 +521,9 @@ class _ExperienceDialogState extends State<_ExperienceDialog> {
                       style: _text(
                         13,
                         weight: FontWeight.w600,
-                        color: value.isEmpty ? AppColors.muted : AppColors.title,
+                        color: value.isEmpty
+                            ? AppColors.muted
+                            : AppColors.title,
                       ),
                     ),
                   ),

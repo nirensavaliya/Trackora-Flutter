@@ -23,7 +23,6 @@ class LoginProvider extends ChangeNotifier {
   final password = TextEditingController();
   final forgotPasswordEmail = TextEditingController();
 
-
   bool obscure = true;
   bool isLoading = false;
   bool isForgotPasswordLoading = false;
@@ -139,21 +138,31 @@ class LoginProvider extends ChangeNotifier {
       if (body is Map && body['success'] == true && body['data'] is Map) {
         final data = Map<String, dynamic>.from(body['data'] as Map);
         debugPrint('LOGIN DATA KEYS: ${data.keys.toList()}');
-        final token = (data['token'] ??
-            data['access_token'] ??
-            data['accessToken'])
-            ?.toString() ??
+        final token =
+            (data['token'] ?? data['access_token'] ?? data['accessToken'])
+                ?.toString() ??
             '';
-        final refreshToken = (data['refresh_token'] ??
-            data['refreshToken'] ??
-            data['refresh'])
-            ?.toString() ??
+        final refreshToken =
+            (data['refresh_token'] ?? data['refreshToken'] ?? data['refresh'])
+                ?.toString() ??
             '';
         debugPrint(
-          'LOGIN TOKEN FIELD: ${data.containsKey('token') ? 'token' : data.containsKey('access_token') ? 'access_token' : data.containsKey('accessToken') ? 'accessToken' : 'missing'}',
+          'LOGIN TOKEN FIELD: ${data.containsKey('token')
+              ? 'token'
+              : data.containsKey('access_token')
+              ? 'access_token'
+              : data.containsKey('accessToken')
+              ? 'accessToken'
+              : 'missing'}',
         );
         debugPrint(
-          'LOGIN REFRESH FIELD: ${data.containsKey('refresh_token') ? 'refresh_token' : data.containsKey('refreshToken') ? 'refreshToken' : data.containsKey('refresh') ? 'refresh' : 'missing'}',
+          'LOGIN REFRESH FIELD: ${data.containsKey('refresh_token')
+              ? 'refresh_token'
+              : data.containsKey('refreshToken')
+              ? 'refreshToken'
+              : data.containsKey('refresh')
+              ? 'refresh'
+              : 'missing'}',
         );
         final user = data['user'] is Map
             ? Map<String, dynamic>.from(data['user'] as Map)
@@ -236,14 +245,13 @@ class LoginProvider extends ChangeNotifier {
     try {
       final response = await ApiService().postRequest(
         ApiConstants.forgetPassword,
-        data: {
-          'email': forgotPasswordEmail.text.trim(),
-        },
+        data: {'email': forgotPasswordEmail.text.trim()},
       );
 
       final body = response.data;
 
-      final success = response.statusCode != null &&
+      final success =
+          response.statusCode != null &&
           response.statusCode! >= 200 &&
           response.statusCode! < 300 &&
           (body is! Map || body['success'] != false);
@@ -251,13 +259,11 @@ class LoginProvider extends ChangeNotifier {
       Fluttertoast.showToast(
         msg: success
             ? (body is Map
-            ? body['message']?.toString() ??
-            'Password reset instructions sent successfully.'
-            : 'Password reset instructions sent successfully.')
-            : _messageFromBody(body) ??
-            'Unable to send reset instructions.',
-        backgroundColor:
-        success ? AppColors.appColor : Colors.red.shade700,
+                  ? body['message']?.toString() ??
+                        'Password reset instructions sent successfully.'
+                  : 'Password reset instructions sent successfully.')
+            : _messageFromBody(body) ?? 'Unable to send reset instructions.',
+        backgroundColor: success ? AppColors.appColor : Colors.red.shade700,
         textColor: Colors.white,
         toastLength: Toast.LENGTH_LONG,
       );
@@ -275,11 +281,14 @@ class LoginProvider extends ChangeNotifier {
   }
 
   Future<void> _resetFaceIfUserChanged(String newUserId) async {
-    final previousUserId =
-    GetStorageData.readString(GetStorageData.userId)?.toString();
-    final registeredFor =
-    GetStorageData.readString(GetStorageData.faceRegisteredUserId)?.toString();
-    final sameUser = previousUserId != null &&
+    final previousUserId = GetStorageData.readString(
+      GetStorageData.userId,
+    )?.toString();
+    final registeredFor = GetStorageData.readString(
+      GetStorageData.faceRegisteredUserId,
+    )?.toString();
+    final sameUser =
+        previousUserId != null &&
         previousUserId.isNotEmpty &&
         previousUserId == newUserId &&
         registeredFor == newUserId;

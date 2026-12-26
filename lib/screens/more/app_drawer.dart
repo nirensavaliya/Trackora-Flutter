@@ -33,6 +33,7 @@ import '../my_team/my_team_screen.dart';
 import '../org_chart/org_chart_screen.dart';
 import '../salary/salary_screen.dart';
 import '../who_is_away/who_is_away_screen.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class AppDrawer extends StatelessWidget {
   final VoidCallback? onChildScreenClosed;
@@ -62,9 +63,11 @@ class AppDrawer extends StatelessWidget {
 
     if (confirmed != true) return;
 
-    final token = GetStorageData.readString(GetStorageData.token)?.toString() ?? '';
+    final token =
+        GetStorageData.readString(GetStorageData.token)?.toString() ?? '';
     final refreshToken =
-        GetStorageData.readString(GetStorageData.refreshToken)?.toString() ?? '';
+        GetStorageData.readString(GetStorageData.refreshToken)?.toString() ??
+        '';
 
     if (token.isNotEmpty && refreshToken.isNotEmpty) {
       try {
@@ -104,10 +107,9 @@ class AppDrawer extends StatelessWidget {
     Navigator.pushNamedAndRemoveUntil(
       context,
       AppRoutes.loginScreen,
-          (route) => false,
+      (route) => false,
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +142,7 @@ class AppDrawer extends StatelessWidget {
                     child: Text(
                       name.isNotEmpty ? name[0].toUpperCase() : 'U',
                       style: const TextStyle(
-                        fontFamily: 'Inter_Bold',
+                        fontFamily: FontFamily.poppinsBold,
                         color: Colors.white,
                         fontSize: 20,
                       ),
@@ -154,7 +156,7 @@ class AppDrawer extends StatelessWidget {
                         Text(
                           name,
                           style: const TextStyle(
-                            fontFamily: 'Inter_SemiBold',
+                            fontFamily: FontFamily.poppinsSemiBold,
                             color: AppColors.textDark,
                             fontSize: 16,
                           ),
@@ -163,7 +165,7 @@ class AppDrawer extends StatelessWidget {
                           Text(
                             email,
                             style: const TextStyle(
-                              fontFamily: 'Inter_Regular',
+                              fontFamily: FontFamily.poppinsRegular,
                               color: AppColors.textGrey,
                               fontSize: 12,
                             ),
@@ -172,7 +174,7 @@ class AppDrawer extends StatelessWidget {
                           Text(
                             company,
                             style: const TextStyle(
-                              fontFamily: 'Inter_Medium',
+                              fontFamily: FontFamily.poppinsMedium,
                               color: AppColors.appColor,
                               fontSize: 12,
                             ),
@@ -227,7 +229,8 @@ class AppDrawer extends StatelessWidget {
                     _DrawerTile(
                       icon: Icons.account_tree_outlined,
                       title: 'Org Chart',
-                      subtitle: 'View organization structure and reporting hierarchy',
+                      subtitle:
+                          'View organization structure and reporting hierarchy',
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
@@ -244,7 +247,8 @@ class AppDrawer extends StatelessWidget {
                       _DrawerTile(
                         icon: Icons.exit_to_app_rounded,
                         title: 'Exits',
-                        subtitle: 'Manage resignations and full & final settlement',
+                        subtitle:
+                            'Manage resignations and full & final settlement',
                         onTap: () {
                           Navigator.pop(context);
                           Navigator.push(
@@ -349,10 +353,9 @@ class AppDrawer extends StatelessWidget {
                       onTap: () {
                         Navigator.pop(context);
 
-                        Navigator.pushNamed(
-                          context,
-                          AppRoutes.expenses,
-                        ).then((_) {
+                        Navigator.pushNamed(context, AppRoutes.expenses).then((
+                          _,
+                        ) {
                           onChildScreenClosed?.call();
                         });
                       },
@@ -439,10 +442,7 @@ class AppDrawer extends StatelessWidget {
                       onTap: () {
                         Navigator.pop(context);
 
-                        Navigator.pushNamed(
-                          context,
-                          AppRoutes.wall,
-                        ).then((_) {
+                        Navigator.pushNamed(context, AppRoutes.wall).then((_) {
                           onChildScreenClosed?.call();
                         });
                       },
@@ -468,10 +468,13 @@ class AppDrawer extends StatelessWidget {
                       _DrawerTile(
                         icon: Icons.inventory_2_outlined,
                         title: 'Assets',
-                        subtitle: 'Laptops, phones, ID cards: who has what. Return them before the final settlement.',
+                        subtitle:
+                            'Laptops, phones, ID cards: who has what. Return them before the final settlement.',
                         onTap: () {
                           Navigator.pop(context);
-                          Navigator.pushNamed(context, AppRoutes.assets).then((_) {
+                          Navigator.pushNamed(context, AppRoutes.assets).then((
+                            _,
+                          ) {
                             onChildScreenClosed?.call();
                           });
                         },
@@ -534,7 +537,7 @@ class AppDrawer extends StatelessWidget {
                   label: const Text(
                     'Log out',
                     style: TextStyle(
-                      fontFamily: 'Inter_SemiBold',
+                      fontFamily: FontFamily.poppinsSemiBold,
                       fontSize: 15,
                     ),
                   ),
@@ -579,7 +582,7 @@ class _DrawerTile extends StatelessWidget {
       title: Text(
         title,
         style: const TextStyle(
-          fontFamily: 'Inter_SemiBold',
+          fontFamily: FontFamily.poppinsSemiBold,
           color: AppColors.textDark,
           fontSize: 15,
         ),
@@ -587,7 +590,7 @@ class _DrawerTile extends StatelessWidget {
       subtitle: Text(
         subtitle,
         style: const TextStyle(
-          fontFamily: 'Inter_Regular',
+          fontFamily: FontFamily.poppinsRegular,
           color: AppColors.textGrey,
           fontSize: 12,
         ),
@@ -608,7 +611,7 @@ class _DrawerTile extends StatelessWidget {
               child: Text(
                 badgeCount > 99 ? '99+' : '$badgeCount',
                 style: const TextStyle(
-                  fontFamily: 'Inter_SemiBold',
+                  fontFamily: FontFamily.poppinsSemiBold,
                   color: Colors.white,
                   fontSize: 11,
                 ),

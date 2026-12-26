@@ -74,10 +74,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
     final returned = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => TakeBackDialog(
-        asset: asset,
-        provider: context.read<AssetProvider>(),
-      ),
+      builder: (_) =>
+          TakeBackDialog(asset: asset, provider: context.read<AssetProvider>()),
     );
 
     if (returned == true) _pending('Asset taken back');
@@ -508,21 +506,15 @@ class _AssetsScreenState extends State<AssetsScreen> {
     );
   }
 
-
   Widget _statusBadge(String status) {
     const color = Color(0xFF2868B2);
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(
-          color: color.withValues(alpha: 0.15),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
       ),
       child: Text(
         statusLabels[status] ?? status.replaceAll('_', ' '),
@@ -534,7 +526,6 @@ class _AssetsScreenState extends State<AssetsScreen> {
       ),
     );
   }
-
 
   Widget _assetActionButton({
     required String label,
@@ -584,6 +575,7 @@ class AssetFormDialog extends StatefulWidget {
   @override
   State<AssetFormDialog> createState() => _AssetFormDialogState();
 }
+
 class _AssetFormDialogState extends State<AssetFormDialog> {
   static const Color primary = Color(0xFF087F70);
   static const Color primaryDark = Color(0xFF155F55);
@@ -856,7 +848,6 @@ class _AssetFormDialogState extends State<AssetFormDialog> {
     }
   }
 
-
   Widget _statusField() {
     final options = <String, String>{
       'IN_STOCK': 'In Stock',
@@ -866,7 +857,7 @@ class _AssetFormDialogState extends State<AssetFormDialog> {
 
     options.putIfAbsent(
       selectedStatus,
-          () => selectedStatus.replaceAll('_', ' '),
+      () => selectedStatus.replaceAll('_', ' '),
     );
 
     return Column(
@@ -880,10 +871,7 @@ class _AssetFormDialogState extends State<AssetFormDialog> {
           decoration: BoxDecoration(
             color: const Color(0xFFF8FAFC),
             borderRadius: BorderRadius.circular(11),
-            border: Border.all(
-              color: borderColor,
-              width: 1,
-            ),
+            border: Border.all(color: borderColor, width: 1),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
@@ -947,7 +935,6 @@ class _AssetFormDialogState extends State<AssetFormDialog> {
       ],
     );
   }
-
 
   Future<void> _save() async {
     if (_saving || !_formKey.currentState!.validate()) return;
@@ -1150,9 +1137,9 @@ class _IssueAssetDialogState extends State<IssueAssetDialog> {
                 onChanged: _saving
                     ? null
                     : (value) => setState(() {
-                  _employeeId = value;
-                  _error = null;
-                }),
+                        _employeeId = value;
+                        _error = null;
+                      }),
               ),
             ),
           ),
@@ -1201,10 +1188,7 @@ class _IssueAssetDialogState extends State<IssueAssetDialog> {
                     color: const Color(0xFFFFF9E8),
                     borderRadius: BorderRadius.circular(9),
                     border: const Border(
-                      left: BorderSide(
-                        color: Color(0xFFE6AD32),
-                        width: 4,
-                      ),
+                      left: BorderSide(color: Color(0xFFE6AD32), width: 4),
                     ),
                   ),
                   child: Text(
@@ -1298,10 +1282,10 @@ class _IssueAssetDialogState extends State<IssueAssetDialog> {
                     ),
                     child: _saving
                         ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                            height: 16,
+                            width: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Text('Issue'),
                   ),
                 ],
@@ -1479,7 +1463,7 @@ class _TakeBackDialogState extends State<TakeBackDialog> {
             children: [
               Text(
                 'Take back ${widget.asset.tag} from '
-                    '${widget.asset.holderName ?? 'employee'}',
+                '${widget.asset.holderName ?? 'employee'}',
                 style: const TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
@@ -1534,9 +1518,8 @@ class _TakeBackDialogState extends State<TakeBackDialog> {
                         style: const TextStyle(fontSize: 13, color: textDark),
                         items: const ['IN_STOCK', 'REPAIR', 'RETIRED']
                             .map(
-                              (s) =>
-                              DropdownMenuItem(value: s, child: Text(s)),
-                        )
+                              (s) => DropdownMenuItem(value: s, child: Text(s)),
+                            )
                             .toList(),
                         onChanged: _saving
                             ? null
@@ -1572,10 +1555,10 @@ class _TakeBackDialogState extends State<TakeBackDialog> {
                     ),
                     child: _saving
                         ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                            height: 16,
+                            width: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Text('Take back'),
                   ),
                 ],

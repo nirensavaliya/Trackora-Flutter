@@ -4,7 +4,7 @@ import 'package:trackora/core/constants/api_service.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/data/models/DepartmentModel.dart';
 
-class DepartmentProvider extends ChangeNotifier{
+class DepartmentProvider extends ChangeNotifier {
   DepartmentResponse? departmentResponse;
   bool isLoading = false;
   String? errorMessage;
@@ -16,38 +16,30 @@ class DepartmentProvider extends ChangeNotifier{
     notifyListeners();
 
     try {
-      await Future.wait([
-        getDepartment(),
-      ]);
+      await Future.wait([getDepartment()]);
     } finally {
       isLoading = false;
       notifyListeners();
     }
   }
+
   Future<void> getDepartment() async {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.department,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
-      debugPrint(
-        'DEPARTMENT STATUS = ${response.statusCode}',
-      );
+      debugPrint('DEPARTMENT STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'DEPARTMENT RESPONSE = ${response.data}',
-      );
+      debugPrint('DEPARTMENT RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        departmentResponse =
-            DepartmentResponse.fromJson(response.data);
+        departmentResponse = DepartmentResponse.fromJson(response.data);
 
         debugPrint(
           'DEPARTMENT COUNT = '
-              '${departmentResponse?.data?.length ?? 0}',
+          '${departmentResponse?.data?.length ?? 0}',
         );
       } else {
         departmentResponse = null;
@@ -71,13 +63,11 @@ class DepartmentProvider extends ChangeNotifier{
       final response = await ApiService().postRequest(
         ApiConstants.department,
         data: {'name': name},
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
-      debugPrint('CREATE DEPARTMENT STATUS = ${response.statusCode}',);
-      debugPrint('CREATE DEPARTMENT RESPONSE = ${response.data}',);
+      debugPrint('CREATE DEPARTMENT STATUS = ${response.statusCode}');
+      debugPrint('CREATE DEPARTMENT RESPONSE = ${response.data}');
       if (response.statusCode == 201) {
         debugPrint('DEPARTMENT CREATED SUCCESSFULLY');
         namecontroller.clear();
@@ -85,8 +75,9 @@ class DepartmentProvider extends ChangeNotifier{
         return true;
       }
       if (response.statusCode == 409) {
-        errorMessage = response.data?['message'] ?? 'Department name already exists';
-        debugPrint('DEPARTMENT ALREADY EXISTS',);
+        errorMessage =
+            response.data?['message'] ?? 'Department name already exists';
+        debugPrint('DEPARTMENT ALREADY EXISTS');
         return false;
       }
       errorMessage = response.data?['message'] ?? 'Unable to create department';
@@ -102,6 +93,7 @@ class DepartmentProvider extends ChangeNotifier{
       notifyListeners();
     }
   }
+
   @override
   void dispose() {
     namecontroller.dispose();

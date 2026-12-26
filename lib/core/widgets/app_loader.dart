@@ -99,10 +99,7 @@ class AppLoaderOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const AbsorbPointer(
-      child: ColoredBox(
-        color: Color(0x66000000),
-        child: AppLoaderCard(),
-      ),
+      child: ColoredBox(color: Color(0x66000000), child: AppLoaderCard()),
     );
   }
 }
@@ -118,10 +115,7 @@ class AppLoaderCard extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.all(Radius.circular(20)),
         ),
-        child: Padding(
-          padding: EdgeInsets.all(28),
-          child: AppLoader(),
-        ),
+        child: Padding(padding: EdgeInsets.all(28), child: AppLoader()),
       ),
     );
   }

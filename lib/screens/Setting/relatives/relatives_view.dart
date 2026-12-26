@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
@@ -9,10 +8,18 @@ import 'package:trackora/core/widgets/workforce_app_bar.dart';
 
 import '../../../data/models/relatives_model.dart';
 import '../Provider/relatives_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
-TextStyle _text(double size,
-    {FontWeight weight = FontWeight.w500, Color color = AppColors.title}) =>
-    GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+TextStyle _text(
+  double size, {
+  FontWeight weight = FontWeight.w500,
+  Color color = AppColors.title,
+}) => TextStyle(
+  fontFamily: FontFamily.interFor(weight),
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+);
 
 void _toast(String message, {bool error = false}) {
   Fluttertoast.showToast(
@@ -68,8 +75,7 @@ class _RelativeViewState extends State<RelativeView> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RelativeProvider>();
-    final busy =
-        provider.isLoading || provider.isSaving || provider.isDeleting;
+    final busy = provider.isLoading || provider.isSaving || provider.isDeleting;
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -94,8 +100,11 @@ class _RelativeViewState extends State<RelativeView> {
                     onPressed: provider.load,
                     child: Text(
                       'Try again',
-                      style: _text(14,
-                          weight: FontWeight.w700, color: AppColors.appColor),
+                      style: _text(
+                        14,
+                        weight: FontWeight.w700,
+                        color: AppColors.appColor,
+                      ),
                     ),
                   ),
                 ],
@@ -147,8 +156,11 @@ class _RelativeViewState extends State<RelativeView> {
           CircleAvatar(
             radius: 20,
             backgroundColor: AppColors.appColor.withValues(alpha: 0.1),
-            child: const Icon(Icons.people_outline_rounded,
-                color: AppColors.appColor, size: 22),
+            child: const Icon(
+              Icons.people_outline_rounded,
+              color: AppColors.appColor,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -211,11 +223,12 @@ class _RelativeViewState extends State<RelativeView> {
                 radius: 20,
                 backgroundColor: AppColors.appColor.withValues(alpha: 0.1),
                 child: Text(
-                  r.name.trim().isEmpty
-                      ? '?'
-                      : r.name.trim()[0].toUpperCase(),
-                  style: _text(15,
-                      weight: FontWeight.w800, color: AppColors.appColor),
+                  r.name.trim().isEmpty ? '?' : r.name.trim()[0].toUpperCase(),
+                  style: _text(
+                    15,
+                    weight: FontWeight.w800,
+                    color: AppColors.appColor,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -230,8 +243,11 @@ class _RelativeViewState extends State<RelativeView> {
                     if (r.relation.trim().isNotEmpty)
                       Text(
                         r.relation,
-                        style: _text(12,
-                            weight: FontWeight.w700, color: AppColors.appColor),
+                        style: _text(
+                          12,
+                          weight: FontWeight.w700,
+                          color: AppColors.appColor,
+                        ),
                       ),
                   ],
                 ),
@@ -251,8 +267,11 @@ class _RelativeViewState extends State<RelativeView> {
                         width: 92,
                         child: Text(
                           item.$1,
-                          style: _text(12,
-                              weight: FontWeight.w700, color: AppColors.muted),
+                          style: _text(
+                            12,
+                            weight: FontWeight.w700,
+                            color: AppColors.muted,
+                          ),
                         ),
                       ),
                       Expanded(
@@ -281,8 +300,11 @@ class _RelativeViewState extends State<RelativeView> {
                   ),
                   child: Text(
                     'Edit',
-                    style: _text(13,
-                        weight: FontWeight.w800, color: AppColors.appColor),
+                    style: _text(
+                      13,
+                      weight: FontWeight.w800,
+                      color: AppColors.appColor,
+                    ),
                   ),
                 ),
               ),
@@ -300,8 +322,11 @@ class _RelativeViewState extends State<RelativeView> {
                   ),
                   child: Text(
                     'Delete',
-                    style: _text(13,
-                        weight: FontWeight.w800, color: AppColors.danger),
+                    style: _text(
+                      13,
+                      weight: FontWeight.w800,
+                      color: AppColors.danger,
+                    ),
                   ),
                 ),
               ),
@@ -403,12 +428,12 @@ class _RelativeDialogState extends State<_RelativeDialog> {
   }
 
   Widget _field(
-      String label,
-      TextEditingController controller,
-      bool saving, {
-        TextInputType? keyboard,
-        int lines = 1,
-      }) {
+    String label,
+    TextEditingController controller,
+    bool saving, {
+    TextInputType? keyboard,
+    int lines = 1,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(

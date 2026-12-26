@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
@@ -8,6 +7,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/education_model.dart';
 import 'package:trackora/screens/Setting/Provider/education_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class EducationView extends StatefulWidget {
   const EducationView({super.key});
@@ -26,10 +26,16 @@ class _EducationViewState extends State<EducationView> {
     });
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   void _toast(String message, {bool error = false}) {
     Fluttertoast.showToast(
@@ -95,8 +101,11 @@ class _EducationViewState extends State<EducationView> {
                     onPressed: provider.load,
                     child: Text(
                       'Try again',
-                      style: _text(14,
-                          weight: FontWeight.w700, color: AppColors.appColor),
+                      style: _text(
+                        14,
+                        weight: FontWeight.w700,
+                        color: AppColors.appColor,
+                      ),
                     ),
                   ),
                 ],
@@ -120,22 +129,28 @@ class _EducationViewState extends State<EducationView> {
                         children: [
                           CircleAvatar(
                             radius: 20,
-                            backgroundColor:
-                            AppColors.appColor.withValues(alpha: 0.1),
-                            child: const Icon(Icons.school_outlined,
-                                color: AppColors.appColor, size: 22),
+                            backgroundColor: AppColors.appColor.withValues(
+                              alpha: 0.1,
+                            ),
+                            child: const Icon(
+                              Icons.school_outlined,
+                              color: AppColors.appColor,
+                              size: 22,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Education',
-                                    style:
-                                    _text(16, weight: FontWeight.w800)),
-                                Text('Your qualifications and institutes',
-                                    style:
-                                    _text(12, color: AppColors.muted)),
+                                Text(
+                                  'Education',
+                                  style: _text(16, weight: FontWeight.w800),
+                                ),
+                                Text(
+                                  'Your qualifications and institutes',
+                                  style: _text(12, color: AppColors.muted),
+                                ),
                               ],
                             ),
                           ),
@@ -153,9 +168,11 @@ class _EducationViewState extends State<EducationView> {
                               ),
                               child: Text(
                                 'Add',
-                                style: _text(14,
-                                    weight: FontWeight.w800,
-                                    color: Colors.white),
+                                style: _text(
+                                  14,
+                                  weight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -238,8 +255,11 @@ class _EducationViewState extends State<EducationView> {
                 ),
                 child: Text(
                   'Delete',
-                  style: _text(13,
-                      weight: FontWeight.w800, color: AppColors.appColor),
+                  style: _text(
+                    13,
+                    weight: FontWeight.w800,
+                    color: AppColors.appColor,
+                  ),
                 ),
               ),
             ],
@@ -274,10 +294,16 @@ class _AddEducationDialogState extends State<_AddEducationDialog> {
     super.dispose();
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   String _apiDate(DateTime date) {
     final month = date.month.toString().padLeft(2, '0');
@@ -373,10 +399,7 @@ class _AddEducationDialogState extends State<_AddEducationDialog> {
             decoration: appDialogFieldDecoration(),
             items: [
               for (final option in EducationProvider.qualifications)
-                DropdownMenuItem(
-                  value: option.id,
-                  child: Text(option.name),
-                ),
+                DropdownMenuItem(value: option.id, child: Text(option.name)),
             ],
             onChanged: saving
                 ? null
@@ -391,13 +414,21 @@ class _AddEducationDialogState extends State<_AddEducationDialog> {
               Expanded(child: _dateField('To date', _toDate, saving, false)),
             ],
           ),
-          _field('Percentage / Grade', 'Enter percentage or grade', _percentage,
-              saving),
+          _field(
+            'Percentage / Grade',
+            'Enter percentage or grade',
+            _percentage,
+            saving,
+          ),
           _field('Area / Branch', 'Enter area or branch', _area, saving),
           if (_error != null) ...[
             Text(
               _error!,
-              style: _text(12, weight: FontWeight.w600, color: AppColors.danger),
+              style: _text(
+                12,
+                weight: FontWeight.w600,
+                color: AppColors.danger,
+              ),
             ),
             const SizedBox(height: 10),
           ],
@@ -412,11 +443,11 @@ class _AddEducationDialogState extends State<_AddEducationDialog> {
   }
 
   Widget _field(
-      String label,
-      String hint,
-      TextEditingController controller,
-      bool saving,
-      ) {
+    String label,
+    String hint,
+    TextEditingController controller,
+    bool saving,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -428,9 +459,9 @@ class _AddEducationDialogState extends State<_AddEducationDialog> {
             controller: controller,
             enabled: !saving,
             style: _text(14, weight: FontWeight.w600),
-            decoration: appDialogFieldDecoration(hint: hint).copyWith(
-              hintStyle: _text(13, color: AppColors.muted),
-            ),
+            decoration: appDialogFieldDecoration(
+              hint: hint,
+            ).copyWith(hintStyle: _text(13, color: AppColors.muted)),
           ),
         ],
       ),
@@ -458,7 +489,9 @@ class _AddEducationDialogState extends State<_AddEducationDialog> {
                       style: _text(
                         13,
                         weight: FontWeight.w600,
-                        color: value.isEmpty ? AppColors.muted : AppColors.title,
+                        color: value.isEmpty
+                            ? AppColors.muted
+                            : AppColors.title,
                       ),
                     ),
                   ),

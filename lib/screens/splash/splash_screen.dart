@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_images.dart';
 import 'package:trackora/screens/splash/providers/splash_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -70,19 +70,13 @@ class SplashScreen extends StatelessWidget {
                     Positioned(
                       right: -90 * s,
                       top: -90 * s,
-                      child: _OutlineRings(
-                        size: 200 * s,
-                        strokeWidth: 1.2 * s,
-                      ),
+                      child: _OutlineRings(size: 200 * s, strokeWidth: 1.2 * s),
                     ),
 
                     Positioned(
                       left: -90 * s,
                       bottom: -90 * s,
-                      child: _OutlineRings(
-                        size: 200 * s,
-                        strokeWidth: 1.2 * s,
-                      ),
+                      child: _OutlineRings(size: 200 * s, strokeWidth: 1.2 * s),
                     ),
 
                     Center(
@@ -99,7 +93,8 @@ class SplashScreen extends StatelessWidget {
                           Text(
                             'TRACKORA',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.cinzel(
+                            style: TextStyle(
+                              fontFamily: FontFamily.cinzelDecorativeBold,
                               fontSize: 40 * s,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 3.2 * s,
@@ -147,10 +142,7 @@ class _GradientBlob extends StatelessWidget {
 }
 
 class _OutlineRings extends StatelessWidget {
-  const _OutlineRings({
-    required this.size,
-    required this.strokeWidth,
-  });
+  const _OutlineRings({required this.size, required this.strokeWidth});
 
   final double size;
   final double strokeWidth;

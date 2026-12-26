@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 
 import '../providers/login_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({super.key});
@@ -95,7 +95,8 @@ class ForgotPasswordScreen extends StatelessWidget {
                 const SizedBox(height: 26),
                 Text(
                   'Forgot Password?',
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 27,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.6,
@@ -105,8 +106,9 @@ class ForgotPasswordScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   'Enter your registered email address.\n'
-                      'We will help you reset your password.',
-                  style: GoogleFonts.manrope(
+                  'We will help you reset your password.',
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 13,
                     height: 1.5,
                     color: Colors.white.withValues(alpha: 0.82),
@@ -161,7 +163,8 @@ class ForgotPasswordScreen extends StatelessWidget {
           const SizedBox(height: 22),
           Text(
             'Email Address',
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 12,
               fontWeight: FontWeight.w800,
               color: const Color(0xFF374151),
@@ -172,13 +175,15 @@ class ForgotPasswordScreen extends StatelessWidget {
             controller: login.forgotPasswordEmail,
             keyboardType: TextInputType.emailAddress,
             cursorColor: AppColors.appColor,
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 14,
               color: const Color(0xFF1F2937),
             ),
             decoration: InputDecoration(
               hintText: 'Enter registered email',
-              hintStyle: GoogleFonts.manrope(
+              hintStyle: TextStyle(
+                fontFamily: FontFamily.poppinsRegular,
                 fontSize: 13,
                 color: const Color(0xFF9CA3AF),
               ),
@@ -208,8 +213,9 @@ class ForgotPasswordScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.appColor,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                AppColors.appColor.withValues(alpha: 0.6),
+                disabledBackgroundColor: AppColors.appColor.withValues(
+                  alpha: 0.6,
+                ),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -217,20 +223,21 @@ class ForgotPasswordScreen extends StatelessWidget {
               ),
               child: login.isForgotPasswordLoading
                   ? const SizedBox(
-                height: 22,
-                width: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              )
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
                   : Text(
-                'Forgot Password',
-                style: GoogleFonts.manrope(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+                      'Forgot Password',
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
             ),
           ),
         ],

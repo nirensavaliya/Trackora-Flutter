@@ -5,6 +5,7 @@ import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/data/models/task_model.dart';
 import 'package:trackora/screens/tasks/providers/tasks_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class TasksScreen extends StatelessWidget {
   const TasksScreen({super.key});
@@ -107,7 +108,7 @@ class _EmptyState extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textDark,
                 fontSize: 16,
               ),
@@ -117,7 +118,7 @@ class _EmptyState extends StatelessWidget {
               subtitle,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 color: AppColors.textGrey,
                 fontSize: 13,
               ),
@@ -129,7 +130,7 @@ class _EmptyState extends StatelessWidget {
                 child: Text(
                   action!,
                   style: const TextStyle(
-                    fontFamily: 'Inter_SemiBold',
+                    fontFamily: FontFamily.poppinsSemiBold,
                     color: AppColors.appColor,
                   ),
                 ),
@@ -153,7 +154,7 @@ class _TasksHeader extends StatelessWidget {
           child: Text(
             'My Tasks',
             style: TextStyle(
-              fontFamily: 'Inter_Bold',
+              fontFamily: FontFamily.poppinsBold,
               color: AppColors.appColor,
               fontSize: 26,
             ),
@@ -175,9 +176,7 @@ class _TasksTabs extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8E6), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8E6), width: 1)),
       ),
       child: Row(
         children: [
@@ -234,8 +233,12 @@ class _TabItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: selected ? 'Inter_SemiBold' : 'Inter_Regular',
-                  color: selected ? AppColors.appColor : const Color(0xFF5F6B69),
+                  fontFamily: selected
+                      ? FontFamily.poppinsSemiBold
+                      : FontFamily.poppinsRegular,
+                  color: selected
+                      ? AppColors.appColor
+                      : const Color(0xFF5F6B69),
                   fontSize: 14,
                 ),
               ),
@@ -337,7 +340,7 @@ class _TaskCard extends StatelessWidget {
                 Text(
                   task.title,
                   style: const TextStyle(
-                    fontFamily: 'Inter_SemiBold',
+                    fontFamily: FontFamily.poppinsSemiBold,
                     color: AppColors.textDark,
                     fontSize: 14,
                     height: 1.3,
@@ -350,7 +353,7 @@ class _TaskCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Inter_Regular',
+                      fontFamily: FontFamily.poppinsRegular,
                       color: AppColors.textGrey,
                       fontSize: 12,
                     ),
@@ -361,7 +364,7 @@ class _TaskCard extends StatelessWidget {
                   Text(
                     meta,
                     style: const TextStyle(
-                      fontFamily: 'Inter_Regular',
+                      fontFamily: FontFamily.poppinsRegular,
                       color: AppColors.textGrey,
                       fontSize: 12,
                     ),
@@ -383,7 +386,7 @@ class _TaskCard extends StatelessWidget {
                 child: Text(
                   task.priorityLabel,
                   style: TextStyle(
-                    fontFamily: 'Inter_SemiBold',
+                    fontFamily: FontFamily.poppinsSemiBold,
                     color: _priorityColor,
                     fontSize: 10,
                     letterSpacing: 0.4,
@@ -419,14 +422,18 @@ class _TaskCard extends StatelessWidget {
                       child: Row(
                         children: [
                           if (status == task.status)
-                            const Icon(Icons.check, size: 16, color: AppColors.appColor)
+                            const Icon(
+                              Icons.check,
+                              size: 16,
+                              color: AppColors.appColor,
+                            )
                           else
                             const SizedBox(width: 16),
                           const SizedBox(width: 8),
                           Text(
                             _menuLabel(status),
                             style: const TextStyle(
-                              fontFamily: 'Inter_Medium',
+                              fontFamily: FontFamily.poppinsMedium,
                               fontSize: 13,
                             ),
                           ),
@@ -435,7 +442,10 @@ class _TaskCard extends StatelessWidget {
                     ),
                 ],
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: _statusBg,
                     borderRadius: BorderRadius.circular(20),
@@ -452,7 +462,7 @@ class _TaskCard extends StatelessWidget {
                             Text(
                               task.statusLabel,
                               style: TextStyle(
-                                fontFamily: 'Inter_Medium',
+                                fontFamily: FontFamily.poppinsMedium,
                                 color: _statusColor,
                                 fontSize: 11,
                               ),

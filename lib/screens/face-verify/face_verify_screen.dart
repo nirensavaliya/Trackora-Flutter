@@ -13,6 +13,7 @@ import 'package:trackora/core/utills/camera_permission.dart';
 import 'package:trackora/screens/attendance/punch_in_success_screen.dart';
 import 'package:trackora/screens/face-verify/providers/face_verify_provider.dart';
 import 'package:trackora/screens/home/providers/home_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class FaceVerifyScreen extends StatefulWidget {
   const FaceVerifyScreen({super.key});
@@ -49,7 +50,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
     }
 
     ///for back camera test:-
- /*   const testBackCamera = true;
+    /*   const testBackCamera = true;
     final front = cameras.firstWhere(
           (c) => c.lensDirection ==
           (testBackCamera ? CameraLensDirection.back : CameraLensDirection.front),
@@ -155,7 +156,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
       if (ok && mounted) {
         await _goToSuccess(forPunchIn: forPunchIn);
       }
-    } catch (e,stack) {
+    } catch (e, stack) {
       debugPrint('CAPTURE VERIFY ERROR: $e\n$stack');
       if (mounted) _verify.fail('Could not verify — try again');
     }
@@ -202,8 +203,18 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
 
   String _formatDate(DateTime now) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${now.day} ${months[now.month - 1]} ${now.year}';
   }
@@ -237,7 +248,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.scaffoldBg,
         surfaceTintColor: Colors.transparent,
-          elevation: 0,
+        elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -249,7 +260,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
             Text(
               'Verify Your Identity',
               style: TextStyle(
-                fontFamily: 'Inter_Bold',
+                fontFamily: FontFamily.poppinsBold,
                 color: AppColors.appColor,
                 fontSize: 18,
               ),
@@ -258,7 +269,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
             Text(
               'Please position your face inside the circle',
               style: TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 color: AppColors.appColor,
                 fontSize: 12,
               ),
@@ -272,7 +283,10 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
           Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 15),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 15,
+                ),
                 child: Column(
                   children: [
                     _DirectionChip(
@@ -308,8 +322,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
                                 CustomPaint(
                                   size: const Size(248, 248),
                                   painter: FaceCircleProgressPainter(
-                                    segmentCount:
-                                        verify.tracker.segmentCount,
+                                    segmentCount: verify.tracker.segmentCount,
                                     completed: verify.completed,
                                     activeColor: AppColors.appColor,
                                     trackColor: AppColors.progressTrack,
@@ -325,12 +338,14 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
                                           ? FittedBox(
                                               fit: BoxFit.cover,
                                               child: SizedBox(
-                                                width: _camera!
+                                                width:
+                                                    _camera!
                                                         .value
                                                         .previewSize
                                                         ?.height ??
                                                     214,
-                                                height: _camera!
+                                                height:
+                                                    _camera!
                                                         .value
                                                         .previewSize
                                                         ?.width ??
@@ -359,16 +374,16 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
               Text(
                 verify.phase == FaceVerifyPhase.scanning
                     ? (verify.activeDirection == 'CENTER'
-                        ? 'Look CENTER'
-                        : verify.tracker.needsBlink
-                            ? 'Blink once'
-                            :verify.activeDirection == 'DONE'
-                            ? 'Keep moving slowly'
-                            : 'Look ${verify.activeDirection}')
+                          ? 'Look CENTER'
+                          : verify.tracker.needsBlink
+                          ? 'Blink once'
+                          : verify.activeDirection == 'DONE'
+                          ? 'Keep moving slowly'
+                          : 'Look ${verify.activeDirection}')
                     : verify.title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   color: AppColors.appColor,
                   fontSize: 20,
                 ),
@@ -380,7 +395,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
                   verify.subtitle,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     color: AppColors.appColor,
                     fontSize: 14,
                   ),
@@ -406,7 +421,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
                       child: const Text(
                         'Try again',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 16,
                         ),
                       ),
@@ -419,7 +434,10 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
                   onPressed: () => Navigator.pop(context, false),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.appColor,
-                    side: const BorderSide(color: AppColors.appColor, width: 1.4),
+                    side: const BorderSide(
+                      color: AppColors.appColor,
+                      width: 1.4,
+                    ),
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(28),
@@ -433,7 +451,7 @@ class _FaceVerifyScreenState extends State<FaceVerifyScreen> {
                       Text(
                         'Cancel',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 16,
                         ),
                       ),
@@ -472,7 +490,7 @@ class _VerifyingOverlay extends StatelessWidget {
           Text(
             'Verifying your identity',
             style: TextStyle(
-              fontFamily: 'Inter_Bold',
+              fontFamily: FontFamily.poppinsBold,
               color: AppColors.appColor,
               fontSize: 20,
             ),
@@ -481,7 +499,7 @@ class _VerifyingOverlay extends StatelessWidget {
           Text(
             'Please wait a moment',
             style: TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               color: AppColors.textGrey,
               fontSize: 14,
             ),
@@ -494,10 +512,7 @@ class _VerifyingOverlay extends StatelessWidget {
 }
 
 class _DirectionChip extends StatelessWidget {
-  const _DirectionChip({
-    required this.label,
-    required this.active,
-  });
+  const _DirectionChip({required this.label, required this.active});
 
   final String label;
   final bool active;
@@ -515,7 +530,7 @@ class _DirectionChip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Inter_SemiBold',
+          fontFamily: FontFamily.poppinsSemiBold,
           fontSize: 11,
           color: active ? Colors.white : AppColors.appColor,
         ),

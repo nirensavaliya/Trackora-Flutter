@@ -8,6 +8,7 @@ import '../../../core/widgets/shift_dialog.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/shift_model.dart';
 import '../providers/shift_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class ShiftView extends StatefulWidget {
   const ShiftView({super.key});
@@ -43,10 +44,8 @@ class _ShiftViewState extends State<ShiftView> {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => ShiftFormDialog(
-        provider: provider,
-        isEdit: shift != null,
-      ),
+      builder: (_) =>
+          ShiftFormDialog(provider: provider, isEdit: shift != null),
     );
     if (saved == true) {
       Fluttertoast.showToast(
@@ -64,11 +63,7 @@ class _ShiftViewState extends State<ShiftView> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       resizeToAvoidBottomInset: false,
-      appBar: WorkforceAppBar(
-        title: 'Shifts',
-        showAction: false,
-        onTap: () {},
-      ),
+      appBar: WorkforceAppBar(title: 'Shifts', showAction: false, onTap: () {}),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.appColor,
         foregroundColor: Colors.white,
@@ -76,7 +71,7 @@ class _ShiftViewState extends State<ShiftView> {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'New shift',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
       body: Stack(
@@ -91,22 +86,23 @@ class _ShiftViewState extends State<ShiftView> {
                       controller: _searchController,
                       onChanged: provider.search,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Medium',
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 14,
                         color: Color(0xFF1F2A30),
                       ),
                       decoration: InputDecoration(
                         hintText: 'Search shifts',
                         hintStyle: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           fontSize: 14,
                           color: AppColors.textGrey,
                         ),
                         prefixIcon: const Icon(Icons.search_rounded),
                         filled: true,
                         fillColor: Colors.white,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
                         enabledBorder: _border(
                           AppColors.textGrey.withValues(alpha: 0.20),
                         ),
@@ -129,16 +125,13 @@ class _ShiftViewState extends State<ShiftView> {
                           isExpanded: true,
                           dropdownColor: Colors.white,
                           style: const TextStyle(
-                            fontFamily: 'Inter_Medium',
+                            fontFamily: FontFamily.poppinsMedium,
                             fontSize: 14,
                             color: Color(0xFF1F2A30),
                           ),
                           items: [
                             for (final f in ShiftFilter.values)
-                              DropdownMenuItem(
-                                value: f,
-                                child: Text(f.label),
-                              ),
+                              DropdownMenuItem(value: f, child: Text(f.label)),
                           ],
                           onChanged: (f) {
                             if (f != null) provider.setFilter(f);
@@ -180,7 +173,7 @@ class _ShiftViewState extends State<ShiftView> {
               provider.error!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Inter_Medium',
+                fontFamily: FontFamily.poppinsMedium,
                 fontSize: 13,
                 color: AppColors.danger,
               ),
@@ -190,7 +183,7 @@ class _ShiftViewState extends State<ShiftView> {
               child: const Text(
                 'Retry',
                 style: TextStyle(
-                  fontFamily: 'Inter_SemiBold',
+                  fontFamily: FontFamily.poppinsSemiBold,
                   color: AppColors.appColor,
                 ),
               ),
@@ -201,7 +194,7 @@ class _ShiftViewState extends State<ShiftView> {
               'No shifts found',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'Inter_Medium',
+                fontFamily: FontFamily.poppinsMedium,
                 fontSize: 14,
                 color: AppColors.textGrey,
               ),
@@ -223,7 +216,8 @@ class _ShiftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timing = '${parseTime(shift.startTime).format(context)} – '
+    final timing =
+        '${parseTime(shift.startTime).format(context)} – '
         '${parseTime(shift.endTime).format(context)}'
         '${shift.isNightShift ? ' (next day)' : ''}';
 
@@ -249,7 +243,7 @@ class _ShiftCard extends StatelessWidget {
                 child: Text(
                   '${shift.name} (${shift.code})',
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 15,
                     color: Color(0xFF1F2A30),
                   ),
@@ -298,7 +292,7 @@ class _ShiftCard extends StatelessWidget {
     child: Text(
       text,
       style: TextStyle(
-        fontFamily: 'Inter_SemiBold',
+        fontFamily: FontFamily.poppinsSemiBold,
         fontSize: 11,
         color: color,
       ),
@@ -312,7 +306,7 @@ class _ShiftCard extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 12,
             color: AppColors.textGrey,
           ),
@@ -323,7 +317,7 @@ class _ShiftCard extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: const TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 12,
               color: Color(0xFF1F2A30),
             ),

@@ -9,6 +9,7 @@ import 'package:trackora/core/widgets/common_textfild.dart';
 import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
 
 import '../../../core/widgets/workforce_app_bar.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class MyProfileView extends StatefulWidget {
   const MyProfileView({super.key});
@@ -41,42 +42,69 @@ class _MyProfileViewState extends State<MyProfileView> {
           ? const AppLoaderOverlay()
           : p.profile == null
           ? Center(
-        child: TextButton(
-          onPressed: p.getProfile,
-          child: const Text('Could not load profile. Tap to retry'),
-        ),
-      )
+              child: TextButton(
+                onPressed: p.getProfile,
+                child: const Text('Could not load profile. Tap to retry'),
+              ),
+            )
           : SingleChildScrollView(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _header(p),
-            const SizedBox(height: 20),
-            _row(_field('Title', p.titleController),
-                _field('First name', p.firstNameController)),
-            _row(_field('Middle name', p.middleNameController),
-                _field('Last name', p.lastNameController)),
-            _row(_field('Nick name', p.nickNameController),
-                _field('Full name', p.fullNameController)),
-            _row(_date(p, 'Date of birth', p.dobController), _gender(p)),
-            _field('Email', p.emailController, type: TextInputType.emailAddress),
-            _row(_field('Mobile', p.mobileController, type: TextInputType.phone),
-                _field('Alternate mobile', p.alternateMobileController, type: TextInputType.phone)),
-            _row(_field('Punch code', p.punchCodeController),
-                _field('Notice period (days)', p.noticePeriodController, type: TextInputType.number)),
-            _row(_date(p, 'Confirmation date', p.confirmationDateController),
-                _field('Designation', p.designationController)),
-            _field('Reporting manager', p.reportingManagerController),
-            _field('Work type', p.workTypeController),
-            const SizedBox(height: 10),
-            _saveButton(p),
-          ],
-        ),
-      ),
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _header(p),
+                  const SizedBox(height: 20),
+                  _row(
+                    _field('Title', p.titleController),
+                    _field('First name', p.firstNameController),
+                  ),
+                  _row(
+                    _field('Middle name', p.middleNameController),
+                    _field('Last name', p.lastNameController),
+                  ),
+                  _row(
+                    _field('Nick name', p.nickNameController),
+                    _field('Full name', p.fullNameController),
+                  ),
+                  _row(_date(p, 'Date of birth', p.dobController), _gender(p)),
+                  _field(
+                    'Email',
+                    p.emailController,
+                    type: TextInputType.emailAddress,
+                  ),
+                  _row(
+                    _field(
+                      'Mobile',
+                      p.mobileController,
+                      type: TextInputType.phone,
+                    ),
+                    _field(
+                      'Alternate mobile',
+                      p.alternateMobileController,
+                      type: TextInputType.phone,
+                    ),
+                  ),
+                  _row(
+                    _field('Punch code', p.punchCodeController),
+                    _field(
+                      'Notice period (days)',
+                      p.noticePeriodController,
+                      type: TextInputType.number,
+                    ),
+                  ),
+                  _row(
+                    _date(p, 'Confirmation date', p.confirmationDateController),
+                    _field('Designation', p.designationController),
+                  ),
+                  _field('Reporting manager', p.reportingManagerController),
+                  _field('Work type', p.workTypeController),
+                  const SizedBox(height: 10),
+                  _saveButton(p),
+                ],
+              ),
+            ),
     );
   }
-
 
   Widget _header(SettingProvider p) {
     final data = p.profile!;
@@ -103,10 +131,7 @@ class _MyProfileViewState extends State<MyProfileView> {
     Widget photo = initial;
 
     if (p.newAvatarPath != null) {
-      photo = Image.file(
-        File(p.newAvatarPath!),
-        fit: BoxFit.cover,
-      );
+      photo = Image.file(File(p.newAvatarPath!), fit: BoxFit.cover);
     } else if (avatar != null) {
       photo = Image.network(
         avatar,
@@ -200,9 +225,7 @@ class _MyProfileViewState extends State<MyProfileView> {
                 const SizedBox(height: 7),
 
                 InkWell(
-                  onTap: p.isProfileSaving
-                      ? null
-                      : p.markAvatarRemoved,
+                  onTap: p.isProfileSaving ? null : p.markAvatarRemoved,
                   borderRadius: BorderRadius.circular(9),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -234,7 +257,6 @@ class _MyProfileViewState extends State<MyProfileView> {
     );
   }
 
-
   Widget _row(Widget left, Widget right) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -265,9 +287,14 @@ class _MyProfileViewState extends State<MyProfileView> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontFamily: 'Inter_SemiBold', color: AppColors.textGrey, fontSize: 12)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: FontFamily.poppinsSemiBold,
+            color: AppColors.textGrey,
+            fontSize: 12,
+          ),
+        ),
         const SizedBox(height: 7),
         child,
       ],
@@ -275,10 +302,10 @@ class _MyProfileViewState extends State<MyProfileView> {
   );
 
   Widget _field(
-      String label,
-      TextEditingController controller, {
-        TextInputType type = TextInputType.text,
-      }) => _labelled(
+    String label,
+    TextEditingController controller, {
+    TextInputType type = TextInputType.text,
+  }) => _labelled(
     label,
     CommonTextField(
       controller: controller,
@@ -290,7 +317,11 @@ class _MyProfileViewState extends State<MyProfileView> {
     ),
   );
 
-  Widget _date(SettingProvider p, String label, TextEditingController controller) {
+  Widget _date(
+    SettingProvider p,
+    String label,
+    TextEditingController controller,
+  ) {
     final date = DateTime.tryParse(controller.text);
     final text = date == null
         ? 'dd/mm/yyyy'
@@ -309,7 +340,9 @@ class _MyProfileViewState extends State<MyProfileView> {
           if (picked != null && mounted) p.setDate(controller, picked);
         },
         child: InputDecorator(
-          decoration: _decoration(icon: const Icon(Icons.calendar_today, size: 16)),
+          decoration: _decoration(
+            icon: const Icon(Icons.calendar_today, size: 16),
+          ),
           child: Text(text, style: const TextStyle(fontSize: 14)),
         ),
       ),
@@ -318,7 +351,12 @@ class _MyProfileViewState extends State<MyProfileView> {
 
   Widget _gender(SettingProvider p) {
     // Keep an unexpected server value in the list so the dropdown never crashes.
-    final options = {'male', 'female', 'other', if (p.gender != null) p.gender!};
+    final options = {
+      'male',
+      'female',
+      'other',
+      if (p.gender != null) p.gender!,
+    };
     return _labelled(
       'Gender',
       DropdownButtonFormField<String>(
@@ -339,15 +377,15 @@ class _MyProfileViewState extends State<MyProfileView> {
       onPressed: p.isProfileSaving
           ? null
           : () async {
-        final success = await p.updateProfile();
-        Fluttertoast.showToast(
-          msg: success
-              ? 'Updated successfully'
-              : p.errorMessage ?? 'Failed to update profile',
-          backgroundColor: success ? AppColors.appColor : Colors.red,
-          textColor: Colors.white,
-        );
-      },
+              final success = await p.updateProfile();
+              Fluttertoast.showToast(
+                msg: success
+                    ? 'Updated successfully'
+                    : p.errorMessage ?? 'Failed to update profile',
+                backgroundColor: success ? AppColors.appColor : Colors.red,
+                textColor: Colors.white,
+              );
+            },
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.appColor,
         foregroundColor: Colors.white,

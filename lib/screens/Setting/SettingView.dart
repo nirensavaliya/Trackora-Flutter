@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
@@ -9,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/routes.dart';
 import '../../core/widgets/workforce_app_bar.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class SettingView extends StatelessWidget {
   const SettingView({super.key});
@@ -45,7 +45,8 @@ class SettingView extends StatelessWidget {
                     CommonSettingTile(
                       icon: Icons.people_alt_outlined,
                       title: 'Personal',
-                      subtitle: 'View and manage your employees and Personal details',
+                      subtitle:
+                          'View and manage your employees and Personal details',
                       onTap: () {
                         Navigator.pushNamed(context, AppRoutes.personalProfile);
                       },
@@ -71,7 +72,10 @@ class SettingView extends StatelessWidget {
                       title: 'Emergency Contact',
                       subtitle: 'Add and manage emergency contact details',
                       onTap: () {
-                        Navigator.pushNamed(context, AppRoutes.emergencyContact);
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.emergencyContact,
+                        );
                       },
                     ),
                     CommonSettingTile(
@@ -101,7 +105,8 @@ class SettingView extends StatelessWidget {
                     CommonSettingTile(
                       icon: Icons.people_outline_rounded,
                       title: 'Relatives Details',
-                      subtitle: 'Add and manage your relatives and their details',
+                      subtitle:
+                          'Add and manage your relatives and their details',
                       onTap: () {
                         Navigator.pushNamed(context, AppRoutes.relatives);
                       },
@@ -127,11 +132,9 @@ class SettingView extends StatelessWidget {
                       icon: Icons.description_outlined,
                       title: 'Terms & Conditions',
                       subtitle: 'Read the terms for using Trackora',
-                      onTap: () => _openLink(
-                        'https://trackora.gelaiinfotech.com/terms',
-                      ),
+                      onTap: () =>
+                          _openLink('https://trackora.gelaiinfotech.com/terms'),
                     ),
-
                   ],
                 ),
               ),
@@ -151,7 +154,6 @@ class SettingView extends StatelessWidget {
       textColor: Colors.white,
     );
   }
-
 }
 
 class CommonSettingTile extends StatelessWidget {
@@ -178,16 +180,11 @@ class CommonSettingTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: AppColors.textGrey.withValues(alpha: 0.12),
-        ),
+        side: BorderSide(color: AppColors.textGrey.withValues(alpha: 0.12)),
       ),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 15,
-          vertical: 0,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
         leading: Container(
           height: 44,
           width: 44,
@@ -195,15 +192,12 @@ class CommonSettingTile extends StatelessWidget {
             color: AppColors.appColor.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: AppColors.appColor,
-            size: 23,
-          ),
+          child: Icon(icon, color: AppColors.appColor, size: 23),
         ),
         title: Text(
           title,
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 14,
             fontWeight: FontWeight.w800,
             color: const Color(0xFF1F2A30),
@@ -211,7 +205,8 @@ class CommonSettingTile extends StatelessWidget {
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 11,
             color: Colors.grey,
           ),

@@ -12,7 +12,6 @@ class ChangePasswordProvider extends ChangeNotifier {
   final confirmPasswordController = TextEditingController();
   String get token => GetStorageData.readString(GetStorageData.token) ?? '';
 
-
   bool obscureCurrent = true;
   bool obscureNew = true;
   bool obscureConfirm = true;
@@ -86,9 +85,8 @@ class ChangePasswordProvider extends ChangeNotifier {
         data: {
           'currentPassword': currentPasswordController.text,
           'newPassword': newPasswordController.text,
-        },headers: {
-        'Authorization': 'Bearer $token',
-      },
+        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
       final body = response.data;

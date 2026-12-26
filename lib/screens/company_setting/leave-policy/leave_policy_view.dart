@@ -8,6 +8,7 @@ import '../../../core/widgets/leave_policy_dialog.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/leave_type_setting_model.dart';
 import '../providers/leave_policy_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class LeavePolicyView extends StatefulWidget {
   const LeavePolicyView({super.key});
@@ -43,10 +44,8 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => LeaveTypeFormDialog(
-        provider: provider,
-        isEdit: type != null,
-      ),
+      builder: (_) =>
+          LeaveTypeFormDialog(provider: provider, isEdit: type != null),
     );
     if (saved == true) {
       Fluttertoast.showToast(
@@ -58,9 +57,9 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
   }
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: color),
-      );
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: color),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +81,7 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'New leave type',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
       body: Stack(
@@ -95,14 +94,14 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
                   controller: _searchController,
                   onChanged: provider.search,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Medium',
+                    fontFamily: FontFamily.poppinsMedium,
                     fontSize: 14,
                     color: Color(0xFF1F2A30),
                   ),
                   decoration: InputDecoration(
                     hintText: 'Search leave types',
                     hintStyle: const TextStyle(
-                      fontFamily: 'Inter_Regular',
+                      fontFamily: FontFamily.poppinsRegular,
                       fontSize: 14,
                       color: AppColors.textGrey,
                     ),
@@ -134,16 +133,13 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
                       isExpanded: true,
                       dropdownColor: Colors.white,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Medium',
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 14,
                         color: Color(0xFF1F2A30),
                       ),
                       items: [
                         for (final f in LeaveStatusFilter.values)
-                          DropdownMenuItem(
-                            value: f,
-                            child: Text(f.label),
-                          ),
+                          DropdownMenuItem(value: f, child: Text(f.label)),
                       ],
                       onChanged: (f) {
                         if (f != null) provider.setFilter(f);
@@ -158,7 +154,7 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
                   'Accrual, sandwich, carry-forward and encashment live on the '
                   'leave type. Balances are the sum of the ledger.',
                   style: TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 11,
                     color: AppColors.textGrey,
                   ),
@@ -179,7 +175,7 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
                           provider.error!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Inter_Medium',
+                            fontFamily: FontFamily.poppinsMedium,
                             fontSize: 13,
                             color: AppColors.danger,
                           ),
@@ -189,7 +185,7 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
                           child: const Text(
                             'Retry',
                             style: TextStyle(
-                              fontFamily: 'Inter_SemiBold',
+                              fontFamily: FontFamily.poppinsSemiBold,
                               color: AppColors.appColor,
                             ),
                           ),
@@ -201,7 +197,7 @@ class _LeavePolicyViewState extends State<LeavePolicyView> {
                             'No leave types found',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontFamily: 'Inter_Medium',
+                              fontFamily: FontFamily.poppinsMedium,
                               fontSize: 14,
                               color: AppColors.textGrey,
                             ),
@@ -250,7 +246,7 @@ class _LeaveTypeCard extends StatelessWidget {
                 child: Text(
                   '${type.code} — ${type.name}',
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 15,
                     color: Color(0xFF1F2A30),
                   ),
@@ -284,49 +280,49 @@ class _LeaveTypeCard extends StatelessWidget {
   }
 
   Widget _badge(String text, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontFamily: 'Inter_SemiBold',
-            fontSize: 11,
-            color: color,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontFamily: FontFamily.poppinsSemiBold,
+        fontSize: 11,
+        color: color,
+      ),
+    ),
+  );
 
   Widget _info(String label, String value) => Padding(
-        padding: const EdgeInsets.only(top: 6, right: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 80,
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontFamily: 'Inter_Regular',
-                  fontSize: 12,
-                  color: AppColors.textGrey,
-                ),
-              ),
+    padding: const EdgeInsets.only(top: 6, right: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 80,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontFamily: FontFamily.poppinsRegular,
+              fontSize: 12,
+              color: AppColors.textGrey,
             ),
-            Expanded(
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: const TextStyle(
-                  fontFamily: 'Inter_SemiBold',
-                  fontSize: 12,
-                  color: Color(0xFF1F2A30),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      );
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
+              fontSize: 12,
+              color: Color(0xFF1F2A30),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

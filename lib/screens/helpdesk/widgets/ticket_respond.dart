@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/helpdesk_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class TicketRespond extends StatefulWidget {
   const TicketRespond({
@@ -93,7 +94,10 @@ class _TicketRespondState extends State<TicketRespond> {
       ),
       child: Text(
         label,
-        style: const TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 12),
+        style: const TextStyle(
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 12,
+        ),
       ),
     );
   }

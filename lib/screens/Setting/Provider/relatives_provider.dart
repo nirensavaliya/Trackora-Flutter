@@ -15,10 +15,7 @@ class RelativeProvider extends ChangeNotifier {
   Map<String, String> get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) throw Exception('Please login again');
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   String _clean(Object e) => e.toString().replaceFirst('Exception: ', '');
@@ -26,7 +23,9 @@ class RelativeProvider extends ChangeNotifier {
   void _check(dynamic response, String fallback) {
     final code = response.statusCode ?? 0;
     final body = response.data;
-    if (code < 200 || code >= 300 || (body is Map && body['success'] == false)) {
+    if (code < 200 ||
+        code >= 300 ||
+        (body is Map && body['success'] == false)) {
       final message = body is Map ? body['message']?.toString() ?? '' : '';
       throw Exception(message.isEmpty ? fallback : message);
     }
@@ -69,15 +68,15 @@ class RelativeProvider extends ChangeNotifier {
     try {
       final response = relative.id.isEmpty
           ? await ApiService().postRequest(
-        ApiConstants.relativeDetails,
-        data: relative.toJson(),
-        headers: _headers,
-      )
+              ApiConstants.relativeDetails,
+              data: relative.toJson(),
+              headers: _headers,
+            )
           : await ApiService().patchRequest(
-        ApiConstants.relativeDetail(relative.id),
-        data: relative.toJson(),
-        headers: _headers,
-      );
+              ApiConstants.relativeDetail(relative.id),
+              data: relative.toJson(),
+              headers: _headers,
+            );
       _check(response, 'Unable to save relative');
       try {
         await _fetch();

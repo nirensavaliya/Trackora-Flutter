@@ -8,6 +8,7 @@ import '../../../core/widgets/payroll_component_dialog.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/payroll_componet_model.dart';
 import '../providers/payroll_setting_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class PayrollSettingView extends StatefulWidget {
   const PayrollSettingView({super.key});
@@ -43,10 +44,8 @@ class _PayrollSettingViewState extends State<PayrollSettingView> {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => PayrollComponentDialog(
-        provider: provider,
-        isEdit: component != null,
-      ),
+      builder: (_) =>
+          PayrollComponentDialog(provider: provider, isEdit: component != null),
     );
     if (saved == true) {
       _toast(component == null ? 'Component added' : 'Component updated');
@@ -81,7 +80,7 @@ class _PayrollSettingViewState extends State<PayrollSettingView> {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'Add component',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
       body: Stack(
@@ -102,7 +101,7 @@ class _PayrollSettingViewState extends State<PayrollSettingView> {
                       provider.error!,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Medium',
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 13,
                         color: AppColors.danger,
                       ),
@@ -115,7 +114,7 @@ class _PayrollSettingViewState extends State<PayrollSettingView> {
                         'No payroll components found',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontFamily: 'Inter_Medium',
+                          fontFamily: FontFamily.poppinsMedium,
                           fontSize: 14,
                           color: AppColors.textGrey,
                         ),
@@ -152,7 +151,7 @@ class _PayrollSettingViewState extends State<PayrollSettingView> {
       child: const Text(
         'Retry',
         style: TextStyle(
-          fontFamily: 'Inter_SemiBold',
+          fontFamily: FontFamily.poppinsSemiBold,
           color: AppColors.appColor,
         ),
       ),
@@ -188,7 +187,7 @@ class _ComponentCard extends StatelessWidget {
                     Text(
                       component.name,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Bold',
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 15,
                         color: Color(0xFF1F2A30),
                       ),
@@ -197,7 +196,7 @@ class _ComponentCard extends StatelessWidget {
                     Text(
                       component.code,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Medium',
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 12,
                         color: AppColors.textGrey,
                       ),
@@ -237,7 +236,7 @@ class _ComponentCard extends StatelessWidget {
           child: Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 12,
               color: AppColors.textGrey,
             ),
@@ -248,7 +247,7 @@ class _ComponentCard extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: const TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 12,
               color: Color(0xFF1F2A30),
             ),

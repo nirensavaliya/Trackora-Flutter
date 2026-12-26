@@ -9,6 +9,7 @@ import 'package:trackora/core/widgets/common_textfild.dart';
 import 'package:trackora/screens/CRM/Contact/Provider/contact_provider.dart';
 
 import '../../../core/widgets/workforce_app_bar.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class ContactView extends StatefulWidget {
   const ContactView({super.key});
@@ -26,13 +27,13 @@ class _ContactViewState extends State<ContactView> {
       appBar: WorkforceAppBar(
         title: 'Contact',
         actionLabel: 'New Contact',
-        onTap:    () {
+        onTap: () {
           final provider = context.read<ContactProvider>();
 
           provider.resetContactForm();
 
           _showContactDialog(context, provider);
-          } ,
+        },
       ),
       body: Consumer<ContactProvider>(
         builder: (context, provider, child) {
@@ -48,7 +49,7 @@ class _ContactViewState extends State<ContactView> {
                     child: Text(
                       'CONTACTS DIRECTORY (${contacts.length})',
                       style: const TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 12,
                         letterSpacing: 0.6,
                         color: Color(0xFF94A3B8),
@@ -58,17 +59,17 @@ class _ContactViewState extends State<ContactView> {
                   Expanded(
                     child: contacts.isEmpty
                         ? provider.isLoading
-                            ? const SizedBox.shrink()
-                            : const Center(
-                                child: Text(
-                                  'No contacts found',
-                                  style: TextStyle(
-                                    fontFamily: 'Inter_Medium',
-                                    fontSize: 15,
-                                    color: Color(0xff718080),
+                              ? const SizedBox.shrink()
+                              : const Center(
+                                  child: Text(
+                                    'No contacts found',
+                                    style: TextStyle(
+                                      fontFamily: FontFamily.poppinsMedium,
+                                      fontSize: 15,
+                                      color: Color(0xff718080),
+                                    ),
                                   ),
-                                ),
-                              )
+                                )
                         : ListView.builder(
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 30),
                             itemCount: contacts.length,
@@ -228,7 +229,8 @@ class _ContactViewState extends State<ContactView> {
                               );
                             } else {
                               Fluttertoast.showToast(
-                                msg: provider.errorMessage ??
+                                msg:
+                                    provider.errorMessage ??
                                     (isEdit
                                         ? 'Unable to update contact'
                                         : 'Unable to create contact'),
@@ -284,7 +286,7 @@ class _ContactViewState extends State<ContactView> {
                 child: Text(
                   _initial(contact.name),
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 18,
                     color: Color(0xFF1F6B63),
                   ),
@@ -300,7 +302,7 @@ class _ContactViewState extends State<ContactView> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Bold',
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 16,
                         color: Color(0xff111827),
                       ),
@@ -312,7 +314,7 @@ class _ContactViewState extends State<ContactView> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           fontSize: 13,
                           color: Color(0xFF94A3B8),
                         ),
@@ -330,11 +332,7 @@ class _ContactViewState extends State<ContactView> {
                 onTap: provider.isUpdatingContact
                     ? null
                     : () {
-                        _showContactDialog(
-                          context,
-                          provider,
-                          contact: contact,
-                        );
+                        _showContactDialog(context, provider, contact: contact);
                       },
               ),
               const SizedBox(width: 8),
@@ -352,22 +350,13 @@ class _ContactViewState extends State<ContactView> {
             ],
           ),
           const SizedBox(height: 14),
-          _contactLine(
-            icon: Icons.email_outlined,
-            value: contact.email,
-          ),
+          _contactLine(icon: Icons.email_outlined, value: contact.email),
           const SizedBox(height: 8),
-          _contactLine(
-            icon: Icons.phone_outlined,
-            value: contact.phone,
-          ),
+          _contactLine(icon: Icons.phone_outlined, value: contact.phone),
           if (contact.notes != null &&
               contact.notes.toString().trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            _contactLine(
-              icon: Icons.notes_rounded,
-              value: contact.notes,
-            ),
+            _contactLine(icon: Icons.notes_rounded, value: contact.notes),
           ],
         ],
       ),
@@ -395,16 +384,17 @@ class _ContactViewState extends State<ContactView> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: border),
           ),
-          child: Icon(icon, size: 18, color: onTap == null ? color.withValues(alpha: 0.4) : color),
+          child: Icon(
+            icon,
+            size: 18,
+            color: onTap == null ? color.withValues(alpha: 0.4) : color,
+          ),
         ),
       ),
     );
   }
 
-  Widget _contactLine({
-    required IconData icon,
-    required String? value,
-  }) {
+  Widget _contactLine({required IconData icon, required String? value}) {
     final text = value == null || value.trim().isEmpty ? '—' : value;
     return Row(
       children: [
@@ -416,7 +406,7 @@ class _ContactViewState extends State<ContactView> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Inter_Medium',
+              fontFamily: FontFamily.poppinsMedium,
               fontSize: 13,
               color: Color(0xFF64748B),
             ),

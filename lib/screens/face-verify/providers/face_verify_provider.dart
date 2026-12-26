@@ -11,13 +11,7 @@ import 'package:trackora/core/storage/local_storage.dart';
 import '../../../core/face/face_services.dart';
 import '../../../core/utills/punch_location.dart';
 
-enum FaceVerifyPhase {
-  scanning,
-  capturing,
-  verifying,
-  success,
-  failed,
-}
+enum FaceVerifyPhase { scanning, capturing, verifying, success, failed }
 
 class FaceVerifyProvider extends ChangeNotifier {
   FaceVerifyProvider() {
@@ -55,8 +49,7 @@ class FaceVerifyProvider extends ChangeNotifier {
   String get activeDirection => tracker.activeDirection;
 
   bool get isBusy =>
-      phase == FaceVerifyPhase.capturing ||
-      phase == FaceVerifyPhase.verifying;
+      phase == FaceVerifyPhase.capturing || phase == FaceVerifyPhase.verifying;
 
   bool get showScore =>
       (phase == FaceVerifyPhase.success || phase == FaceVerifyPhase.failed) &&
@@ -76,10 +69,12 @@ class FaceVerifyProvider extends ChangeNotifier {
     if (GetStorageData.readBool(GetStorageData.faceRegistered) != true) {
       return false;
     }
-    final registeredFor =
-        GetStorageData.readString(GetStorageData.faceRegisteredUserId)?.toString();
-    final currentUser =
-        GetStorageData.readString(GetStorageData.userId)?.toString();
+    final registeredFor = GetStorageData.readString(
+      GetStorageData.faceRegisteredUserId,
+    )?.toString();
+    final currentUser = GetStorageData.readString(
+      GetStorageData.userId,
+    )?.toString();
     return registeredFor != null &&
         registeredFor.isNotEmpty &&
         registeredFor == currentUser;
@@ -111,10 +106,10 @@ class FaceVerifyProvider extends ChangeNotifier {
     title = !tracker.centerLocked
         ? 'Look CENTER'
         : tracker.needsBlink
-         ? 'Blink once'
-         :tracker.activeDirection == 'DONE'
-            ? 'Keep moving slowly'
-            : 'Look ${tracker.activeDirection}';
+        ? 'Blink once'
+        : tracker.activeDirection == 'DONE'
+        ? 'Keep moving slowly'
+        : 'Look ${tracker.activeDirection}';
     notifyListeners();
 
     if (!wasComplete && tracker.isComplete) {
@@ -140,10 +135,12 @@ class FaceVerifyProvider extends ChangeNotifier {
     notifyListeners();
 
     if (live.isEmpty) {
-      fail(facePipeline.lastSpoofRejected
-          ? 'Please look straight at the camera in good light.\n'
-          'Photos or screens are not allowed.'
-          : 'Could not capture face — try again');
+      fail(
+        facePipeline.lastSpoofRejected
+            ? 'Please look straight at the camera in good light.\n'
+                  'Photos or screens are not allowed.'
+            : 'Could not capture face — try again',
+      );
       return false;
     }
 
@@ -202,8 +199,10 @@ class FaceVerifyProvider extends ChangeNotifier {
       phase = FaceVerifyPhase.failed;
       title = 'Match failed';
       subtitle =
-      "This face doesn’t match the registered face. Punch in only with your own face.";
-      print('Match_failed(${matchPercent.toStringAsFixed(1)}%, dist_${matchDistance.toStringAsFixed(3)})');
+          "This face doesn’t match the registered face. Punch in only with your own face.";
+      print(
+        'Match_failed(${matchPercent.toStringAsFixed(1)}%, dist_${matchDistance.toStringAsFixed(3)})',
+      );
       // subtitle =
       //     'Match failed (${matchPercent.toStringAsFixed(1)}%, dist ${matchDistance.toStringAsFixed(3)}).\n'
       //     'Need ≥ ${FaceConstants.matchPercentThreshold.toStringAsFixed(0)}% '
@@ -250,8 +249,9 @@ class FaceVerifyProvider extends ChangeNotifier {
 
       if (body is Map && body['success'] == true) {
         await GetStorageData.saveBool(GetStorageData.faceRegistered, true);
-        final userId =
-            GetStorageData.readString(GetStorageData.userId)?.toString();
+        final userId = GetStorageData.readString(
+          GetStorageData.userId,
+        )?.toString();
         if (userId != null && userId.isNotEmpty) {
           await GetStorageData.saveString(
             GetStorageData.faceRegisteredUserId,
@@ -299,8 +299,10 @@ class FaceVerifyProvider extends ChangeNotifier {
         'source': 'MOBILE',
         'embedding': embedding,
       };
-      print('PUNCH IN REQUEST: lat=${location.lat} lng=${location.lng} '
-          'embedding.length=${embedding.length}');
+      print(
+        'PUNCH IN REQUEST: lat=${location.lat} lng=${location.lng} '
+        'embedding.length=${embedding.length}',
+      );
 
       final response = await ApiService().postRequest(
         ApiConstants.punchIn,
@@ -316,8 +318,7 @@ class FaceVerifyProvider extends ChangeNotifier {
         final data = body['data'] is Map
             ? Map<String, dynamic>.from(body['data'] as Map)
             : <String, dynamic>{};
-        checkInFaceScore =
-            double.tryParse('${data['checkInFaceScore']}') ?? 0;
+        checkInFaceScore = double.tryParse('${data['checkInFaceScore']}') ?? 0;
         print('PUNCH IN checkInFaceScore: $checkInFaceScore');
         if (checkInFaceScore > 0) {
           matchPercent = checkInFaceScore <= 1
@@ -368,8 +369,10 @@ class FaceVerifyProvider extends ChangeNotifier {
         'source': 'MOBILE',
         'embedding': embedding,
       };
-      print('PUNCH OUT REQUEST: lat=$location.lat lng=$location.lng '
-          'embedding.length=${embedding.length}');
+      print(
+        'PUNCH OUT REQUEST: lat=$location.lat lng=$location.lng '
+        'embedding.length=${embedding.length}',
+      );
 
       final response = await ApiService().postRequest(
         ApiConstants.punchOut,

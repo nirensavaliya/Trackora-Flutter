@@ -4,6 +4,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 
 import '../../screens/company_setting/providers/shift_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 Color colourFromHex(String hex) {
   final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
@@ -24,43 +25,43 @@ TimeOfDay parseTime(String value) {
 }
 
 const _fieldStyle = TextStyle(
-  fontFamily: 'Inter_Medium',
+  fontFamily: FontFamily.poppinsMedium,
   fontSize: 14,
   color: Color(0xFF1F2A30),
 );
 
 InputDecoration _fieldDecoration() => InputDecoration(
-      isDense: true,
-      errorMaxLines: 2,
-      filled: true,
-      fillColor: const Color(0xFFF5F8F7),
-      errorStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 12,
-        color: AppColors.danger,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.appColor),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-    );
+  isDense: true,
+  errorMaxLines: 2,
+  filled: true,
+  fillColor: const Color(0xFFF5F8F7),
+  errorStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 12,
+    color: AppColors.danger,
+  ),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.appColor),
+  ),
+  errorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+);
 
 /// Kholne se pehle `provider.initForm(shift)` call hona chahiye.
 class ShiftFormDialog extends StatefulWidget {
@@ -150,7 +151,7 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
                     child: Text(
                       widget.isEdit ? 'Edit shift' : 'New shift',
                       style: const TextStyle(
-                        fontFamily: 'Inter_Bold',
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 18,
                         color: AppColors.appColor,
                       ),
@@ -192,7 +193,7 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
                       child: const Text(
                         'Cancel',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 14,
                         ),
                       ),
@@ -204,8 +205,9 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.appColor,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor:
-                            AppColors.appColor.withValues(alpha: 0.6),
+                        disabledBackgroundColor: AppColors.appColor.withValues(
+                          alpha: 0.6,
+                        ),
                         elevation: 0,
                         minimumSize: const Size.fromHeight(46),
                         shape: RoundedRectangleBorder(
@@ -225,7 +227,7 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
                           : const Text(
                               'Save',
                               style: TextStyle(
-                                fontFamily: 'Inter_SemiBold',
+                                fontFamily: FontFamily.poppinsSemiBold,
                                 fontSize: 14,
                               ),
                             ),
@@ -261,7 +263,10 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
           _labelled('Grace out (minutes)', _intField(_p.graceOutController)),
         ),
         _row(
-          _labelled('Half day after (hours)', _hoursField(_p.halfDayController)),
+          _labelled(
+            'Half day after (hours)',
+            _hoursField(_p.halfDayController),
+          ),
           _labelled(
             'Full day after (hours)',
             _hoursField(
@@ -292,7 +297,7 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
           'grace out. Half and full day are measured on the time between in '
           'and out.',
           style: TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 11,
             color: AppColors.textGrey,
           ),
@@ -302,34 +307,34 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
   }
 
   Widget _row(Widget left, Widget right) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: left),
-            const SizedBox(width: 12),
-            Expanded(child: right),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 12),
+        Expanded(child: right),
+      ],
+    ),
+  );
 
   Widget _labelled(String label, Widget field) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'Inter_SemiBold',
-              fontSize: 12,
-              color: Color(0xFF1F2A30),
-            ),
-          ),
-          const SizedBox(height: 5),
-          field,
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 12,
+          color: Color(0xFF1F2A30),
+        ),
+      ),
+      const SizedBox(height: 5),
+      field,
+    ],
+  );
 
   Widget _textField(TextEditingController controller, {bool caps = false}) {
     return TextFormField(
@@ -337,8 +342,9 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
       readOnly: _p.isSaving,
       style: _fieldStyle,
       textInputAction: TextInputAction.next,
-      textCapitalization:
-          caps ? TextCapitalization.characters : TextCapitalization.words,
+      textCapitalization: caps
+          ? TextCapitalization.characters
+          : TextCapitalization.words,
       decoration: _fieldDecoration(),
       validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null,
     );
@@ -419,7 +425,7 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
       title: Text(
         label,
         style: const TextStyle(
-          fontFamily: 'Inter_Medium',
+          fontFamily: FontFamily.poppinsMedium,
           fontSize: 13,
           color: Color(0xFF1F2A30),
         ),
@@ -476,7 +482,7 @@ class _ColourPickerDialogState extends State<_ColourPickerDialog> {
                   child: Text(
                     'Select colour',
                     style: TextStyle(
-                      fontFamily: 'Inter_Bold',
+                      fontFamily: FontFamily.poppinsBold,
                       fontSize: 18,
                       color: AppColors.appColor,
                     ),
@@ -505,7 +511,7 @@ class _ColourPickerDialogState extends State<_ColourPickerDialog> {
                       child: Text(
                         colourToHex(colour),
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 14,
                           color: colour.computeLuminance() > 0.5
                               ? Colors.black
@@ -574,7 +580,7 @@ class _ColourPickerDialogState extends State<_ColourPickerDialog> {
                             child: const Text(
                               'Cancel',
                               style: TextStyle(
-                                fontFamily: 'Inter_SemiBold',
+                                fontFamily: FontFamily.poppinsSemiBold,
                                 fontSize: 14,
                               ),
                             ),
@@ -596,7 +602,7 @@ class _ColourPickerDialogState extends State<_ColourPickerDialog> {
                             child: const Text(
                               'Select',
                               style: TextStyle(
-                                fontFamily: 'Inter_SemiBold',
+                                fontFamily: FontFamily.poppinsSemiBold,
                                 fontSize: 14,
                               ),
                             ),
@@ -626,7 +632,7 @@ class _ColourPickerDialogState extends State<_ColourPickerDialog> {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter_SemiBold',
+            fontFamily: FontFamily.poppinsSemiBold,
             fontSize: 12,
             color: Color(0xFF1F2A30),
           ),

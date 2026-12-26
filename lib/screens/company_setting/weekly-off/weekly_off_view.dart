@@ -8,6 +8,7 @@ import '../../../core/widgets/weekly_off_dialog.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/weekly_off_model.dart';
 import '../providers/weekly_off_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class WeeklyOffView extends StatefulWidget {
   const WeeklyOffView({super.key});
@@ -31,10 +32,8 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => WeeklyOffFormDialog(
-        provider: provider,
-        isEdit: pattern != null,
-      ),
+      builder: (_) =>
+          WeeklyOffFormDialog(provider: provider, isEdit: pattern != null),
     );
     if (saved == true) {
       _toast(pattern == null ? 'Pattern added' : 'Pattern updated');
@@ -51,7 +50,7 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
         title: const Text(
           'Delete pattern?',
           style: TextStyle(
-            fontFamily: 'Inter_Bold',
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 17,
             color: Color(0xFF1F2A30),
           ),
@@ -59,7 +58,7 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
         content: Text(
           '"${pattern.name}" will be deleted.',
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 14,
             color: Color(0xFF1F2A30),
           ),
@@ -70,7 +69,7 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
             child: const Text(
               'Cancel',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textGrey,
               ),
             ),
@@ -80,7 +79,7 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
             child: const Text(
               'Delete',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.danger,
               ),
             ),
@@ -125,7 +124,7 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'New pattern',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
       body: Stack(
@@ -143,7 +142,7 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
                     provider.error!,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: 'Inter_Medium',
+                      fontFamily: FontFamily.poppinsMedium,
                       fontSize: 13,
                       color: AppColors.danger,
                     ),
@@ -153,7 +152,7 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
                     child: const Text(
                       'Retry',
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         color: AppColors.appColor,
                       ),
                     ),
@@ -165,7 +164,7 @@ class _WeeklyOffViewState extends State<WeeklyOffView> {
                       'No weekly-off patterns found',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Inter_Medium',
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 14,
                         color: AppColors.textGrey,
                       ),
@@ -219,7 +218,7 @@ class _PatternCard extends StatelessWidget {
                 child: Text(
                   pattern.name,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 15,
                     color: Color(0xFF1F2A30),
                   ),
@@ -239,7 +238,7 @@ class _PatternCard extends StatelessWidget {
                   child: const Text(
                     'Default',
                     style: TextStyle(
-                      fontFamily: 'Inter_SemiBold',
+                      fontFamily: FontFamily.poppinsSemiBold,
                       fontSize: 11,
                       color: AppColors.appColor,
                     ),
@@ -272,27 +271,27 @@ class _PatternCard extends StatelessWidget {
   }
 
   Widget _info(String label, String value) => Padding(
-        padding: const EdgeInsets.only(top: 6, right: 6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Inter_Regular',
-                fontSize: 11,
-                color: AppColors.textGrey,
-              ),
-            ),
-            Text(
-              value,
-              style: const TextStyle(
-                fontFamily: 'Inter_SemiBold',
-                fontSize: 13,
-                color: Color(0xFF1F2A30),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.only(top: 6, right: 6),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: FontFamily.poppinsRegular,
+            fontSize: 11,
+            color: AppColors.textGrey,
+          ),
         ),
-      );
+        Text(
+          value,
+          style: const TextStyle(
+            fontFamily: FontFamily.poppinsSemiBold,
+            fontSize: 13,
+            color: Color(0xFF1F2A30),
+          ),
+        ),
+      ],
+    ),
+  );
 }

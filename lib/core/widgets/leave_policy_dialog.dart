@@ -4,9 +4,10 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 
 import '../../screens/company_setting/providers/leave_policy_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 const _fieldStyle = TextStyle(
-  fontFamily: 'Inter_Medium',
+  fontFamily: FontFamily.poppinsMedium,
   fontSize: 14,
   color: Color(0xFF1F2A30),
 );
@@ -80,7 +81,10 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
         canPop: !_p.isSaving,
         child: Dialog(
           backgroundColor: Colors.white,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -96,7 +100,7 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
                       child: Text(
                         widget.isEdit ? 'Edit leave type' : 'New leave type',
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 18,
                           color: AppColors.appColor,
                         ),
@@ -150,8 +154,11 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
         ),
         _row(
           _number('Annual quota', 'annualQuota'),
-          _number('Waiting days after join', 'waitingDaysAfterJoin',
-              whole: true),
+          _number(
+            'Waiting days after join',
+            'waitingDaysAfterJoin',
+            whole: true,
+          ),
         ),
         _row(
           _number('Notice days', 'noticeDays', whole: true),
@@ -159,9 +166,11 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
         ),
         _row(
           _number('Max days / request', 'maxPerRequest'),
-          _number('Attachment required after N days',
-              'documentRequiredAfterDays',
-              whole: true),
+          _number(
+            'Attachment required after N days',
+            'documentRequiredAfterDays',
+            whole: true,
+          ),
         ),
         _row(
           _number('Max negative balance', 'maxNegative'),
@@ -223,84 +232,79 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
   }
 
   Widget _row(Widget left, Widget right) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: left),
-            const SizedBox(width: 12),
-            Expanded(child: right),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 12),
+        Expanded(child: right),
+      ],
+    ),
+  );
 
   Widget _heading(String text) => Text(
-        text,
-        style: const TextStyle(
-          fontFamily: 'Inter_SemiBold',
-          fontSize: 12,
-          color: Color(0xFF1F2A30),
-        ),
-      );
+    text,
+    style: const TextStyle(
+      fontFamily: FontFamily.poppinsSemiBold,
+      fontSize: 12,
+      color: Color(0xFF1F2A30),
+    ),
+  );
 
   Widget _labelled(String label, Widget field) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 34),
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: _heading(label),
-            ),
-          ),
-          const SizedBox(height: 5),
-          field,
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 34),
+        child: Align(alignment: Alignment.bottomLeft, child: _heading(label)),
+      ),
+      const SizedBox(height: 5),
+      field,
+    ],
+  );
 
   InputDecoration get _decoration => InputDecoration(
-        isDense: true,
-        errorMaxLines: 2,
-        filled: true,
-        fillColor: const Color(0xFFF5F8F7),
-        errorStyle: const TextStyle(
-          fontFamily: 'Inter_Regular',
-          fontSize: 12,
-          color: AppColors.danger,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 13,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.appColor),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.danger),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.danger),
-        ),
-      );
+    isDense: true,
+    errorMaxLines: 2,
+    filled: true,
+    fillColor: const Color(0xFFF5F8F7),
+    errorStyle: const TextStyle(
+      fontFamily: FontFamily.poppinsRegular,
+      fontSize: 12,
+      color: AppColors.danger,
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: AppColors.appColor),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: AppColors.danger),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: AppColors.danger),
+    ),
+  );
 
   Widget _textField(TextEditingController controller, {bool caps = false}) {
     return TextFormField(
       controller: controller,
       readOnly: _p.isSaving,
       style: _fieldStyle,
-      textCapitalization:
-          caps ? TextCapitalization.characters : TextCapitalization.words,
+      textCapitalization: caps
+          ? TextCapitalization.characters
+          : TextCapitalization.words,
       decoration: _decoration,
       validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null,
     );
@@ -338,10 +342,7 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
   }) {
     return InputDecorator(
       decoration: _decoration.copyWith(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 2,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String?>(
@@ -377,7 +378,7 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
       title: Text(
         label,
         style: const TextStyle(
-          fontFamily: 'Inter_Medium',
+          fontFamily: FontFamily.poppinsMedium,
           fontSize: 13,
           color: Color(0xFF1F2A30),
         ),
@@ -393,8 +394,9 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed:
-                  _p.isSaving ? null : () => Navigator.pop(context, false),
+              onPressed: _p.isSaving
+                  ? null
+                  : () => Navigator.pop(context, false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.appColor,
                 side: const BorderSide(color: AppColors.appColor),
@@ -405,7 +407,10 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
               ),
               child: const Text(
                 'Cancel',
-                style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -415,8 +420,9 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.appColor,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                    AppColors.appColor.withValues(alpha: 0.6),
+                disabledBackgroundColor: AppColors.appColor.withValues(
+                  alpha: 0.6,
+                ),
                 elevation: 0,
                 minimumSize: const Size.fromHeight(46),
                 shape: RoundedRectangleBorder(
@@ -436,7 +442,7 @@ class _LeaveTypeFormDialogState extends State<LeaveTypeFormDialog> {
                   : const Text(
                       'Save',
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 14,
                       ),
                     ),

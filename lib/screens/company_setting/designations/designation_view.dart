@@ -7,6 +7,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/designation_model.dart';
 import '../providers/designation_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class DesignationView extends StatefulWidget {
   const DesignationView({super.key});
@@ -54,7 +55,7 @@ class _DesignationViewState extends State<DesignationView> {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'New designation',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
       body: Stack(
@@ -67,14 +68,14 @@ class _DesignationViewState extends State<DesignationView> {
                   controller: _searchController,
                   onChanged: provider.search,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Medium',
+                    fontFamily: FontFamily.poppinsMedium,
                     fontSize: 14,
                     color: Color(0xFF1F2A30),
                   ),
                   decoration: InputDecoration(
                     hintText: 'Search designations',
                     hintStyle: const TextStyle(
-                      fontFamily: 'Inter_Regular',
+                      fontFamily: FontFamily.poppinsRegular,
                       fontSize: 14,
                       color: AppColors.textGrey,
                     ),
@@ -108,9 +109,9 @@ class _DesignationViewState extends State<DesignationView> {
   }
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: color),
-      );
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: color),
+  );
 
   Widget _buildList(DesignationProvider provider) {
     final items = provider.items;
@@ -129,7 +130,7 @@ class _DesignationViewState extends State<DesignationView> {
               provider.error!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Inter_Medium',
+                fontFamily: FontFamily.poppinsMedium,
                 fontSize: 13,
                 color: AppColors.danger,
               ),
@@ -139,7 +140,7 @@ class _DesignationViewState extends State<DesignationView> {
               child: const Text(
                 'Retry',
                 style: TextStyle(
-                  fontFamily: 'Inter_SemiBold',
+                  fontFamily: FontFamily.poppinsSemiBold,
                   color: AppColors.appColor,
                 ),
               ),
@@ -150,7 +151,7 @@ class _DesignationViewState extends State<DesignationView> {
               'No designations found',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'Inter_Medium',
+                fontFamily: FontFamily.poppinsMedium,
                 fontSize: 14,
                 color: AppColors.textGrey,
               ),
@@ -190,7 +191,7 @@ class _DesignationViewState extends State<DesignationView> {
         title: const Text(
           'Delete designation?',
           style: TextStyle(
-            fontFamily: 'Inter_Bold',
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 17,
             color: Color(0xFF1F2A30),
           ),
@@ -198,7 +199,7 @@ class _DesignationViewState extends State<DesignationView> {
         content: Text(
           '"${item.name}" will be deleted.',
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 14,
             color: Color(0xFF1F2A30),
           ),
@@ -209,7 +210,7 @@ class _DesignationViewState extends State<DesignationView> {
             child: const Text(
               'Cancel',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textGrey,
               ),
             ),
@@ -219,7 +220,7 @@ class _DesignationViewState extends State<DesignationView> {
             child: const Text(
               'Delete',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.danger,
               ),
             ),
@@ -291,7 +292,7 @@ class _DesignationCard extends StatelessWidget {
                 Text(
                   item.name,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 14,
                     color: Color(0xFF1F2A30),
                   ),
@@ -300,7 +301,7 @@ class _DesignationCard extends StatelessWidget {
                 Text(
                   '${item.employeeCount} $people',
                   style: const TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 12,
                     color: AppColors.textGrey,
                   ),
@@ -425,15 +426,16 @@ class _DesignationDialogState extends State<_DesignationDialog> {
                       child: Text(
                         isRename ? 'Rename designation' : 'New designation',
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 18,
                           color: AppColors.appColor,
                         ),
                       ),
                     ),
                     IconButton(
-                      onPressed:
-                          _saving ? null : () => Navigator.pop(context, false),
+                      onPressed: _saving
+                          ? null
+                          : () => Navigator.pop(context, false),
                       icon: const Icon(Icons.close_rounded, size: 22),
                       color: AppColors.textGrey,
                     ),
@@ -447,7 +449,7 @@ class _DesignationDialogState extends State<_DesignationDialog> {
                       const Text(
                         'Name',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 12,
                           color: Color(0xFF1F2A30),
                         ),
@@ -461,23 +463,23 @@ class _DesignationDialogState extends State<_DesignationDialog> {
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _save(),
                         style: const TextStyle(
-                          fontFamily: 'Inter_Medium',
+                          fontFamily: FontFamily.poppinsMedium,
                           fontSize: 14,
                           color: Color(0xFF1F2A30),
                         ),
                         validator: (value) =>
                             (value == null || value.trim().isEmpty)
-                                ? 'Name is required'
-                                : null,
+                            ? 'Name is required'
+                            : null,
                         decoration: InputDecoration(
                           hintText: 'Enter designation name',
                           hintStyle: const TextStyle(
-                            fontFamily: 'Inter_Regular',
+                            fontFamily: FontFamily.poppinsRegular,
                             fontSize: 13,
                             color: AppColors.textGrey,
                           ),
                           errorStyle: const TextStyle(
-                            fontFamily: 'Inter_Regular',
+                            fontFamily: FontFamily.poppinsRegular,
                             fontSize: 12,
                             color: AppColors.danger,
                           ),
@@ -489,18 +491,21 @@ class _DesignationDialogState extends State<_DesignationDialog> {
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFE2E8E6)),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE2E8E6),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFE2E8E6)),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE2E8E6),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: AppColors.appColor),
+                            borderSide: const BorderSide(
+                              color: AppColors.appColor,
+                            ),
                           ),
                         ),
                       ),
@@ -525,7 +530,7 @@ class _DesignationDialogState extends State<_DesignationDialog> {
                               child: const Text(
                                 'Cancel',
                                 style: TextStyle(
-                                  fontFamily: 'Inter_SemiBold',
+                                  fontFamily: FontFamily.poppinsSemiBold,
                                   fontSize: 14,
                                 ),
                               ),
@@ -556,7 +561,7 @@ class _DesignationDialogState extends State<_DesignationDialog> {
                                   : const Text(
                                       'Save',
                                       style: TextStyle(
-                                        fontFamily: 'Inter_SemiBold',
+                                        fontFamily: FontFamily.poppinsSemiBold,
                                         fontSize: 14,
                                       ),
                                     ),

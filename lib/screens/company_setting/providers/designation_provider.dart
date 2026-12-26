@@ -6,7 +6,6 @@ import 'package:trackora/core/storage/local_storage.dart';
 
 import '../../../data/models/designation_model.dart';
 
-
 class DesignationProvider extends ChangeNotifier {
   String get token => GetStorageData.readString(GetStorageData.token) ?? '';
   Map<String, String> get _headers => {'Authorization': 'Bearer $token'};
@@ -122,9 +121,7 @@ class DesignationProvider extends ChangeNotifier {
   }
 
   void _sortAndNotify() {
-    _items.sort(
-          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-    );
+    _items.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     notifyListeners();
   }
 
@@ -145,7 +142,8 @@ class DesignationProvider extends ChangeNotifier {
   String? _serverMessage(dynamic body) {
     if (body is! Map) return null;
     final error = body['error'];
-    final message = body['message'] ?? (error is Map ? error['message'] : error);
+    final message =
+        body['message'] ?? (error is Map ? error['message'] : error);
     return message?.toString();
   }
 

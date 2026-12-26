@@ -71,7 +71,7 @@ class CommonTextField extends StatelessWidget {
           Text(
             title ?? '',
             style: TextStyle(
-              fontFamily: FontFamily.interBold,
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 16,
               color: Colors.black,
             ),
@@ -90,7 +90,7 @@ class CommonTextField extends StatelessWidget {
           style: TextStyle(
             color: AppColors.textDark,
             fontSize: fontSize ?? 16,
-            fontFamily: FontFamily.interRegular,
+            fontFamily: FontFamily.poppinsRegular,
             fontWeight: FontWeight.w400,
           ),
           maxLength: maxLength,
@@ -138,7 +138,7 @@ class CommonTextField extends StatelessWidget {
             hintStyle: TextStyle(
               color: Color(0xFF8F8F8F),
               fontSize: 14,
-              fontFamily: FontFamily.interRegular,
+              fontFamily: FontFamily.poppinsRegular,
               fontWeight: FontWeight.w400,
             ),
 

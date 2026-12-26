@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import 'package:trackora/core/constants/app_colors.dart';
@@ -12,6 +11,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/common_textfild.dart';
 import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 import '../../data/models/employee_model.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class EmployeeView extends StatelessWidget {
   const EmployeeView({super.key});
@@ -32,7 +32,10 @@ class EmployeeView extends StatelessWidget {
           Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 10,
+                ),
                 child: Container(
                   height: 60,
                   padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -46,7 +49,8 @@ class EmployeeView extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         'Create user time PF, tax, employee tax, overtime,\nbonus on/off set.',
-                        style: GoogleFonts.manrope(
+                        style: TextStyle(
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppColors.appColor,
@@ -59,17 +63,17 @@ class EmployeeView extends StatelessWidget {
               Expanded(
                 child: employees.isEmpty
                     ? employeeProvider.isLoading
-                        ? const SizedBox.shrink()
-                        : const Center(
-                            child: Text(
-                              'No employees found',
-                              style: TextStyle(
-                                fontFamily: 'Inter_Regular',
-                                color: AppColors.textGrey,
-                                fontSize: 14,
+                          ? const SizedBox.shrink()
+                          : const Center(
+                              child: Text(
+                                'No employees found',
+                                style: TextStyle(
+                                  fontFamily: FontFamily.poppinsRegular,
+                                  color: AppColors.textGrey,
+                                  fontSize: 14,
+                                ),
                               ),
-                            ),
-                          )
+                            )
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: employees.length,
@@ -177,14 +181,13 @@ class _EmployeeCard extends StatelessWidget {
                 height: 48,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isStaff
-                      ? AppColors.appColor
-                      : const Color(0xFFF3F4F6),
+                  color: isStaff ? AppColors.appColor : const Color(0xFFF3F4F6),
                   shape: BoxShape.circle,
                 ),
                 child: Text(
                   _initials(name),
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: isStaff ? Colors.white : const Color(0xFF374151),
@@ -203,7 +206,8 @@ class _EmployeeCard extends StatelessWidget {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.manrope(
+                            style: TextStyle(
+                              fontFamily: FontFamily.poppinsBold,
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF0F172A),
@@ -219,7 +223,8 @@ class _EmployeeCard extends StatelessWidget {
                       user?.email ?? '-',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 11,
                         fontWeight: FontWeight.w400,
                         color: const Color(0xFF64748B),
@@ -234,7 +239,8 @@ class _EmployeeCard extends StatelessWidget {
                 children: [
                   Text(
                     'CODE',
-                    style: GoogleFonts.manrope(
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.8,
@@ -244,7 +250,8 @@ class _EmployeeCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     employee.employeeCode ?? '-',
-                    style: GoogleFonts.manrope(
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsMedium,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: const Color(0xFF334155),
@@ -271,7 +278,8 @@ class _EmployeeCard extends StatelessWidget {
                     title: 'SALARY',
                     child: Text(
                       _formatSalary(employee.monthlySalary),
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: const Color(0xFF1E293B),
@@ -286,7 +294,8 @@ class _EmployeeCard extends StatelessWidget {
                     child: payrollChips.isEmpty
                         ? Text(
                             '—',
-                            style: GoogleFonts.manrope(
+                            style: TextStyle(
+                              fontFamily: FontFamily.poppinsBold,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF9CA3AF),
@@ -439,7 +448,8 @@ class _StatColumn extends StatelessWidget {
       children: [
         Text(
           title,
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
@@ -466,10 +476,7 @@ class _PayrollChips extends StatelessWidget {
     return Column(
       children: [
         _chipRow(first),
-        if (rest.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          _chipRow(rest),
-        ],
+        if (rest.isNotEmpty) ...[const SizedBox(height: 6), _chipRow(rest)],
       ],
     );
   }
@@ -506,7 +513,8 @@ class _RoleBadge extends StatelessWidget {
       ),
       child: Text(
         role,
-        style: GoogleFonts.manrope(
+        style: TextStyle(
+          fontFamily: FontFamily.poppinsBold,
           fontSize: 9,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.4,
@@ -533,7 +541,8 @@ class _InactivePill extends StatelessWidget {
       ),
       child: Text(
         'Inactive',
-        style: GoogleFonts.manrope(
+        style: TextStyle(
+          fontFamily: FontFamily.poppinsBold,
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: const Color(0xFFFF4D7A),
@@ -550,9 +559,12 @@ class _FaceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = registered ? const Color(0xFF16A37F) : const Color(0xFFF08A24);
-    final background =
-        registered ? const Color(0xFFE7F7F1) : const Color(0xFFFFF4E8);
+    final color = registered
+        ? const Color(0xFF16A37F)
+        : const Color(0xFFF08A24);
+    final background = registered
+        ? const Color(0xFFE7F7F1)
+        : const Color(0xFFFFF4E8);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -562,7 +574,8 @@ class _FaceBadge extends StatelessWidget {
       ),
       child: Text(
         registered ? 'Yes' : 'No',
-        style: GoogleFonts.manrope(
+        style: TextStyle(
+          fontFamily: FontFamily.poppinsBold,
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: color,
@@ -593,7 +606,8 @@ class _SmallBadge extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: GoogleFonts.manrope(
+        style: TextStyle(
+          fontFamily: FontFamily.poppinsBold,
           fontSize: 10,
           fontWeight: FontWeight.w700,
           color: color,
@@ -622,7 +636,11 @@ class _CardActionButton extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: GoogleFonts.manrope(fontSize: 13, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          fontFamily: FontFamily.poppinsBold,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -656,360 +674,350 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
       title: widget.isEdit ? 'Edit employee' : 'New user',
       child: DefaultTextStyle(
         style: const TextStyle(
-          fontFamily: 'Inter_Regular',
+          fontFamily: FontFamily.poppinsRegular,
           color: AppColors.textDark,
           fontSize: 13,
         ),
         child: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-                        _sectionHeader(
-                          icon: Icons.person_outline_rounded,
-                          title: 'Basic information',
-                          subtitle: 'Enter the employee account details',
-                        ),
-                        const SizedBox(height: 10),
-                        const AppDialogLabel('Name'),
-                        const SizedBox(height: 4),
-                        CommonTextField(
-                          controller: provider.nameController,
-                          hintText: 'Enter employee name',
-                          fontSize: 15,
-                          borderRadius: 13,
-                          textInputAction: TextInputAction.next,
-                          textInputType: TextInputType.text,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return "Name is required.";
-                            }
-                            return null;
-                          },
-                        ),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _sectionHeader(
+                  icon: Icons.person_outline_rounded,
+                  title: 'Basic information',
+                  subtitle: 'Enter the employee account details',
+                ),
+                const SizedBox(height: 10),
+                const AppDialogLabel('Name'),
+                const SizedBox(height: 4),
+                CommonTextField(
+                  controller: provider.nameController,
+                  hintText: 'Enter employee name',
+                  fontSize: 15,
+                  borderRadius: 13,
+                  textInputAction: TextInputAction.next,
+                  textInputType: TextInputType.text,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Name is required.";
+                    }
+                    return null;
+                  },
+                ),
 
-                        const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-                        const AppDialogLabel('Email'),
-                        const SizedBox(height: 4),
+                const AppDialogLabel('Email'),
+                const SizedBox(height: 4),
 
-                        CommonTextField(
-                          controller: provider.emailController,
-                          hintText: 'Enter email',
-                          fontSize: 15,
-                          borderRadius: 13,
-                          textInputType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return "Email is required.";
-                            }
-                            return null;
-                          },
-                        ),
+                CommonTextField(
+                  controller: provider.emailController,
+                  hintText: 'Enter email',
+                  fontSize: 15,
+                  borderRadius: 13,
+                  textInputType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Email is required.";
+                    }
+                    return null;
+                  },
+                ),
 
-                        const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-                        const AppDialogLabel('Password'),
-                        const SizedBox(height: 4),
+                const AppDialogLabel('Password'),
+                const SizedBox(height: 4),
 
-                        CommonTextField(
-                          controller: provider.passwordController,
-                          hintText: 'Enter password',
-                          fontSize: 15,
-                          borderRadius: 13,
-                          obscureText: provider.obscurePassword,
-                          textInputAction: TextInputAction.next,
-                          textInputType: TextInputType.text,
-                          suffix: TextButton(
-                            onPressed: () {
+                CommonTextField(
+                  controller: provider.passwordController,
+                  hintText: 'Enter password',
+                  fontSize: 15,
+                  borderRadius: 13,
+                  obscureText: provider.obscurePassword,
+                  textInputAction: TextInputAction.next,
+                  textInputType: TextInputType.text,
+                  suffix: TextButton(
+                    onPressed: () {
+                      setState(() {
+                        provider.obscurePassword = !provider.obscurePassword;
+                      });
+                    },
+                    child: Text(
+                      provider.obscurePassword ? 'SHOW' : 'HIDE',
+                      style: const TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
+                        color: AppColors.textGrey,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Password Must Be Strong.";
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppDialogLabel('Role'),
+                          const SizedBox(height: 4),
+
+                          _dropdownField(
+                            value: provider.selectedRole,
+                            items: const ['USER', 'HR', 'ADMIN'],
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please select role.';
+                              }
+                              return null;
+                            },
+                            onChanged: (value) {
+                              if (value == null) return;
                               setState(() {
-                                provider.obscurePassword =
-                                    !provider.obscurePassword;
+                                provider.selectedRole = value;
                               });
                             },
-                            child: Text(
-                              provider.obscurePassword ? 'SHOW' : 'HIDE',
-                              style: const TextStyle(
-                                fontFamily: 'Inter_Bold',
-                                color: AppColors.textGrey,
-                                fontSize: 11,
-                              ),
-                            ),
                           ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return "Password Must Be Strong.";
-                            }
-                            return null;
-                          },
-                        ),
+                        ],
+                      ),
+                    ),
 
-                        const SizedBox(height: 10),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const AppDialogLabel('Role'),
-                                  const SizedBox(height: 4),
+                    const SizedBox(width: 14),
 
-                                  _dropdownField(
-                                    value: provider.selectedRole,
-                                    items: const ['USER', 'HR', 'ADMIN'],
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please select role.';
-                                      }
-                                      return null;
-                                    },
-                                    onChanged: (value) {
-                                      if (value == null) return;
-                                      setState(() {
-                                        provider.selectedRole = value;
-                                      });
-                                    },
-                                  ),
-                                ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppDialogLabel('Employee code'),
+                          const SizedBox(height: 4),
+
+                          CommonTextField(
+                            controller: provider.employeeCodeController,
+                            hintText: 'Enter code',
+                            fontSize: 15,
+                            borderRadius: 13,
+                            textInputAction: TextInputAction.next,
+                            textInputType: TextInputType.text,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "Code is required.";
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                const AppDialogLabel('Department'),
+                const SizedBox(height: 4),
+
+                _dropdownField(
+                  value:
+                      departmentItems.contains(provider.selectedDepartmentName)
+                      ? provider.selectedDepartmentName
+                      : 'None',
+                  items: departmentItems,
+                  validator: (value) {
+                    if (value == null || value.isEmpty || value == 'None') {
+                      return 'Please select department.';
+                    }
+                    return null;
+                  },
+                  onChanged: (value) {
+                    if (value == null) return;
+
+                    if (value == 'None') {
+                      provider.setDepartment(id: '', name: 'None');
+                      return;
+                    }
+
+                    final selectedDepartment = departments.firstWhere(
+                      (department) => department.name == value,
+                    );
+
+                    provider.setDepartment(
+                      id: selectedDepartment.id ?? '',
+                      name: selectedDepartment.name ?? 'None',
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 14),
+
+                _sectionHeader(
+                  icon: Icons.work_outline_rounded,
+                  title: 'Employment details',
+                  subtitle: 'Set joining date and monthly salary',
+                ),
+
+                const SizedBox(height: 10),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppDialogLabel('Join date'),
+                          const SizedBox(height: 4),
+
+                          InkWell(
+                            onTap: _selectDate,
+                            borderRadius: BorderRadius.circular(13),
+                            child: Container(
+                              height: 50,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
                               ),
-                            ),
-
-                            const SizedBox(width: 14),
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const AppDialogLabel('Employee code'),
-                                  const SizedBox(height: 4),
-
-                                  CommonTextField(
-                                    controller: provider.employeeCodeController,
-                                    hintText: 'Enter code',
-                                    fontSize: 15,
-                                    borderRadius: 13,
-                                    textInputAction: TextInputAction.next,
-                                    textInputType: TextInputType.text,
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return "Code is required.";
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ],
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFCFEFE),
+                                border: Border.all(
+                                  color: const Color(0xFFDCE5E4),
+                                ),
+                                borderRadius: BorderRadius.circular(13),
                               ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        const AppDialogLabel('Department'),
-                        const SizedBox(height: 4),
-
-                        _dropdownField(
-                          value:
-                              departmentItems.contains(
-                                provider.selectedDepartmentName,
-                              )
-                              ? provider.selectedDepartmentName
-                              : 'None',
-                          items: departmentItems,
-                          validator: (value) {
-                            if (value == null ||
-                                value.isEmpty ||
-                                value == 'None') {
-                              return 'Please select department.';
-                            }
-                            return null;
-                          },
-                          onChanged: (value) {
-                            if (value == null) return;
-
-                            if (value == 'None') {
-                              provider.setDepartment(id: '', name: 'None');
-                              return;
-                            }
-
-                            final selectedDepartment = departments.firstWhere(
-                              (department) => department.name == value,
-                            );
-
-                            provider.setDepartment(
-                              id: selectedDepartment.id ?? '',
-                              name: selectedDepartment.name ?? 'None',
-                            );
-                          },
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        _sectionHeader(
-                          icon: Icons.work_outline_rounded,
-                          title: 'Employment details',
-                          subtitle: 'Set joining date and monthly salary',
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(
                                 children: [
-                                  const AppDialogLabel('Join date'),
-                                  const SizedBox(height: 4),
-
-                                  InkWell(
-                                    onTap: _selectDate,
-                                    borderRadius: BorderRadius.circular(13),
-                                    child: Container(
-                                      height: 50,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFFCFEFE),
-                                        border: Border.all(
-                                          color: const Color(0xFFDCE5E4),
-                                        ),
-                                        borderRadius: BorderRadius.circular(13),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              '${provider.selectedDate.day.toString().padLeft(2, '0')}/'
-                                              '${provider.selectedDate.month.toString().padLeft(2, '0')}/'
-                                              '${provider.selectedDate.year}',
-                                              style: const TextStyle(
-                                                fontFamily: 'Inter_Regular',
-                                                color: AppColors.textDark,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ),
-                                          const Icon(
-                                            Icons.calendar_today_outlined,
-                                            size: 18,
-                                            color: AppColors.textDark,
-                                          ),
-                                        ],
+                                  Expanded(
+                                    child: Text(
+                                      '${provider.selectedDate.day.toString().padLeft(2, '0')}/'
+                                      '${provider.selectedDate.month.toString().padLeft(2, '0')}/'
+                                      '${provider.selectedDate.year}',
+                                      style: const TextStyle(
+                                        fontFamily: FontFamily.poppinsRegular,
+                                        color: AppColors.textDark,
+                                        fontSize: 14,
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(width: 14),
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const AppDialogLabel('Monthly salary'),
-                                  const SizedBox(height: 4),
-
-                                  _dialogTextField(
-                                    controller: provider.salaryController,
-                                    hint: 'Enter salary',
-                                    keyboardType: TextInputType.number,
+                                  const Icon(
+                                    Icons.calendar_today_outlined,
+                                    size: 18,
+                                    color: AppColors.textDark,
                                   ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 14),
-                        _sectionHeader(
-                          icon: Icons.payments_outlined,
-                          title: 'Payroll settings',
-                          subtitle: 'Choose deductions and additional earnings',
-                        ),
-                        const SizedBox(height: 10),
-                        _PayrollEditOption(
-                          title: 'PF deduct',
-                          subtitle: 'Provident fund monthly salary par.',
-                          value: provider.pfEnabled,
-                          controller: provider.pfPercentController,
-                          fieldLabel: 'PF %',
-                          hint: '12',
-                          onChanged: provider.setPf,
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        _PayrollEditOption(
-                          title: 'Tax (TDS) deduct',
-                          subtitle: 'Salary + overtime + bonus par %.',
-                          value: provider.taxEnabled,
-                          controller: provider.taxPercentController,
-                          fieldLabel: 'Tax %',
-                          hint: '10',
-                          onChanged: provider.setTax,
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        _PayrollEditOption(
-                          title: 'Employee tax deduct',
-                          subtitle: 'Professional tax — fixed monthly amount.',
-                          value: provider.employeeTaxEnabled,
-                          controller: provider.employeeTaxAmountController,
-                          fieldLabel: 'Monthly tax',
-                          hint: '200',
-                          onChanged: provider.setEmployeeTax,
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        _PayrollEditOption(
-                          title: 'Overtime add',
-                          subtitle:
-                              'Hours Earnings page par HR set kare. Rate × hours add thase.',
-                          value: provider.overtimeEnabled,
-                          controller: provider.overtimeRateController,
-                          fieldLabel: 'Rate per hour',
-                          hint: '150',
-                          onChanged: provider.setOvertime,
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        _PayrollEditOption(
-                          title: 'Bonus add',
-                          subtitle:
-                              'Fixed monthly bonus, tick hoy to net ma add.',
-                          value: provider.bonusEnabled,
-                          controller: provider.bonusAmountController,
-                          fieldLabel: 'Monthly bonus',
-                          hint: '2000',
-                          onChanged: provider.setBonus,
-                        ),
-
-                        const SizedBox(height: 14),
-                        AppDialogActions(
-                          primaryLabel: widget.isEdit
-                              ? 'Save Payroll'
-                              : 'Create user',
-                          busy: provider.isLoading,
-                          onPrimary: widget.isEdit
-                              ? _updateEmployee
-                              : _createEmployee,
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+
+                    const SizedBox(width: 14),
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppDialogLabel('Monthly salary'),
+                          const SizedBox(height: 4),
+
+                          _dialogTextField(
+                            controller: provider.salaryController,
+                            hint: 'Enter salary',
+                            keyboardType: TextInputType.number,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
+
+                const SizedBox(height: 14),
+                _sectionHeader(
+                  icon: Icons.payments_outlined,
+                  title: 'Payroll settings',
+                  subtitle: 'Choose deductions and additional earnings',
+                ),
+                const SizedBox(height: 10),
+                _PayrollEditOption(
+                  title: 'PF deduct',
+                  subtitle: 'Provident fund monthly salary par.',
+                  value: provider.pfEnabled,
+                  controller: provider.pfPercentController,
+                  fieldLabel: 'PF %',
+                  hint: '12',
+                  onChanged: provider.setPf,
+                ),
+
+                const SizedBox(height: 10),
+
+                _PayrollEditOption(
+                  title: 'Tax (TDS) deduct',
+                  subtitle: 'Salary + overtime + bonus par %.',
+                  value: provider.taxEnabled,
+                  controller: provider.taxPercentController,
+                  fieldLabel: 'Tax %',
+                  hint: '10',
+                  onChanged: provider.setTax,
+                ),
+
+                const SizedBox(height: 10),
+
+                _PayrollEditOption(
+                  title: 'Employee tax deduct',
+                  subtitle: 'Professional tax — fixed monthly amount.',
+                  value: provider.employeeTaxEnabled,
+                  controller: provider.employeeTaxAmountController,
+                  fieldLabel: 'Monthly tax',
+                  hint: '200',
+                  onChanged: provider.setEmployeeTax,
+                ),
+
+                const SizedBox(height: 10),
+
+                _PayrollEditOption(
+                  title: 'Overtime add',
+                  subtitle:
+                      'Hours Earnings page par HR set kare. Rate × hours add thase.',
+                  value: provider.overtimeEnabled,
+                  controller: provider.overtimeRateController,
+                  fieldLabel: 'Rate per hour',
+                  hint: '150',
+                  onChanged: provider.setOvertime,
+                ),
+
+                const SizedBox(height: 10),
+
+                _PayrollEditOption(
+                  title: 'Bonus add',
+                  subtitle: 'Fixed monthly bonus, tick hoy to net ma add.',
+                  value: provider.bonusEnabled,
+                  controller: provider.bonusAmountController,
+                  fieldLabel: 'Monthly bonus',
+                  hint: '2000',
+                  onChanged: provider.setBonus,
+                ),
+
+                const SizedBox(height: 14),
+                AppDialogActions(
+                  primaryLabel: widget.isEdit ? 'Save Payroll' : 'Create user',
+                  busy: provider.isLoading,
+                  onPrimary: widget.isEdit ? _updateEmployee : _createEmployee,
+                ),
+              ],
+            ),
+          ),
         ),
-      );
+      ),
+    );
   }
 
   Future<void> _updateEmployee() async {
@@ -1080,7 +1088,7 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
               Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   color: AppColors.textDark,
                   fontSize: 14,
                 ),
@@ -1089,7 +1097,7 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   color: AppColors.textGrey,
                   fontSize: 11,
                 ),
@@ -1199,7 +1207,7 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
                     color: AppColors.textDark,
                   ),
                   style: const TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     color: AppColors.textDark,
                     fontSize: 15,
                   ),
@@ -1209,7 +1217,7 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
                       child: Text(
                         item,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           color: AppColors.textDark,
                           fontSize: 14,
                         ),
@@ -1230,7 +1238,7 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
                 child: Text(
                   state.errorText!,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     color: Colors.red,
                     fontSize: 12,
                   ),
@@ -1313,7 +1321,7 @@ class _PayrollEditOption extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           color: AppColors.textDark,
                           fontSize: 13,
                         ),
@@ -1324,7 +1332,7 @@ class _PayrollEditOption extends StatelessWidget {
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           color: AppColors.textGrey,
                           fontSize: 11,
                           height: 1.3,
@@ -1345,7 +1353,7 @@ class _PayrollEditOption extends StatelessWidget {
               child: Text(
                 fieldLabel,
                 style: const TextStyle(
-                  fontFamily: 'Inter_SemiBold',
+                  fontFamily: FontFamily.poppinsSemiBold,
                   color: AppColors.textGrey,
                   fontSize: 11,
                 ),
@@ -1400,7 +1408,7 @@ class _PayrollDialogState extends State<_PayrollDialog> {
             Text(
               widget.employee.user?.name ?? 'Employee',
               style: const TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 color: AppColors.textGrey,
                 fontSize: 13,
               ),
@@ -1409,69 +1417,68 @@ class _PayrollDialogState extends State<_PayrollDialog> {
             const Text(
               'Payroll — tick je deduct / add karvu hoy',
               style: TextStyle(
-                fontFamily: 'Inter_Bold',
+                fontFamily: FontFamily.poppinsBold,
                 color: AppColors.textDark,
                 fontSize: 15,
               ),
             ),
             const SizedBox(height: 16),
-                      _PayrollEditOption(
-                        title: 'PF deduct',
-                        subtitle: 'Provident fund monthly salary par.',
-                        value: provider.pfEnabled,
-                        controller: provider.pfPercentController,
-                        fieldLabel: 'PF %',
-                        hint: '12',
-                        onChanged: provider.setPf,
-                      ),
+            _PayrollEditOption(
+              title: 'PF deduct',
+              subtitle: 'Provident fund monthly salary par.',
+              value: provider.pfEnabled,
+              controller: provider.pfPercentController,
+              fieldLabel: 'PF %',
+              hint: '12',
+              onChanged: provider.setPf,
+            ),
 
-                      const SizedBox(height: 10),
+            const SizedBox(height: 10),
 
-                      _PayrollEditOption(
-                        title: 'Tax (TDS) deduct',
-                        subtitle: 'Salary + overtime + bonus par %.',
-                        value: provider.taxEnabled,
-                        controller: provider.taxPercentController,
-                        fieldLabel: 'Tax %',
-                        hint: '10',
-                        onChanged: provider.setTax,
-                      ),
+            _PayrollEditOption(
+              title: 'Tax (TDS) deduct',
+              subtitle: 'Salary + overtime + bonus par %.',
+              value: provider.taxEnabled,
+              controller: provider.taxPercentController,
+              fieldLabel: 'Tax %',
+              hint: '10',
+              onChanged: provider.setTax,
+            ),
 
-                      const SizedBox(height: 10),
-                      _PayrollEditOption(
-                        title: 'Employee tax deduct',
-                        subtitle: 'Professional tax — fixed monthly amount.',
-                        value: provider.employeeTaxEnabled,
-                        controller: provider.employeeTaxAmountController,
-                        fieldLabel: 'Monthly tax',
-                        hint: '200',
-                        onChanged: provider.setEmployeeTax,
-                      ),
+            const SizedBox(height: 10),
+            _PayrollEditOption(
+              title: 'Employee tax deduct',
+              subtitle: 'Professional tax — fixed monthly amount.',
+              value: provider.employeeTaxEnabled,
+              controller: provider.employeeTaxAmountController,
+              fieldLabel: 'Monthly tax',
+              hint: '200',
+              onChanged: provider.setEmployeeTax,
+            ),
 
-                      const SizedBox(height: 10),
-                      _PayrollEditOption(
-                        title: 'Overtime add',
-                        subtitle:
-                            'Hours Earnings page par HR set kare. '
-                            'Rate × hours add thase.',
-                        value: provider.overtimeEnabled,
-                        controller: provider.overtimeRateController,
-                        fieldLabel: 'Rate per hour',
-                        hint: '150',
-                        onChanged: provider.setOvertime,
-                      ),
+            const SizedBox(height: 10),
+            _PayrollEditOption(
+              title: 'Overtime add',
+              subtitle:
+                  'Hours Earnings page par HR set kare. '
+                  'Rate × hours add thase.',
+              value: provider.overtimeEnabled,
+              controller: provider.overtimeRateController,
+              fieldLabel: 'Rate per hour',
+              hint: '150',
+              onChanged: provider.setOvertime,
+            ),
 
-                      const SizedBox(height: 10),
-                      _PayrollEditOption(
-                        title: 'Bonus add',
-                        subtitle:
-                            'Fixed monthly bonus, tick hoy to net ma add.',
-                        value: provider.bonusEnabled,
-                        controller: provider.bonusAmountController,
-                        fieldLabel: 'Monthly bonus',
-                        hint: '2000',
-                        onChanged: provider.setBonus,
-                      ),
+            const SizedBox(height: 10),
+            _PayrollEditOption(
+              title: 'Bonus add',
+              subtitle: 'Fixed monthly bonus, tick hoy to net ma add.',
+              value: provider.bonusEnabled,
+              controller: provider.bonusAmountController,
+              fieldLabel: 'Monthly bonus',
+              hint: '2000',
+              onChanged: provider.setBonus,
+            ),
 
             const SizedBox(height: 18),
             AppDialogActions(

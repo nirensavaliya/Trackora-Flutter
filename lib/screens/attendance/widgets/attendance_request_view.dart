@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
@@ -10,12 +9,19 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/data/models/attendance_request_model.dart';
 
 import '../Provider/attendace_request_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
-
-
-TextStyle _text(double size,
-    {FontWeight weight = FontWeight.w500, Color color = AppColors.title}) =>
-    GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+TextStyle _text(
+  double size, {
+  FontWeight weight = FontWeight.w500,
+  Color color = AppColors.title,
+}) => TextStyle(
+  fontFamily: FontFamily.interFor(
+    weight.value >= FontWeight.w700.value ? FontWeight.w600 : weight,
+  ),
+  fontSize: size,
+  color: color,
+);
 
 OutlineInputBorder get _inputBorder => OutlineInputBorder(
   borderRadius: BorderRadius.circular(10),
@@ -40,7 +46,7 @@ String _two(int n) => n.toString().padLeft(2, '0');
 String _dateKey(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}';
 
 Color _statusColor(String status) => switch (status) {
-  'PENDING' =>  AppColors.changeBorder,
+  'PENDING' => AppColors.changeBorder,
   'APPROVED' => AppColors.greenColor,
   'REJECTED' => AppColors.redColor,
   'CANCELLED' => AppColors.redColor,
@@ -54,6 +60,15 @@ Color _statusBg(String status) => switch (status) {
   'CANCELLED' => AppColors.redShadesColor,
   _ => const Color(0xFFF3F4F6),
 };
+
+/// Same request dialog used by Apply. The form itself is unchanged.
+Future<bool?> showAttendanceRequestDialog(BuildContext context) {
+  return showDialog<bool>(
+    context: context,
+    useRootNavigator: true,
+    builder: (_) => const _RequestForm(),
+  );
+}
 
 void _toast(String message, {bool error = false}) {
   Fluttertoast.showToast(
@@ -92,11 +107,7 @@ class _RequestsViewState extends State<RequestsView> {
   }
 
   Future<void> _openForm() async {
-    final sent = await showDialog<bool>(
-      context: context,
-      useRootNavigator: true,
-      builder: (_) => const _RequestForm(),
-    );
+    final sent = await showAttendanceRequestDialog(context);
 
     if (sent == true && mounted) {
       _toast('Request sent for approval');
@@ -114,8 +125,9 @@ class _RequestsViewState extends State<RequestsView> {
     );
     if (ok != true || !mounted) return;
 
-    final error =
-        await context.read<AttendanceRequestProvider>().cancel(request.id);
+    final error = await context.read<AttendanceRequestProvider>().cancel(
+      request.id,
+    );
     if (!mounted) return;
     _toast(error ?? 'Request cancelled', error: error != null);
   }
@@ -144,12 +156,12 @@ class _RequestsViewState extends State<RequestsView> {
                         suffix: p.search.isEmpty
                             ? null
                             : IconButton(
-                          icon: const Icon(Icons.close, size: 16),
-                          onPressed: () {
-                            _searchController.clear();
-                            p.setSearch('');
-                          },
-                        ),
+                                icon: const Icon(Icons.close, size: 16),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  p.setSearch('');
+                                },
+                              ),
                       ),
                     ),
                   ),
@@ -160,7 +172,8 @@ class _RequestsViewState extends State<RequestsView> {
                       backgroundColor: AppColors.appColor,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     icon: const Icon(Icons.add, size: 18),
                     label: const Text('Apply'),
@@ -180,10 +193,14 @@ class _RequestsViewState extends State<RequestsView> {
                       Center(
                         child: Column(
                           children: [
-                            Text(p.errorMessage!,
-                                style: _text(13, color: AppColors.muted)),
+                            Text(
+                              p.errorMessage!,
+                              style: _text(13, color: AppColors.muted),
+                            ),
                             TextButton(
-                                onPressed: p.load, child: const Text('Retry')),
+                              onPressed: p.load,
+                              child: const Text('Retry'),
+                            ),
                           ],
                         ),
                       )
@@ -191,8 +208,10 @@ class _RequestsViewState extends State<RequestsView> {
                       Padding(
                         padding: const EdgeInsets.all(32),
                         child: Center(
-                          child: Text('No requests found',
-                              style: _text(13, color: AppColors.muted)),
+                          child: Text(
+                            'No requests found',
+                            style: _text(13, color: AppColors.muted),
+                          ),
                         ),
                       ),
                     for (final item in items) _card(item, p),
@@ -209,7 +228,9 @@ class _RequestsViewState extends State<RequestsView> {
 
   Widget _card(AttendanceRequest r, AttendanceRequestProvider provider) {
     final color = _statusColor(r.status);
-    final applied = r.createdAt == null ? '-' : _dateKey(r.createdAt!.toLocal());
+    final applied = r.createdAt == null
+        ? '-'
+        : _dateKey(r.createdAt!.toLocal());
     final pending = r.status == 'PENDING';
     final cancelling = provider.cancellingId == r.id;
 
@@ -227,38 +248,47 @@ class _RequestsViewState extends State<RequestsView> {
           Row(
             children: [
               Expanded(
-                child: Text(r.typeLabel,
-                    style: _text(14, weight: FontWeight.w700)),
+                child: Text(
+                  r.typeLabel,
+                  style: _text(14, weight: FontWeight.w700),
+                ),
               ),
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: _statusBg(r.status),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: color.withValues(alpha: 0.22)),
                 ),
-                child: Text(r.status,
-                    style: _text(9, weight: FontWeight.w800, color: color)),
+                child: Text(
+                  r.status,
+                  style: _text(9, weight: FontWeight.w800, color: color),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Text('${r.date}   ·   ${r.fromTime ?? '—'} – ${r.toTime ?? '—'}',
-              style: _text(12, weight: FontWeight.w700)),
+          Text(
+            '${r.date}   ·   ${r.fromTime ?? '—'} – ${r.toTime ?? '—'}',
+            style: _text(12, weight: FontWeight.w700),
+          ),
           const SizedBox(height: 6),
           Text(r.reason, style: _text(13)),
           if (r.decisionComment != null && r.decisionComment!.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text('Decision: ${r.decisionComment}',
-                style: _text(12, color: color)),
+            Text(
+              'Decision: ${r.decisionComment}',
+              style: _text(12, color: color),
+            ),
           ],
           const Divider(height: 20, color: AppColors.border),
           Row(
             children: [
               Expanded(
-                child: Text('Applied $applied',
-                    style: _text(11, color: AppColors.muted)),
+                child: Text(
+                  'Applied $applied',
+                  style: _text(11, color: AppColors.muted),
+                ),
               ),
               if (pending)
                 cancelling
@@ -418,31 +448,34 @@ class _RequestFormState extends State<_RequestForm> {
           ),
           const SizedBox(height: 14),
           _field(
-              'Date',
-              '${_two(_date.day)}/${_two(_date.month)}/${_date.year}',
-              Icons.calendar_today_outlined,
-              _pickDate),
+            'Date',
+            '${_two(_date.day)}/${_two(_date.month)}/${_date.year}',
+            Icons.calendar_today_outlined,
+            _pickDate,
+          ),
           const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: _field(
-                    _isRegularization
-                        ? 'Correct in time (IST)'
-                        : 'From time (IST)',
-                    _from?.format(context) ?? '--:--',
-                    Icons.access_time,
-                    () => _pickTime(true)),
+                  _isRegularization
+                      ? 'Correct in time (IST)'
+                      : 'From time (IST)',
+                  _from?.format(context) ?? '--:--',
+                  Icons.access_time,
+                  () => _pickTime(true),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _field(
-                    _isRegularization
-                        ? 'Correct out time (IST)'
-                        : 'To time (IST)',
-                    _to?.format(context) ?? '--:--',
-                    Icons.access_time,
-                    () => _pickTime(false)),
+                  _isRegularization
+                      ? 'Correct out time (IST)'
+                      : 'To time (IST)',
+                  _to?.format(context) ?? '--:--',
+                  Icons.access_time,
+                  () => _pickTime(false),
+                ),
               ),
             ],
           ),

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/app_colors.dart';
+import 'package:trackora/core/utills/file_download.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 
 import '../../../core/widgets/branch_dialog.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/branch_model.dart';
 import '../providers/branch_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class BranchView extends StatefulWidget {
   const BranchView({super.key});
@@ -17,6 +20,8 @@ class BranchView extends StatefulWidget {
 }
 
 class _BranchViewState extends State<BranchView> {
+  bool _downloading = false;
+
   @override
   void initState() {
     super.initState();
@@ -31,10 +36,8 @@ class _BranchViewState extends State<BranchView> {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => BranchFormDialog(
-        provider: provider,
-        isEdit: branch != null,
-      ),
+      builder: (_) =>
+          BranchFormDialog(provider: provider, isEdit: branch != null),
     );
     if (saved == true) {
       _toast(branch == null ? 'Branch added' : 'Branch updated');
@@ -52,7 +55,7 @@ class _BranchViewState extends State<BranchView> {
         title: const Text(
           'Delete branch?',
           style: TextStyle(
-            fontFamily: 'Inter_Bold',
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 17,
             color: Color(0xFF1F2A30),
           ),
@@ -60,7 +63,7 @@ class _BranchViewState extends State<BranchView> {
         content: Text(
           '"${branch.name}" will be deleted.',
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 14,
             color: Color(0xFF1F2A30),
           ),
@@ -71,7 +74,7 @@ class _BranchViewState extends State<BranchView> {
             child: const Text(
               'Cancel',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textGrey,
               ),
             ),
@@ -81,7 +84,7 @@ class _BranchViewState extends State<BranchView> {
             child: const Text(
               'Delete',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.danger,
               ),
             ),
@@ -94,6 +97,26 @@ class _BranchViewState extends State<BranchView> {
     final error = await provider.delete(branch);
     if (!mounted) return;
     _toast(error ?? 'Branch deleted', isError: error != null);
+  }
+
+  Future<void> _download() async {
+    if (_downloading) return;
+    setState(() => _downloading = true);
+    try {
+      await downloadApiFile(
+        endpoint: ApiConstants.branches,
+        queryParams: const {'format': 'xlsx'},
+        fileName: 'branches.xlsx',
+        expectXlsx: true,
+      );
+      if (!mounted) return;
+      _toast('Branches downloaded');
+    } catch (e) {
+      if (!mounted) return;
+      _toast(e.toString().replaceFirst('Exception: ', ''), isError: true);
+    } finally {
+      if (mounted) setState(() => _downloading = false);
+    }
   }
 
   void _toast(String message, {bool isError = false}) {
@@ -125,15 +148,16 @@ class _BranchViewState extends State<BranchView> {
         title: 'Branches',
         showAction: false,
         onTap: () {},
+        downloading: _downloading,
+        onDownload: _download,
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.appColor,
         foregroundColor: Colors.white,
         onPressed: provider.isLoading ? null : () => _openForm(),
-        icon: const Icon(Icons.add_rounded),
         label: const Text(
           'New branch',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
       body: Stack(
@@ -153,7 +177,7 @@ class _BranchViewState extends State<BranchView> {
                       provider.error!,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Medium',
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 13,
                         color: AppColors.danger,
                       ),
@@ -163,7 +187,7 @@ class _BranchViewState extends State<BranchView> {
                       child: const Text(
                         'Retry',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           color: AppColors.appColor,
                         ),
                       ),
@@ -175,7 +199,7 @@ class _BranchViewState extends State<BranchView> {
                         'No branches found',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontFamily: 'Inter_Medium',
+                          fontFamily: FontFamily.poppinsMedium,
                           fontSize: 14,
                           color: AppColors.textGrey,
                         ),
@@ -206,7 +230,7 @@ class _BranchViewState extends State<BranchView> {
                       child: const Text(
                         'Retry',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           color: AppColors.appColor,
                         ),
                       ),
@@ -215,7 +239,7 @@ class _BranchViewState extends State<BranchView> {
               ),
             ),
           ),
-          if (provider.isLoading) const AppLoaderOverlay(),
+          if (provider.isLoading || _downloading) const AppLoaderOverlay(),
         ],
       ),
     );
@@ -268,7 +292,7 @@ class _BranchCard extends StatelessWidget {
                     Text(
                       branch.name,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Bold',
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 15,
                         color: Color(0xFF1F2A30),
                       ),
@@ -315,7 +339,10 @@ class _BranchCard extends StatelessWidget {
                   ),
                   child: const Text(
                     'Edit',
-                    style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 13),
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),
@@ -334,8 +361,10 @@ class _BranchCard extends StatelessWidget {
                     ),
                     child: const Text(
                       'Delete',
-                      style:
-                          TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 13),
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsSemiBold,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ),
@@ -348,49 +377,49 @@ class _BranchCard extends StatelessWidget {
   }
 
   Widget _chip(String text, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontFamily: 'Inter_SemiBold',
-            fontSize: 11,
-            color: color,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontFamily: FontFamily.poppinsSemiBold,
+        fontSize: 11,
+        color: color,
+      ),
+    ),
+  );
 
   Widget _info(String label, String value) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 92,
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontFamily: 'Inter_Regular',
-                  fontSize: 12,
-                  color: AppColors.textGrey,
-                ),
-              ),
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 92,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontFamily: FontFamily.poppinsRegular,
+              fontSize: 12,
+              color: AppColors.textGrey,
             ),
-            Expanded(
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: const TextStyle(
-                  fontFamily: 'Inter_SemiBold',
-                  fontSize: 12,
-                  color: Color(0xFF1F2A30),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      );
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
+              fontSize: 12,
+              color: Color(0xFF1F2A30),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

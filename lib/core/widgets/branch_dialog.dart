@@ -9,48 +9,49 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/data/models/company_settings_model.dart';
 
 import '../../screens/company_setting/providers/branch_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 const _fieldStyle = TextStyle(
-  fontFamily: 'Inter_Medium',
+  fontFamily: FontFamily.poppinsMedium,
   fontSize: 14,
   color: Color(0xFF1F2A30),
 );
 
 const _labelStyle = TextStyle(
-  fontFamily: 'Inter_SemiBold',
+  fontFamily: FontFamily.poppinsSemiBold,
   fontSize: 12,
   color: Color(0xFF1F2A30),
 );
 
 InputDecoration _decoration({String? hint}) => InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 13,
-        color: AppColors.textGrey,
-      ),
-      errorStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 12,
-        color: AppColors.danger,
-      ),
-      filled: true,
-      fillColor: const Color(0xFFF5F8F7),
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.appColor),
-      ),
-    );
+  hintText: hint,
+  hintStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 13,
+    color: AppColors.textGrey,
+  ),
+  errorStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 12,
+    color: AppColors.danger,
+  ),
+  filled: true,
+  fillColor: const Color(0xFFF5F8F7),
+  isDense: true,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.appColor),
+  ),
+);
 
 /// Kholne se pehle `provider.initForm(branch)` call hona chahiye.
 class BranchFormDialog extends StatefulWidget {
@@ -106,7 +107,10 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
         canPop: !_p.isSaving,
         child: Dialog(
           backgroundColor: Colors.white,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 24,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -122,7 +126,7 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
                       child: Text(
                         widget.isEdit ? 'Edit branch' : 'New branch',
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 18,
                           color: AppColors.appColor,
                         ),
@@ -180,7 +184,7 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
         const Text(
           'Location',
           style: TextStyle(
-            fontFamily: 'Inter_Bold',
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 14,
             color: Color(0xFF1F2A30),
           ),
@@ -205,7 +209,7 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
               ? 'Lat ${_p.lat!.toStringAsFixed(6)}   Lng ${_p.lng!.toStringAsFixed(6)}'
               : 'Tap the map to drop a pin',
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 12,
             color: AppColors.textGrey,
           ),
@@ -225,7 +229,10 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
                     : const Icon(Icons.my_location_rounded, size: 18),
                 label: const Text(
                   'Use my GPS',
-                  style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 13),
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsSemiBold,
+                    fontSize: 13,
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.appColor,
@@ -252,7 +259,10 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
                 child: const Text(
                   'Clear pin & fence',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 12),
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsSemiBold,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ),
@@ -276,25 +286,25 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
   }
 
   Widget _row(Widget left, Widget right) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: left),
-            const SizedBox(width: 10),
-            Expanded(child: right),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 10),
+        Expanded(child: right),
+      ],
+    ),
+  );
 
   Widget _labelled(String label, Widget field) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(label, style: _labelStyle),
-          const SizedBox(height: 5),
-          field,
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(label, style: _labelStyle),
+      const SizedBox(height: 5),
+      field,
+    ],
+  );
 
   Widget _textField(
     TextEditingController controller,
@@ -306,8 +316,9 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
       controller: controller,
       readOnly: _p.isSaving,
       style: _fieldStyle,
-      textCapitalization:
-          caps ? TextCapitalization.characters : TextCapitalization.words,
+      textCapitalization: caps
+          ? TextCapitalization.characters
+          : TextCapitalization.words,
       decoration: _decoration(hint: hint),
       validator: requiredField
           ? (v) => (v ?? '').trim().isEmpty ? 'Required' : null
@@ -329,7 +340,7 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
           hint: const Text(
             'State...',
             style: TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 13,
               color: AppColors.textGrey,
             ),
@@ -356,8 +367,9 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed:
-                  _p.isSaving ? null : () => Navigator.pop(context, false),
+              onPressed: _p.isSaving
+                  ? null
+                  : () => Navigator.pop(context, false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.appColor,
                 side: const BorderSide(color: AppColors.appColor),
@@ -368,7 +380,10 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
               ),
               child: const Text(
                 'Cancel',
-                style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -397,7 +412,7 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
                   : const Text(
                       'Save',
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 14,
                       ),
                     ),

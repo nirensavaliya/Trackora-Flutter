@@ -66,13 +66,17 @@ class SignUpProvider extends ChangeNotifier {
     if (!context.mounted) return;
 
     if (ok) {
-      _toast(context, errorMessage ?? 'Account created successfully', success: true);
+      _toast(
+        context,
+        errorMessage ?? 'Account created successfully',
+        success: true,
+      );
       await context.read<HomeProvider>().refreshSession();
       if (!context.mounted) return;
       Navigator.pushNamedAndRemoveUntil(
         context,
         AppRoutes.homeScreen,
-            (route) => false,
+        (route) => false,
       );
       return;
     }
@@ -105,19 +109,18 @@ class SignUpProvider extends ChangeNotifier {
       print('SIGNUP BODY: $body');
 
       if (body is Map && body['success'] == true) {
-        errorMessage = body['message']?.toString() ?? 'Account created successfully';
+        errorMessage =
+            body['message']?.toString() ?? 'Account created successfully';
 
         if (body['data'] is Map) {
           final data = Map<String, dynamic>.from(body['data'] as Map);
-          final token = (data['token'] ??
-                  data['access_token'] ??
-                  data['accessToken'])
-              ?.toString() ??
+          final token =
+              (data['token'] ?? data['access_token'] ?? data['accessToken'])
+                  ?.toString() ??
               '';
-          final refreshToken = (data['refresh_token'] ??
-                  data['refreshToken'] ??
-                  data['refresh'])
-              ?.toString() ??
+          final refreshToken =
+              (data['refresh_token'] ?? data['refreshToken'] ?? data['refresh'])
+                  ?.toString() ??
               '';
           final user = data['user'] is Map
               ? Map<String, dynamic>.from(data['user'] as Map)
@@ -128,7 +131,9 @@ class SignUpProvider extends ChangeNotifier {
 
           if (token.isNotEmpty) {
             await GetStorageData.removeData(GetStorageData.faceRegistered);
-            await GetStorageData.removeData(GetStorageData.faceRegisteredUserId);
+            await GetStorageData.removeData(
+              GetStorageData.faceRegisteredUserId,
+            );
             await FaceProfileStore.clear();
             await GetStorageData.saveString(GetStorageData.token, token);
             if (refreshToken.isNotEmpty) {

@@ -4,7 +4,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 
 import '../../screens/company_setting/providers/employee_field_provider.dart';
-
+import 'package:trackora/core/constants/App_Font.dart';
 
 class CustomFieldDialog extends StatefulWidget {
   const CustomFieldDialog({super.key, required this.provider});
@@ -19,7 +19,10 @@ class _CustomFieldDialogState extends State<CustomFieldDialog> {
   EmployeeFieldProvider get p => widget.provider;
 
   static const _text = TextStyle(
-      fontFamily: 'Inter_Medium', fontSize: 13, color: Color(0xFF1F2A30));
+    fontFamily: FontFamily.poppinsMedium,
+    fontSize: 13,
+    color: Color(0xFF1F2A30),
+  );
 
   Future<void> _save() async {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -35,8 +38,9 @@ class _CustomFieldDialogState extends State<CustomFieldDialog> {
 
   InputDecoration get _decoration {
     OutlineInputBorder line(Color c) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: c));
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: c),
+    );
     final grey = AppColors.textGrey.withValues(alpha: 0.25);
     return InputDecoration(
       isDense: true,
@@ -54,7 +58,10 @@ class _CustomFieldDialogState extends State<CustomFieldDialog> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: _text.copyWith(fontFamily: 'Inter_SemiBold')),
+        Text(
+          label,
+          style: _text.copyWith(fontFamily: FontFamily.poppinsSemiBold),
+        ),
         const SizedBox(height: 6),
         child,
       ],
@@ -88,9 +95,13 @@ class _CustomFieldDialogState extends State<CustomFieldDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isEdit ? 'Edit field' : 'Add field',
-                    style:
-                    _text.copyWith(fontFamily: 'Inter_Bold', fontSize: 17)),
+                Text(
+                  isEdit ? 'Edit field' : 'Add field',
+                  style: _text.copyWith(
+                    fontFamily: FontFamily.poppinsBold,
+                    fontSize: 17,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 _labeled(
                   'Label',
@@ -99,7 +110,7 @@ class _CustomFieldDialogState extends State<CustomFieldDialog> {
                     style: _text,
                     decoration: _decoration,
                     validator: (v) =>
-                    (v ?? '').trim().isEmpty ? 'Required' : null,
+                        (v ?? '').trim().isEmpty ? 'Required' : null,
                   ),
                 ),
                 _labeled(
@@ -112,8 +123,7 @@ class _CustomFieldDialogState extends State<CustomFieldDialog> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp('[a-z0-9_]')),
                     ],
-                    validator: (v) =>
-                    (v ?? '').isEmpty ? 'Required' : null,
+                    validator: (v) => (v ?? '').isEmpty ? 'Required' : null,
                   ),
                 ),
                 _labeled(
@@ -139,15 +149,24 @@ class _CustomFieldDialogState extends State<CustomFieldDialog> {
                       style: _text,
                       decoration: _decoration,
                       validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'Required' : null,
+                          (v ?? '').trim().isEmpty ? 'Required' : null,
                     ),
                   ),
-                _check('Required', p.isRequired,
-                        (v) => p.update(isRequired: v)),
-                _check('Visible to the employee', p.visible,
-                        (v) => p.update(visible: v)),
-                _check('Employee can ask to change it (needs approval)',
-                    p.editable, (v) => p.update(editable: v)),
+                _check(
+                  'Required',
+                  p.isRequired,
+                  (v) => p.update(isRequired: v),
+                ),
+                _check(
+                  'Visible to the employee',
+                  p.visible,
+                  (v) => p.update(visible: v),
+                ),
+                _check(
+                  'Employee can ask to change it (needs approval)',
+                  p.editable,
+                  (v) => p.update(editable: v),
+                ),
                 if (isEdit)
                   _check('Active', p.isActive, (v) => p.update(isActive: v)),
                 const SizedBox(height: 12),
@@ -155,21 +174,29 @@ class _CustomFieldDialogState extends State<CustomFieldDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                      onPressed:
-                      p.isSaving ? null : () => Navigator.pop(context),
-                      child: Text('Cancel',
-                          style: _text.copyWith(color: AppColors.textGrey)),
+                      onPressed: p.isSaving
+                          ? null
+                          : () => Navigator.pop(context),
+                      child: Text(
+                        'Cancel',
+                        style: _text.copyWith(color: AppColors.textGrey),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.appColor,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       onPressed: p.isSaving ? null : _save,
-                      child: Text(p.isSaving ? 'Saving…' : 'Save',
-                          style: const TextStyle(fontFamily: 'Inter_SemiBold')),
+                      child: Text(
+                        p.isSaving ? 'Saving…' : 'Save',
+                        style: const TextStyle(
+                          fontFamily: FontFamily.poppinsSemiBold,
+                        ),
+                      ),
                     ),
                   ],
                 ),

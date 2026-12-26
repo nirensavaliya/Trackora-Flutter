@@ -6,16 +6,21 @@ import 'package:trackora/core/storage/local_storage.dart';
 
 import '../../../data/models/letter_template_mddel.dart';
 
-
 class LetterTemplateProvider extends ChangeNotifier {
   Map<String, String> get _headers => {
     'Authorization':
-    'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
+        'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
   };
 
   static const types = [
-    'OFFER', 'APPOINTMENT', 'CONFIRMATION', 'INCREMENT',
-    'EXPERIENCE', 'RELIEVING', 'WARNING', 'CUSTOM'
+    'OFFER',
+    'APPOINTMENT',
+    'CONFIRMATION',
+    'INCREMENT',
+    'EXPERIENCE',
+    'RELIEVING',
+    'WARNING',
+    'CUSTOM',
   ];
 
   List<LetterTemplateModel> items = [];
@@ -39,11 +44,18 @@ class LetterTemplateProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final data = _data(await ApiService()
-          .getRequest(ApiConstants.letterTemplates, headers: _headers));
+      final data = _data(
+        await ApiService().getRequest(
+          ApiConstants.letterTemplates,
+          headers: _headers,
+        ),
+      );
       items = (data as List)
-          .map((e) =>
-          LetterTemplateModel.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) => LetterTemplateModel.fromJson(
+              Map<String, dynamic>.from(e as Map),
+            ),
+          )
           .toList();
     } catch (e) {
       error = _message(e);
@@ -55,8 +67,12 @@ class LetterTemplateProvider extends ChangeNotifier {
   Future<void> loadPlaceholders() async {
     if (placeholders.isNotEmpty) return;
     try {
-      final data = _data(await ApiService()
-          .getRequest(ApiConstants.letterPlaceholders, headers: _headers));
+      final data = _data(
+        await ApiService().getRequest(
+          ApiConstants.letterPlaceholders,
+          headers: _headers,
+        ),
+      );
       placeholders = (data as List).map((e) => e.toString()).toList();
       notifyListeners();
     } catch (e) {
@@ -77,7 +93,12 @@ class LetterTemplateProvider extends ChangeNotifier {
     loadPlaceholders();
   }
 
-  void update({String? type, bool? letterhead, bool? requiresAck, bool? isActive}) {
+  void update({
+    String? type,
+    bool? letterhead,
+    bool? requiresAck,
+    bool? isActive,
+  }) {
     this.type = type ?? this.type;
     this.letterhead = letterhead ?? this.letterhead;
     this.requiresAck = requiresAck ?? this.requiresAck;
@@ -125,12 +146,16 @@ class LetterTemplateProvider extends ChangeNotifier {
           'signatoryTitle': signTitle.isEmpty ? null : signTitle,
       };
       final response = isNew
-          ? await ApiService().postRequest(ApiConstants.letterTemplates,
-          data: body, headers: _headers)
+          ? await ApiService().postRequest(
+              ApiConstants.letterTemplates,
+              data: body,
+              headers: _headers,
+            )
           : await ApiService().patchRequest(
-          '${ApiConstants.letterTemplates}/${editing!.id}',
-          data: body,
-          headers: _headers);
+              '${ApiConstants.letterTemplates}/${editing!.id}',
+              data: body,
+              headers: _headers,
+            );
       _data(response);
       await load();
       return null;
@@ -145,7 +170,9 @@ class LetterTemplateProvider extends ChangeNotifier {
   dynamic _data(dynamic response) {
     final int code = response.statusCode ?? 0;
     final body = response.data;
-    if (code < 200 || code >= 300 || (body is Map && body['success'] == false)) {
+    if (code < 200 ||
+        code >= 300 ||
+        (body is Map && body['success'] == false)) {
       throw Exception(_serverMessage(body) ?? 'Something went wrong');
     }
     return body is Map ? body['data'] : null;

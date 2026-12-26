@@ -25,10 +25,7 @@ class OrgChartProvider extends ChangeNotifier {
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   int get totalPeople =>

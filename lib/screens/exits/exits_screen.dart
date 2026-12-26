@@ -239,9 +239,12 @@ class _ExitsScreenState extends State<ExitsScreen>
         indicatorWeight: 3,
         labelColor: primary,
         unselectedLabelColor: textGrey,
-        labelStyle: const TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 12),
+        labelStyle: const TextStyle(
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 12,
+        ),
         unselectedLabelStyle: const TextStyle(
-          fontFamily: 'Inter_Medium',
+          fontFamily: FontFamily.poppinsMedium,
           fontSize: 12,
         ),
         dividerColor: Colors.transparent,
@@ -273,7 +276,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                   provider.errorMessage!,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 12,
                     color: textGrey,
                   ),
@@ -294,7 +297,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                       'Retry',
                       style: TextStyle(
                         color: Colors.white,
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 12,
                       ),
                     ),
@@ -333,7 +336,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                         Text(
                           'Start an exit',
                           style: TextStyle(
-                            fontFamily: 'Inter_SemiBold',
+                            fontFamily: FontFamily.poppinsSemiBold,
                             fontSize: 13,
                             color: Colors.white,
                           ),
@@ -365,7 +368,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                         Text(
                           'No exit records found',
                           style: TextStyle(
-                            fontFamily: 'Inter_SemiBold',
+                            fontFamily: FontFamily.poppinsSemiBold,
                             fontSize: 13,
                             color: textDark,
                           ),
@@ -421,7 +424,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                     Text(
                       exit.name,
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 13,
                         color: textDark,
                       ),
@@ -430,7 +433,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                     Text(
                       '${exit.employeeCode} · ${exit.designation}',
                       style: TextStyle(
-                        fontFamily: 'Inter_Regular',
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 10,
                         color: textGrey,
                       ),
@@ -453,7 +456,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                   child: const Text(
                     'Open',
                     style: TextStyle(
-                      fontFamily: 'Inter_SemiBold',
+                      fontFamily: FontFamily.poppinsSemiBold,
                       fontSize: 12,
                       color: Colors.white,
                     ),
@@ -534,7 +537,7 @@ class _ExitsScreenState extends State<ExitsScreen>
       child: Text(
         status.replaceAll('_', ' '),
         style: TextStyle(
-          fontFamily: 'Inter_Bold',
+          fontFamily: FontFamily.poppinsBold,
           fontSize: 9,
           color: isNotice ? const Color(0xFFAD7019) : primary,
         ),
@@ -561,7 +564,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   fontSize: 10,
                   color: textGrey,
                 ),
@@ -576,7 +579,7 @@ class _ExitsScreenState extends State<ExitsScreen>
           Text(
             value,
             style: TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 12,
               color: textDark,
             ),
@@ -606,7 +609,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                   provider.resignationError!,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 12,
                     color: textGrey,
                   ),
@@ -627,7 +630,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                       'Retry',
                       style: TextStyle(
                         color: Colors.white,
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 12,
                       ),
                     ),
@@ -652,7 +655,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                   'After approval you can shorten (early release) '
                   'or extend the last day here.',
                   style: TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 12,
                     color: textDark,
                     height: 1.5,
@@ -681,7 +684,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                         Text(
                           'No resignation requests found',
                           style: TextStyle(
-                            fontFamily: 'Inter_SemiBold',
+                            fontFamily: FontFamily.poppinsSemiBold,
                             fontSize: 13,
                             color: textDark,
                           ),
@@ -734,7 +737,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 12,
                         color: textDark,
                       ),
@@ -743,7 +746,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                     Text(
                       resignation.employeeCode,
                       style: TextStyle(
-                        fontFamily: 'Inter_Regular',
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 10,
                         color: textGrey,
                       ),
@@ -788,7 +791,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                           Text(
                             'Last day',
                             style: TextStyle(
-                              fontFamily: 'Inter_Medium',
+                              fontFamily: FontFamily.poppinsMedium,
                               fontSize: 11,
                               color: textGrey,
                             ),
@@ -797,7 +800,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                           Text(
                             _formatExitDate(resignation.proposedLastDay),
                             style: TextStyle(
-                              fontFamily: 'Inter_SemiBold',
+                              fontFamily: FontFamily.poppinsSemiBold,
                               fontSize: 12,
                               color: textDark,
                             ),
@@ -805,7 +808,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                           Text(
                             '${resignation.noticeDays} days notice',
                             style: TextStyle(
-                              fontFamily: 'Inter_Regular',
+                              fontFamily: FontFamily.poppinsRegular,
                               fontSize: 10,
                               color: textDark,
                             ),
@@ -883,7 +886,7 @@ class _ExitsScreenState extends State<ExitsScreen>
       child: Text(
         normalized.replaceAll('_', ' '),
         style: TextStyle(
-          fontFamily: 'Inter_Bold',
+          fontFamily: FontFamily.poppinsBold,
           fontSize: 9,
           color: statusColor,
         ),
@@ -899,7 +902,7 @@ class _ExitsScreenState extends State<ExitsScreen>
         final isBusy = provider.isSettingsLoading || provider.isSettingsSaving;
 
         final labelStyle = TextStyle(
-          fontFamily: 'Inter_SemiBold',
+          fontFamily: FontFamily.poppinsSemiBold,
           fontSize: 12,
           color: textGrey,
         );
@@ -980,7 +983,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                     child: Text(
                       provider.isSettingsSaving ? 'Saving...' : 'Save',
                       style: const TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 12,
                         color: Colors.white,
                       ),
@@ -993,7 +996,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                   Text(
                     provider.settingsError!,
                     style: const TextStyle(
-                      fontFamily: 'Inter_Regular',
+                      fontFamily: FontFamily.poppinsRegular,
                       fontSize: 11,
                       color: Colors.red,
                     ),
@@ -1028,7 +1031,7 @@ class _ExitsScreenState extends State<ExitsScreen>
               '(${employee.employeeCode ?? '-'})',
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: FontFamily.interRegular,
+                fontFamily: FontFamily.poppinsRegular,
                 fontSize: 14,
                 color: AppColors.textDark,
               ),
@@ -1076,7 +1079,7 @@ class _ExitsScreenState extends State<ExitsScreen>
               Text(
                 'Exit checklist',
                 style: TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 13,
                   color: textDark,
                 ),
@@ -1086,10 +1089,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: AppLoader(
-                      size: 65,
-                      rippleCount: 3,
-                    ),
+                    child: AppLoader(size: 65, rippleCount: 3),
                   ),
                 )
               else if (provider.exitTasksError != null) ...[
@@ -1100,20 +1100,20 @@ class _ExitsScreenState extends State<ExitsScreen>
                 ),
               ] else if (provider.exitTasks.isEmpty)
                 const Text('No checklist tasks found')
-              else
-                ...[
-                  if (provider.updateTaskError != null)
-                    Text(provider.updateTaskError!),
-                  ...provider.exitTasks.map(
-                        (t) => _buildTaskCard(t, provider, exit.employeeId),
-                  ),
-                ],
+              else ...[
+                if (provider.updateTaskError != null)
+                  Text(provider.updateTaskError!),
+                ...provider.exitTasks.map(
+                  (t) => _buildTaskCard(t, provider, exit.employeeId),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+
   Widget _buildWarning(String message) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
@@ -1122,14 +1122,12 @@ class _ExitsScreenState extends State<ExitsScreen>
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: const BoxDecoration(
           color: Color(0xFFFFE9DC),
-          border: Border(
-            left: BorderSide(color: Color(0xFFEE9B5F), width: 3),
-          ),
+          border: Border(left: BorderSide(color: Color(0xFFEE9B5F), width: 3)),
         ),
         child: Text(
           message,
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 12,
             color: Color(0xFF6B3A1E),
           ),
@@ -1137,11 +1135,12 @@ class _ExitsScreenState extends State<ExitsScreen>
       ),
     );
   }
+
   Widget _buildTaskCard(
-      ExitTaskModel task,
-      ExitProvider provider,
-      String employeeId,
-      ) {
+    ExitTaskModel task,
+    ExitProvider provider,
+    String employeeId,
+  ) {
     final isDone = task.status == 'DONE';
     final isWaived = task.status == 'WAIVED';
 
@@ -1170,7 +1169,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                     Text(
                       task.title,
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 12,
                         color: textDark,
                       ),
@@ -1179,7 +1178,7 @@ class _ExitsScreenState extends State<ExitsScreen>
                     Text(
                       'Owner: ${task.owner}   Due: ${_formatExitDate(task.dueDate)}',
                       style: TextStyle(
-                        fontFamily: 'Inter_Regular',
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 10,
                         color: textGrey,
                       ),
@@ -1207,23 +1206,24 @@ class _ExitsScreenState extends State<ExitsScreen>
               else if (isDone || isWaived)
                 _taskButton('Reopen', onTap: () => update('OPEN'))
               else ...[
-                  _taskButton('Done', onTap: () => update('DONE')),
-                  const SizedBox(width: 7),
-                  _taskButton('Waive', onTap: () => update('WAIVED')),
-                ],
+                _taskButton('Done', onTap: () => update('DONE')),
+                const SizedBox(width: 7),
+                _taskButton('Waive', onTap: () => update('WAIVED')),
+              ],
             ],
           ),
         ],
       ),
     );
   }
+
   Widget _buildTaskStatus(bool isDone, {bool isWaived = false}) {
     final Color bgColor;
     final Color textColor;
     final String label;
 
     if (isWaived) {
-      bgColor = const Color(0xFFFFEEEE);   // light red background
+      bgColor = const Color(0xFFFFEEEE); // light red background
       textColor = const Color(0xFFC44444); // red text
       label = 'WAIVED';
     } else if (isDone) {
@@ -1237,10 +1237,7 @@ class _ExitsScreenState extends State<ExitsScreen>
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
@@ -1248,17 +1245,15 @@ class _ExitsScreenState extends State<ExitsScreen>
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Inter_Bold',
+          fontFamily: FontFamily.poppinsBold,
           fontSize: 9,
           color: textColor,
         ),
       ),
     );
   }
-  Widget _taskButton(
-    String title, {
-    required VoidCallback onTap,
-  }) {
+
+  Widget _taskButton(String title, {required VoidCallback onTap}) {
     final isReopen = title == 'Reopen';
     final isWaive = title == 'Waive';
 
@@ -1304,7 +1299,7 @@ class _ExitsScreenState extends State<ExitsScreen>
               Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'Inter_SemiBold',
+                  fontFamily: FontFamily.poppinsSemiBold,
                   fontSize: 10,
                   color: foregroundColor,
                 ),
@@ -1421,7 +1416,10 @@ class _StartExitDialogState extends State<_StartExitDialog> {
               isExpanded: true,
               hint: const Text(
                 'Select',
-                style: TextStyle(fontFamily: 'Inter_Regular', fontSize: 14),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsRegular,
+                  fontSize: 14,
+                ),
               ),
               icon: Icon(
                 Icons.keyboard_arrow_down_rounded,

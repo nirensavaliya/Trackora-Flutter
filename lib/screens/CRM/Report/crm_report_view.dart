@@ -6,17 +6,21 @@ import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/screens/CRM/Report/provider/crm_report_provider.dart';
 
 import '../../../data/models/crm_report_model.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 // ======================= Styles / helpers =======================
 const _kInk = Color(0xFF1F2A30);
 const _kMuted = Color(0xFF64748B);
 const _kBorder = Color(0xFFE8EEED);
 
-TextStyle _inter(double size, {Color color = _kInk}) =>
-    TextStyle(fontFamily: 'Inter', fontSize: size, color: color);
+TextStyle _inter(double size, {Color color = _kInk}) => TextStyle(
+  fontFamily: FontFamily.poppinsRegular,
+  fontSize: size,
+  color: color,
+);
 
 TextStyle _interBold(double size, {Color color = _kInk}) =>
-    TextStyle(fontFamily: 'Inter_Bold', fontSize: size, color: color);
+    TextStyle(fontFamily: FontFamily.poppinsBold, fontSize: size, color: color);
 
 final _inr = NumberFormat.decimalPattern('en_IN'); // 2,11,583
 
@@ -144,7 +148,7 @@ class _ReportsBody extends StatelessWidget {
             else if (p.errorMessage != null)
               _ErrorBox(message: p.errorMessage!, onRetry: p.getReport)
             else if (p.reportData != null)
-                _ReportList(data: p.reportData!),
+              _ReportList(data: p.reportData!),
           ],
         ),
       ),
@@ -180,8 +184,10 @@ class _ReportList extends StatelessWidget {
               ),
               const Spacer(),
               if (data.usesRange)
-                Text('${data.from}  →  ${data.to}',
-                    style: _inter(11.5, color: _kMuted)),
+                Text(
+                  '${data.from}  →  ${data.to}',
+                  style: _inter(11.5, color: _kMuted),
+                ),
             ],
           ),
         ),
@@ -217,7 +223,8 @@ class _ReportRow extends StatelessWidget {
   final Map<String, dynamic> row;
   final bool isTotal;
 
-  bool _hasValue(dynamic v) => v is num || (v != null && '$v'.trim().isNotEmpty);
+  bool _hasValue(dynamic v) =>
+      v is num || (v != null && '$v'.trim().isNotEmpty);
 
   Color? _valueColor(ReportColumn c) {
     final v = row[c.key];
@@ -292,11 +299,11 @@ class _ReportRow extends StatelessWidget {
                   Expanded(
                     child: i < line.length
                         ? _Metric(
-                      label: line[i].header,
-                      value: _fmtValue(line[i].key, row[line[i].key]),
-                      bold: isTotal,
-                      valueColor: _valueColor(line[i]),
-                    )
+                            label: line[i].header,
+                            value: _fmtValue(line[i].key, row[line[i].key]),
+                            bold: isTotal,
+                            valueColor: _valueColor(line[i]),
+                          )
                         : const SizedBox.shrink(),
                   ),
               ],
@@ -339,15 +346,19 @@ class _Metric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _inter(11.5, color: _kMuted)),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _inter(11.5, color: _kMuted),
+        ),
         const SizedBox(height: 3),
-        Text(value,
-            maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
-            style: _interBold(bold ? 14 : 13.5, color: valueColor ?? _kInk)),
+        Text(
+          value,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: _interBold(bold ? 14 : 13.5, color: valueColor ?? _kInk),
+        ),
       ],
     );
   }
@@ -383,10 +394,12 @@ class _Dropdown<T> extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           style: _inter(13.5),
           items: items.entries
-              .map((e) => DropdownMenuItem<T>(
-            value: e.key,
-            child: Text(e.value, overflow: TextOverflow.ellipsis),
-          ))
+              .map(
+                (e) => DropdownMenuItem<T>(
+                  value: e.key,
+                  child: Text(e.value, overflow: TextOverflow.ellipsis),
+                ),
+              )
               .toList(),
           onChanged: (v) {
             if (v != null) onChanged(v);
@@ -429,11 +442,17 @@ class _ErrorBox extends StatelessWidget {
       decoration: _cardDeco,
       child: Column(
         children: [
-          const Icon(Icons.error_outline_rounded,
-              color: Color(0xFFDC2626), size: 32),
+          const Icon(
+            Icons.error_outline_rounded,
+            color: Color(0xFFDC2626),
+            size: 32,
+          ),
           const SizedBox(height: 8),
-          Text(message,
-              textAlign: TextAlign.center, style: _inter(13, color: _kMuted)),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: _inter(13, color: _kMuted),
+          ),
           const SizedBox(height: 12),
           OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
         ],

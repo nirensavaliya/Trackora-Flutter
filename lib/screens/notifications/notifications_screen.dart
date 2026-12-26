@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/notification_model.dart';
 import 'package:trackora/screens/notifications/providers/notification_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -89,10 +89,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     const _EmptyState(text: 'No notifications yet')
                   else
                     for (final item in provider.items)
-                      _NotificationCard(
-                        item: item,
-                        onTap: () => _open(item),
-                      ),
+                      _NotificationCard(item: item, onTap: () => _open(item)),
                 ],
               ),
             ),
@@ -105,10 +102,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 }
 
 class _NotificationCard extends StatelessWidget {
-  const _NotificationCard({
-    required this.item,
-    required this.onTap,
-  });
+  const _NotificationCard({required this.item, required this.onTap});
 
   final AppNotification item;
   final VoidCallback onTap;
@@ -166,7 +160,8 @@ class _NotificationCard extends StatelessWidget {
                               item.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.manrope(
+                              style: TextStyle(
+                                fontFamily: FontFamily.poppinsBold,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
                                 color: const Color(0xFF1F2A30),
@@ -188,7 +183,8 @@ class _NotificationCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           item.body,
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsMedium,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFF6B7280),
@@ -199,7 +195,8 @@ class _NotificationCard extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           item.timeLabel,
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsSemiBold,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFF9CA3AF),
@@ -219,11 +216,7 @@ class _NotificationCard extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.text,
-    this.actionLabel,
-    this.onAction,
-  });
+  const _EmptyState({required this.text, this.actionLabel, this.onAction});
 
   final String text;
   final String? actionLabel;
@@ -244,7 +237,8 @@ class _EmptyState extends StatelessWidget {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF6B7280),

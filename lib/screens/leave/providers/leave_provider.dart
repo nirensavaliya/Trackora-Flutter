@@ -175,10 +175,14 @@ class LeaveProvider extends ChangeNotifier {
       debugPrint('EMPLOYEES BODY: $body');
 
       if (body is Map && body['success'] == true) {
-        final parsed = EmployeeResponse.fromJson(Map<String, dynamic>.from(body));
+        final parsed = EmployeeResponse.fromJson(
+          Map<String, dynamic>.from(body),
+        );
         employees = parsed.data ?? [];
       } else if (response.statusCode == 200 && body is Map) {
-        final parsed = EmployeeResponse.fromJson(Map<String, dynamic>.from(body));
+        final parsed = EmployeeResponse.fromJson(
+          Map<String, dynamic>.from(body),
+        );
         employees = parsed.data ?? [];
       }
     } catch (e) {
@@ -405,8 +409,9 @@ class LeaveProvider extends ChangeNotifier {
       if (response.statusCode == 200) {
         final body = response.data;
         if (body is Map) {
-          leaveDetailData =
-              LeaveDetailModel.fromJson(Map<String, dynamic>.from(body));
+          leaveDetailData = LeaveDetailModel.fromJson(
+            Map<String, dynamic>.from(body),
+          );
         }
         return leaveDetailData?.data != null;
       }

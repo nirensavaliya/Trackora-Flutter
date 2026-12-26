@@ -3,13 +3,11 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:pdfrx/pdfrx.dart';
 import 'package:trackora/core/constants/api_constants.dart';
 
 import '../../core/constants/api_service.dart';
 
 class ReceiptViewerScreen extends StatefulWidget {
-  // Receipt URL if API sends one, otherwise receipt key.
   final String source;
   final String name;
 
@@ -148,9 +146,9 @@ class _ReceiptViewerScreenState extends State<ReceiptViewerScreen> {
               bytes.length >= 4 &&
               String.fromCharCodes(bytes.take(4)) == '%PDF';
 
-          if (isPdf) {
-            return PdfViewer.data(bytes, sourceName: widget.name);
-          }
+          // if (isPdf) {
+          //   return PdfViewer.data(bytes, sourceName: widget.name);
+          // }
 
           return InteractiveViewer(
             minScale: 0.5,

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/constants/app_images.dart';
@@ -14,6 +13,7 @@ import 'package:trackora/screens/approvals/providers/approval_provider.dart';
 import 'package:trackora/screens/notifications/providers/notification_provider.dart';
 
 import '../../app/routes.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -74,30 +74,30 @@ class _HomeStyle {
   static const red = Color(0xFFEF4462);
 
   static BoxDecoration card({double radius = 16}) => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: border),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1B6B63).withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      );
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: border),
+    boxShadow: [
+      BoxShadow(
+        color: const Color(0xFF1B6B63).withValues(alpha: 0.05),
+        blurRadius: 14,
+        offset: const Offset(0, 4),
+      ),
+    ],
+  );
 
   static TextStyle text(
     double size, {
     FontWeight weight = FontWeight.w500,
     Color color = title,
     double? letterSpacing,
-  }) =>
-      GoogleFonts.manrope(
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        letterSpacing: letterSpacing,
-      );
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    letterSpacing: letterSpacing,
+  );
 }
 
 class _SummaryGrid extends StatelessWidget {
@@ -108,46 +108,47 @@ class _SummaryGrid extends StatelessWidget {
     debugPrint('🔄 SummaryGrid BUILD');
 
     // final home = context.watch<HomeProvider>();
-    final summary = context.select<
-        HomeProvider,
-        ({
-        int pendingLeaveCount,
-        String attendanceStatusLabel,
-        bool isAdmin,
-        bool isManager,
-        int peopleCount,
-        int leaveLeftTotal,
-        int dashboardPresent,
-        int dashboardTracked,
-        int dashboardLate,
-        int dashboardNotIn,
-        int dashboardOnLeave,
-        int dashboardPendingTotal,
-        int dashboardWaitingOnMe,
-        int dashboardHeadcount,
-        int dashboardJoinersThisMonth,
-        num dashboardAttritionPercent,
-        })
-    >(
+    final summary = context
+        .select<
+          HomeProvider,
+          ({
+            int pendingLeaveCount,
+            String attendanceStatusLabel,
+            bool isAdmin,
+            bool isManager,
+            int peopleCount,
+            int leaveLeftTotal,
+            int dashboardPresent,
+            int dashboardTracked,
+            int dashboardLate,
+            int dashboardNotIn,
+            int dashboardOnLeave,
+            int dashboardPendingTotal,
+            int dashboardWaitingOnMe,
+            int dashboardHeadcount,
+            int dashboardJoinersThisMonth,
+            num dashboardAttritionPercent,
+          })
+        >(
           (home) => (
-      pendingLeaveCount: home.pendingLeaveCount,
-      attendanceStatusLabel: home.attendanceStatusLabel,
-      isAdmin: home.isAdmin,
-      isManager: home.isManager,
-      peopleCount: home.peopleCount,
-      leaveLeftTotal: home.leaveLeftTotal,
-      dashboardPresent: home.dashboardPresent,
-      dashboardTracked: home.dashboardTracked,
-      dashboardLate: home.dashboardLate,
-      dashboardNotIn: home.dashboardNotIn,
-      dashboardOnLeave: home.dashboardOnLeave,
-      dashboardPendingTotal: home.dashboardPendingTotal,
-      dashboardWaitingOnMe: home.dashboardWaitingOnMe,
-      dashboardHeadcount: home.dashboardHeadcount,
-      dashboardJoinersThisMonth: home.dashboardJoinersThisMonth,
-      dashboardAttritionPercent: home.dashboardAttritionPercent,
-      ),
-    );
+            pendingLeaveCount: home.pendingLeaveCount,
+            attendanceStatusLabel: home.attendanceStatusLabel,
+            isAdmin: home.isAdmin,
+            isManager: home.isManager,
+            peopleCount: home.peopleCount,
+            leaveLeftTotal: home.leaveLeftTotal,
+            dashboardPresent: home.dashboardPresent,
+            dashboardTracked: home.dashboardTracked,
+            dashboardLate: home.dashboardLate,
+            dashboardNotIn: home.dashboardNotIn,
+            dashboardOnLeave: home.dashboardOnLeave,
+            dashboardPendingTotal: home.dashboardPendingTotal,
+            dashboardWaitingOnMe: home.dashboardWaitingOnMe,
+            dashboardHeadcount: home.dashboardHeadcount,
+            dashboardJoinersThisMonth: home.dashboardJoinersThisMonth,
+            dashboardAttritionPercent: home.dashboardAttritionPercent,
+          ),
+        );
     final pending = summary.pendingLeaveCount;
 
     if (summary.isManager) {
@@ -321,7 +322,9 @@ class _SummaryGrid extends StatelessWidget {
                   iconColor: AppColors.appColor,
                   iconBg: _HomeStyle.mint,
                   footer: _DotFooter(
-                    text: summary.isAdmin ? 'Active headcount' : 'Days available',
+                    text: summary.isAdmin
+                        ? 'Active headcount'
+                        : 'Days available',
                     color: const Color(0xFF16C79A),
                   ),
                 ),
@@ -369,7 +372,9 @@ class _SummaryCard extends StatelessWidget {
             border: Border.all(color: borderColor ?? _HomeStyle.border),
             boxShadow: [
               BoxShadow(
-                color: (accent ?? const Color(0xFF1B6B63)).withValues(alpha: 0.10),
+                color: (accent ?? const Color(0xFF1B6B63)).withValues(
+                  alpha: 0.10,
+                ),
                 blurRadius: 14,
                 offset: const Offset(0, 4),
               ),
@@ -669,7 +674,6 @@ class _TaskStat extends StatelessWidget {
   }
 }
 
-
 const _punchGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
@@ -905,7 +909,11 @@ class _RingBadge extends StatelessWidget {
               shape: BoxShape.circle,
               color: Colors.white.withValues(alpha: 0.16),
             ),
-            child: const Icon(Icons.timer_outlined, color: Colors.white, size: 26),
+            child: const Icon(
+              Icons.timer_outlined,
+              color: Colors.white,
+              size: 26,
+            ),
           ),
         ],
       ),
@@ -952,7 +960,8 @@ class _CheckBadge extends StatefulWidget {
   State<_CheckBadge> createState() => _CheckBadgeState();
 }
 
-class _CheckBadgeState extends State<_CheckBadge> with SingleTickerProviderStateMixin {
+class _CheckBadgeState extends State<_CheckBadge>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -969,8 +978,12 @@ class _CheckBadgeState extends State<_CheckBadge> with SingleTickerProviderState
     return AnimatedBuilder(
       animation: _c,
       builder: (_, __) {
-        final pop = Curves.easeOutBack.transform((_c.value / 0.5).clamp(0.0, 1.0));
-        final draw = Curves.easeOut.transform(((_c.value - 0.4) / 0.6).clamp(0.0, 1.0));
+        final pop = Curves.easeOutBack.transform(
+          (_c.value / 0.5).clamp(0.0, 1.0),
+        );
+        final draw = Curves.easeOut.transform(
+          ((_c.value - 0.4) / 0.6).clamp(0.0, 1.0),
+        );
         return Transform.scale(
           scale: pop,
           child: Container(
@@ -1030,7 +1043,8 @@ class _NotPunchedInCard extends StatelessWidget {
               children: [
                 Text(
                   'Not Punched In',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
@@ -1039,7 +1053,8 @@ class _NotPunchedInCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Please punch in to start your day',
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsSemiBold,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: Colors.white.withValues(alpha: 0.92),
@@ -1120,7 +1135,8 @@ class _PunchedInCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           'PUNCHED IN',
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsBold,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
@@ -1135,7 +1151,8 @@ class _PunchedInCard extends StatelessWidget {
                     Consumer<HomeProvider>(
                       builder: (_, home, __) => Text(
                         home.punchInClock,
-                        style: GoogleFonts.manrope(
+                        style: TextStyle(
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 34,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
@@ -1148,7 +1165,8 @@ class _PunchedInCard extends StatelessWidget {
                     Consumer<HomeProvider>(
                       builder: (_, home, __) => Text(
                         'Working ${home.workingDuration}',
-                        style: GoogleFonts.manrope(
+                        style: TextStyle(
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -1187,7 +1205,8 @@ class _PunchedInCard extends StatelessWidget {
                     icon: const Icon(Icons.timer_outlined, size: 20),
                     label: Text(
                       'PUNCH OUT',
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
@@ -1225,7 +1244,8 @@ class _PunchedOutCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       'PUNCHED OUT',
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
@@ -1238,7 +1258,8 @@ class _PunchedOutCard extends StatelessWidget {
                 Consumer<HomeProvider>(
                   builder: (_, home, __) => Text(
                     home.punchOutClock,
-                    style: GoogleFonts.manrope(
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsBold,
                       fontSize: 34,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
@@ -1251,7 +1272,8 @@ class _PunchedOutCard extends StatelessWidget {
                 Consumer<HomeProvider>(
                   builder: (_, home, __) => Text(
                     'Worked ${home.workingDuration}',
-                    style: GoogleFonts.manrope(
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
@@ -1273,7 +1295,8 @@ class _PunchedOutCard extends StatelessWidget {
                   ),
                   child: Text(
                     'DAY CLOSED',
-                    style: GoogleFonts.manrope(
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsBold,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
@@ -1336,7 +1359,7 @@ class _PunchInCard extends StatelessWidget {
 //               SizedBox(width: 8),
 //               Text(
 //                 'PUNCHED IN',
-//                 style: GoogleFonts.manrope(
+//                 style: TextStyle(
 //                   fontSize: 13,
 //                   fontWeight: FontWeight.bold,
 //                   color: Colors.white,
@@ -1349,7 +1372,7 @@ class _PunchInCard extends StatelessWidget {
 //           const SizedBox(height: 18),
 //           Text(
 //             home.punchInClock,
-//             style: GoogleFonts.manrope(
+//             style: TextStyle(
 //               fontSize: 40,
 //               fontWeight: FontWeight.bold,
 //               color: Colors.white,
@@ -1359,7 +1382,7 @@ class _PunchInCard extends StatelessWidget {
 //           const SizedBox(height: 8),
 //           Text(
 //             'Working ${home.workingDuration}',
-//             style: GoogleFonts.manrope(
+//             style: TextStyle(
 //               fontSize: 14,
 //               fontWeight: FontWeight.w400,
 //               color: Colors.white,
@@ -1384,7 +1407,7 @@ class _PunchInCard extends StatelessWidget {
 //               icon: const Icon(Icons.timer_outlined, size: 20),
 //               label:  Text(
 //                 'PUNCH OUT',
-//                 style: GoogleFonts.manrope(
+//                 style: TextStyle(
 //                   fontSize: 14,
 //                   fontWeight: FontWeight.w700,
 //                   letterSpacing: 0.8,
@@ -1421,7 +1444,7 @@ class _PunchInCard extends StatelessWidget {
 //               SizedBox(width: 8),
 //               Text(
 //                 'PUNCHED OUT',
-//                 style: GoogleFonts.manrope(
+//                 style: TextStyle(
 //                   fontSize: 13,
 //                   fontWeight: FontWeight.bold,
 //                   color: Colors.white,
@@ -1433,7 +1456,7 @@ class _PunchInCard extends StatelessWidget {
 //           const SizedBox(height: 18),
 //           Text(
 //             home.punchOutClock,
-//             style: GoogleFonts.manrope(
+//             style: TextStyle(
 //               fontSize: 40,
 //               fontWeight: FontWeight.bold,
 //               color: Colors.white,
@@ -1443,7 +1466,7 @@ class _PunchInCard extends StatelessWidget {
 //           const SizedBox(height: 8),
 //           Text(
 //             'Worked ${home.workingDuration}',
-//             style: GoogleFonts.manrope(
+//             style: TextStyle(
 //               fontSize: 14,
 //               fontWeight: FontWeight.w400,
 //               color: Colors.white,
@@ -1460,7 +1483,7 @@ class _PunchInCard extends StatelessWidget {
 //             ),
 //             child:  Text(
 //               'DAY CLOSED',
-//               style: GoogleFonts.manrope(
+//               style: TextStyle(
 //                 fontSize: 12,
 //                 fontWeight: FontWeight.w700,
 //                 color: Colors.black,
@@ -1510,7 +1533,7 @@ class _PunchInCard extends StatelessWidget {
 //               children: [
 //                  Text(
 //                   'Not Punched In',
-//                   style: GoogleFonts.plusJakartaSans(
+//                   style: TextStyle(
 //                     fontSize: 18,
 //                     fontWeight: FontWeight.bold,
 //                     color: AppColors.textDark,
@@ -1519,7 +1542,7 @@ class _PunchInCard extends StatelessWidget {
 //                 const SizedBox(height: 4),
 //                  Text(
 //                   'Please punch in to start your day',
-//                   style: GoogleFonts.manrope(
+//                   style: TextStyle(
 //                     fontSize: 13,
 //                     fontWeight: FontWeight.w600,
 //                     color: AppColors.textGrey,
@@ -1544,7 +1567,7 @@ class _PunchInCard extends StatelessWidget {
 //                     icon: const Icon(Icons.fingerprint, size: 22),
 //                     label:  Text(
 //                       'PUNCH IN',
-//                       style: GoogleFonts.manrope(
+//                       style: TextStyle(
 //                         fontSize: 14,
 //                         fontWeight: FontWeight.w700,
 //                         letterSpacing: 0.8,
@@ -1601,9 +1624,7 @@ class _OnLeaveTodaySection extends StatelessWidget {
           ),
           title: person.name,
           subtitle: Text(
-            person.leaveDuration.isEmpty
-                ? 'On leave'
-                : person.leaveDuration,
+            person.leaveDuration.isEmpty ? 'On leave' : person.leaveDuration,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: _HomeStyle.text(11, color: _HomeStyle.subtle),
@@ -1613,7 +1634,9 @@ class _OnLeaveTodaySection extends StatelessWidget {
             decoration: BoxDecoration(
               color: _HomeStyle.orangeBg,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _HomeStyle.orange.withValues(alpha: 0.25)),
+              border: Border.all(
+                color: _HomeStyle.orange.withValues(alpha: 0.25),
+              ),
             ),
             child: Text(
               'ON LEAVE',
@@ -1794,10 +1817,7 @@ class _LeaveBalancesSection extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 7,
-                  vertical: 3,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
                   color: hasBalance ? _HomeStyle.mint : Colors.white,
                   borderRadius: BorderRadius.circular(6),
@@ -1949,8 +1969,9 @@ class _RecentLeaveSection extends StatelessWidget {
             ),
       emptyText: 'No leave requests yet',
       children: items.take(5).map((leave) {
-        final who =
-            leave.employeeName.isNotEmpty ? leave.employeeName : leave.typeName;
+        final who = leave.employeeName.isNotEmpty
+            ? leave.employeeName
+            : leave.typeName;
         return _ItemTile(
           title: who,
           subtitle: Row(
@@ -1988,25 +2009,25 @@ class _LeaveStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, fg, bg) = switch (status) {
       LeaveRequestStatus.approved => (
-          'APPROVED',
-          const Color(0xFF16A37F),
-          const Color(0xFFE7F7F1),
-        ),
+        'APPROVED',
+        const Color(0xFF16A37F),
+        const Color(0xFFE7F7F1),
+      ),
       LeaveRequestStatus.rejected => (
-          'REJECTED',
-          const Color(0xFFE5484D),
-          const Color(0xFFFDECEC),
-        ),
+        'REJECTED',
+        const Color(0xFFE5484D),
+        const Color(0xFFFDECEC),
+      ),
       LeaveRequestStatus.cancelled => (
-          'CANCELLED',
-          const Color(0xFFF08A24),
-          const Color(0xFFFFF3E6),
-        ),
+        'CANCELLED',
+        const Color(0xFFF08A24),
+        const Color(0xFFFFF3E6),
+      ),
       LeaveRequestStatus.pending => (
-          'PENDING',
-          const Color(0xFF3B82F6),
-          const Color(0xFFEAF2FE),
-        ),
+        'PENDING',
+        const Color(0xFF3B82F6),
+        const Color(0xFFEAF2FE),
+      ),
     };
 
     return Container(

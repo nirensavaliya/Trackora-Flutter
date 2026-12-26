@@ -16,10 +16,7 @@ class FamilyProvider extends ChangeNotifier {
   Map<String, String> get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) throw Exception('Please login again');
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   String relationName(String id) {
@@ -34,7 +31,9 @@ class FamilyProvider extends ChangeNotifier {
   void _check(dynamic response, String fallback) {
     final code = response.statusCode ?? 0;
     final body = response.data;
-    if (code < 200 || code >= 300 || (body is Map && body['success'] == false)) {
+    if (code < 200 ||
+        code >= 300 ||
+        (body is Map && body['success'] == false)) {
       final message = body is Map ? body['message']?.toString() ?? '' : '';
       throw Exception(message.isEmpty ? fallback : message);
     }
@@ -89,15 +88,15 @@ class FamilyProvider extends ChangeNotifier {
     try {
       final response = member.id.isEmpty
           ? await ApiService().postRequest(
-        ApiConstants.familyDetails,
-        data: member.toJson(),
-        headers: _headers,
-      )
+              ApiConstants.familyDetails,
+              data: member.toJson(),
+              headers: _headers,
+            )
           : await ApiService().patchRequest(
-        ApiConstants.familyDetail(member.id),
-        data: member.toJson(),
-        headers: _headers,
-      );
+              ApiConstants.familyDetail(member.id),
+              data: member.toJson(),
+              headers: _headers,
+            );
       _check(response, 'Unable to save family member');
       await _refresh();
       return null;
@@ -128,7 +127,9 @@ class FamilyProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('FAMILY DELETE ERROR: $e');
       final data = e is DioException ? e.response?.data : null;
-      final message = data is Map ? data['message']?.toString().trim() ?? '' : '';
+      final message = data is Map
+          ? data['message']?.toString().trim() ?? ''
+          : '';
       if (message.isNotEmpty) return message;
       return _clean(e);
     } finally {

@@ -29,9 +29,7 @@ class ContactProvider extends ChangeNotifier {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.contact,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
       debugPrint('CONTACT STATUS = ${response.statusCode}');
@@ -105,9 +103,7 @@ class ContactProvider extends ChangeNotifier {
       final response = await ApiService().postRequest(
         ApiConstants.contact,
         data: data,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
       debugPrint(
@@ -206,18 +202,12 @@ class ContactProvider extends ChangeNotifier {
       final response = await ApiService().patchRequest(
         '${ApiConstants.contact}/$contactId',
         data: data,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
-      debugPrint(
-        'UPDATE CONTACT STATUS = ${response.statusCode}',
-      );
+      debugPrint('UPDATE CONTACT STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'UPDATE CONTACT RESPONSE = ${response.data}',
-      );
+      debugPrint('UPDATE CONTACT RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
         debugPrint('CONTACT UPDATED SUCCESSFULLY');
@@ -260,6 +250,7 @@ class ContactProvider extends ChangeNotifier {
       return false;
     }
   }
+
   Future<bool> deleteContact({required String contactId}) async {
     isDeletingContact = true;
     errorMessage = null;
@@ -273,9 +264,7 @@ class ContactProvider extends ChangeNotifier {
 
       final response = await ApiService().deleteRequest(
         url,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
       debugPrint('DELETE CONTACT STATUS = ${response.statusCode}');

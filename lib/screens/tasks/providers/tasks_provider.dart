@@ -28,8 +28,7 @@ class TasksProvider extends ChangeNotifier {
 
   int get pendingCount => tasks
       .where(
-        (t) =>
-            t.status == TaskStatus.todo || t.status == TaskStatus.inProgress,
+        (t) => t.status == TaskStatus.todo || t.status == TaskStatus.inProgress,
       )
       .length;
 

@@ -37,10 +37,7 @@ class ApprovalProvider extends ChangeNotifier {
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   List<ApprovalItem> get items {
@@ -168,7 +165,8 @@ class ApprovalProvider extends ChangeNotifier {
       debugPrint('APPROVAL DECIDE BODY: ${response.data}');
 
       final body = response.data;
-      final ok = (response.statusCode == 200 || response.statusCode == 201) &&
+      final ok =
+          (response.statusCode == 200 || response.statusCode == 201) &&
           body is Map &&
           body['success'] == true;
       if (!ok) {

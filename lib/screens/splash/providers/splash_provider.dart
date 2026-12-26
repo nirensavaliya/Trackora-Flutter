@@ -31,11 +31,9 @@ class SplashProvider extends ChangeNotifier {
 
     if (token != null && token.isNotEmpty) {
       status = SplashStatus.goToDashboard;
-    }
-    else if (!onboardingSeen) {
+    } else if (!onboardingSeen) {
       status = SplashStatus.goToOnboarding;
-    }
-    else {
+    } else {
       status = SplashStatus.goToLogin;
     }
 

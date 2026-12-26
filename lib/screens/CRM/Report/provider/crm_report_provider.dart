@@ -6,7 +6,6 @@ import 'package:trackora/core/storage/local_storage.dart';
 import '../../../../core/constants/api_service.dart';
 import '../../../../data/models/crm_report_model.dart';
 
-
 class CrmReportProvider extends ChangeNotifier {
   final List<ReportType> types = const [
     ReportType(
@@ -89,7 +88,6 @@ class CrmReportProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-
       final url =
           '${ApiConstants.crmReports}/${selectedType.key}?period=$selectedPeriod';
 
@@ -113,7 +111,8 @@ class CrmReportProvider extends ChangeNotifier {
           Map<String, dynamic>.from(body['data']),
         );
       } else {
-        errorMessage = (body is Map ? body['message'] : null)?.toString() ??
+        errorMessage =
+            (body is Map ? body['message'] : null)?.toString() ??
             response.statusMessage ??
             'Unable to fetch report';
       }

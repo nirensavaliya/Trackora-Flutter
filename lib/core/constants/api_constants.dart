@@ -31,12 +31,15 @@ class ApiConstants {
   static const String companySettings = "/company-settings";
   static const String branchStates = "/branches/states";
   static const String attendance = "/attendance";
+  static const String attendanceManual = "/attendance/manual";
+  static String attendanceById(String id) => "/attendance/$id";
   static const String employees = "/employees";
   static const String deals = "/deals";
   static const String myProfile = "/me/basic-details";
   static const String myAddress = "/me/address";
   static const String locationCountries = "/locations/country";
-  static String locationStates(String countryId) => "/locations/state/$countryId";
+  static String locationStates(String countryId) =>
+      "/locations/state/$countryId";
   static String locationCities(String stateId) => "/locations/city/$stateId";
   static const String financePaymentDetails = "/me/finance/payment-details";
   static const String financeStatutoryDetails = "/me/finance/statutory-details";
@@ -58,7 +61,6 @@ class ApiConstants {
   static const String helpdeskAttachments = "/helpdesk/attachments";
   static const String expenseReceipts = "/expenses/receipts";
 
-
   static const String posts = '/engage/posts';
   static const String postsList = '/engage/posts/list';
   static const commentsList = '/engage/comments/list';
@@ -71,7 +73,8 @@ class ApiConstants {
   static const String expenses = "/expenses";
   static const String expenseCategories = "/expenses/categories";
 
-
+  static const String attendanceCalendar = '/attendance/calendar';
+  static const String optionalHolidaysMine = '/holidays/optional/mine';
   static const String attendanceMuster = '/attendance/muster';
   static const String roster = '/roster';
   static const String shifts = '/shifts';
@@ -108,10 +111,13 @@ class ApiConstants {
   static const String letterTemplates = '/letters/templates';
   static const String letterPlaceholders = '/letters/placeholders';
   static const String customFields = '/custom-fields';
+  static const String roles = '/roles';
+  static const String departments = '/departments';
 
   static const String onboardingTasks = '/onboarding/tasks';
-  static String exitFullFinal(String employeeId) => '/exit/full-final/$employeeId';
   static const String assets = "/assets";
+  static String exitFullFinal(String employeeId) =>
+      '/exit/full-final/$employeeId';
   static String assetById(String id) => "$assets/$id";
   static String assetAssign(String id) => "$assets/$id/assign";
   static String assetReturn(String id) => "$assets/$id/return";
@@ -122,7 +128,8 @@ class ApiConstants {
   static const String logout = "/auth/logout";
 
   static String leaveRequestCancel(String id) => "/leave/requests/$id/cancel";
-  static String attendanceRequestCancel(String id) => "/attendance-requests/$id/cancel";
+  static String attendanceRequestCancel(String id) =>
+      "/attendance-requests/$id/cancel";
   static String leaveRequestApprove(String id) => "/leave/requests/$id/approve";
   static String leaveRequestReject(String id) => "/leave/requests/$id/reject";
   static String approvalApprove(String id) => '/approvals/$id/approve';
@@ -130,22 +137,32 @@ class ApiConstants {
 
   static String helpdeskCategoryById(String id) => "/helpdesk/categories/$id";
   static String helpdeskTicketById(String id) => '$helpdeskTickets/$id';
-  static String helpdeskTicketComments(String id) => '$helpdeskTickets/$id/comments';
-  static String helpdeskTicketRespond(String id) => '$helpdeskTickets/$id/respond';
+  static String helpdeskTicketComments(String id) =>
+      '$helpdeskTickets/$id/comments';
+  static String helpdeskTicketRespond(String id) =>
+      '$helpdeskTickets/$id/respond';
   static String holidayById(String id) => "/holidays/$id";
+  static String holidaySelect(String id) => "/holidays/$id/select";
 
-  static String employeeLetter(String employeeId) => "/employee-management/employee/$employeeId/letter";
-  static String employeeLetterList(String employeeId) => "/employee-management/employee/$employeeId/letter/list";
-  static String employeeLetterFile(String employeeId, String letterId) => "/employee-management/employee/$employeeId/letter/$letterId";
-  static String employeeDocumentOptions(String employeeId) => "/employee-management/employee/$employeeId/document/options";
-  static String employeeDocument(String employeeId) => "/employee-management/employee/$employeeId/document";
-  static String employeeDocumentById(String employeeId, String documentId) => "/employee-management/employee/$employeeId/document/$documentId";
-  static String employeeDocumentList(String employeeId) => "/employee-management/employee/$employeeId/document/list";
-  static String organizationDocumentAction(String id) => "/me/organization-document/$id/employee-action";
-  static String pastWorkEmploymentById(String id) => '/me/past-work-employment/$id';
+  static String employeeLetter(String employeeId) =>
+      "/employee-management/employee/$employeeId/letter";
+  static String employeeLetterList(String employeeId) =>
+      "/employee-management/employee/$employeeId/letter/list";
+  static String employeeLetterFile(String employeeId, String letterId) =>
+      "/employee-management/employee/$employeeId/letter/$letterId";
+  static String employeeDocumentOptions(String employeeId) =>
+      "/employee-management/employee/$employeeId/document/options";
+  static String employeeDocument(String employeeId) =>
+      "/employee-management/employee/$employeeId/document";
+  static String employeeDocumentById(String employeeId, String documentId) =>
+      "/employee-management/employee/$employeeId/document/$documentId";
+  static String employeeDocumentList(String employeeId) =>
+      "/employee-management/employee/$employeeId/document/list";
+  static String organizationDocumentAction(String id) =>
+      "/me/organization-document/$id/employee-action";
+  static String pastWorkEmploymentById(String id) =>
+      '/me/past-work-employment/$id';
   static String educationDetailById(String id) => '/me/education-detail/$id';
   static String familyDetail(String id) => '$familyDetails/$id';
   static String relativeDetail(String id) => '$relativeDetails/$id';
-
-
 }

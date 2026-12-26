@@ -95,8 +95,10 @@ class WallProvider extends ChangeNotifier {
 
   // ---------------- COMMENTS API ----------------
 
-  Future<List<CommentModel>> getComments(String postId,
-      {bool isAnnouncement = false}) async {
+  Future<List<CommentModel>> getComments(
+    String postId, {
+    bool isAnnouncement = false,
+  }) async {
     if (postId.isEmpty) return [];
 
     final res = await _api.postRequest(
@@ -281,9 +283,9 @@ class WallProvider extends ChangeNotifier {
   // ---------------- REACTIONS API ----------------
 
   Future<List<ReactionModel>> getReactions(
-      String postId, {
-        bool isAnnouncement = false,
-      }) async {
+    String postId, {
+    bool isAnnouncement = false,
+  }) async {
     final res = await _api.postRequest(
       ApiConstants.reactionsList,
       data: {isAnnouncement ? 'announcement_id' : 'post_id': postId},
@@ -348,7 +350,9 @@ class WallProvider extends ChangeNotifier {
 
       announcements = list
           .whereType<Map>()
-          .map((e) => PostModel.fromAnnouncementJson(Map<String, dynamic>.from(e)))
+          .map(
+            (e) => PostModel.fromAnnouncementJson(Map<String, dynamic>.from(e)),
+          )
           .toList();
     } catch (e) {
       announcementsError = e.toString().replaceFirst('Exception: ', '');
@@ -364,9 +368,9 @@ class WallProvider extends ChangeNotifier {
     required String description,
     required bool needsAcknowledgement,
   }) async {
-    final html = const HtmlEscape(HtmlEscapeMode.element)
-        .convert(description.trim())
-        .replaceAll('\n', '<br>');
+    final html = const HtmlEscape(
+      HtmlEscapeMode.element,
+    ).convert(description.trim()).replaceAll('\n', '<br>');
 
     final res = await _api.postRequest(
       ApiConstants.announcements,

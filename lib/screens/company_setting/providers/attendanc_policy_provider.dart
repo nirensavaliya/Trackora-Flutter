@@ -6,7 +6,6 @@ import 'package:trackora/core/storage/local_storage.dart';
 
 import '../../../data/models/attendance_policy_model.dart';
 
-
 class AttendancePolicyProvider extends ChangeNotifier {
   String get token => GetStorageData.readString(GetStorageData.token) ?? '';
   Map<String, String> get _headers => {'Authorization': 'Bearer $token'};
@@ -138,14 +137,16 @@ class AttendancePolicyProvider extends ChangeNotifier {
           final data = _data(
             await ApiService().getRequest(
               '${ApiConstants.attendancePolicies}'
-                  '?page=$page&pageSize=$_pageSize',
+              '?page=$page&pageSize=$_pageSize',
               headers: _headers,
             ),
           );
           final list = (data['items'] as List? ?? [])
-              .map((e) => AttendancePolicy.fromJson(
-            Map<String, dynamic>.from(e as Map),
-          ))
+              .map(
+                (e) => AttendancePolicy.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ),
+              )
               .toList();
           all.addAll(list);
 
@@ -174,15 +175,15 @@ class AttendancePolicyProvider extends ChangeNotifier {
 
       final response = _editingId == null
           ? await ApiService().postRequest(
-        ApiConstants.attendancePolicies,
-        data: body,
-        headers: _headers,
-      )
+              ApiConstants.attendancePolicies,
+              data: body,
+              headers: _headers,
+            )
           : await ApiService().patchRequest(
-        '${ApiConstants.attendancePolicies}/$_editingId',
-        data: body,
-        headers: _headers,
-      );
+              '${ApiConstants.attendancePolicies}/$_editingId',
+              data: body,
+              headers: _headers,
+            );
       _data(response);
 
       // Default badalne par doosri policy bhi badalti hai.
@@ -315,7 +316,8 @@ class AttendancePolicyProvider extends ChangeNotifier {
   String? _serverMessage(dynamic body) {
     if (body is! Map) return null;
     final error = body['error'];
-    final message = body['message'] ?? (error is Map ? error['message'] : error);
+    final message =
+        body['message'] ?? (error is Map ? error['message'] : error);
     return message?.toString();
   }
 

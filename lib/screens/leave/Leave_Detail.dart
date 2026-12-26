@@ -14,322 +14,308 @@ class LeaveDetail extends StatelessWidget {
     final data = provider.leaveDetailData?.data;
 
     return Scaffold(
-      backgroundColor:AppColors.scaffoldBg,
-      appBar: CommonAppBar(title: "Leave Detail",showBackButton: true,),
+      backgroundColor: AppColors.scaffoldBg,
+      appBar: CommonAppBar(title: "Leave Detail", showBackButton: true),
       body: data == null
           ? const Center(
-        child: Text(
-          'No leave details found',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      )
+              child: Text(
+                'No leave details found',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+            )
           : SingleChildScrollView(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          children: [
-            _card(
-              child: Row(
+              padding: const EdgeInsets.all(14),
+              child: Column(
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: const Color(0xffEAF7F7),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.event_note_rounded,
-                      color: Color(0xff246D68),
-                      size: 27,
-                    ),
-                  ),
-
-                  const SizedBox(width: 13),
-
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  _card(
+                    child: Row(
                       children: [
-                        Text(
-                          data.leaveType?.name ?? 'Leave',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: FontFamily.interBold,
-                            color: Color(0xff171717),
+                        Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: const Color(0xffEAF7F7),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.event_note_rounded,
+                            color: Color(0xff246D68),
+                            size: 27,
                           ),
                         ),
 
-                        const SizedBox(height: 5),
+                        const SizedBox(width: 13),
 
-                        Text(
-                          data.leaveType?.code ?? '--',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
-                            fontWeight: FontWeight.w500,
-                            fontFamily: FontFamily.interSemiBold,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                data.leaveType?.name ?? 'Leave',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: FontFamily.poppinsBold,
+                                  color: Color(0xff171717),
+                                ),
+                              ),
 
+                              const SizedBox(height: 5),
+
+                              Text(
+                                data.leaveType?.code ?? '--',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: FontFamily.poppinsSemiBold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        _StatusChip(status: data.status ?? ''),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+                  _card(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _DateInfo(
+                            title: 'FROM',
+                            value: _formatDate(data.fromDate),
+                            icon: Icons.calendar_today_outlined,
+                          ),
+                        ),
+
+                        _divider(),
+
+                        Expanded(
+                          child: _DateInfo(
+                            title: 'TO',
+                            value: _formatDate(data.toDate),
+                            icon: Icons.calendar_month_outlined,
+                          ),
+                        ),
+
+                        _divider(),
+
+                        Expanded(
+                          child: _DateInfo(
+                            title: 'DAYS',
+                            value: '${data.days ?? 0}',
+                            icon: Icons.timelapse_outlined,
                           ),
                         ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(width: 8),
-
-                  _StatusChip(
-                    status: data.status ?? '',
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 14),
-            _card(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _DateInfo(
-                      title: 'FROM',
-                      value: _formatDate(data.fromDate),
-                      icon: Icons.calendar_today_outlined,
-                    ),
-                  ),
-
-                  _divider(),
-
-                  Expanded(
-                    child: _DateInfo(
-                      title: 'TO',
-                      value: _formatDate(data.toDate),
-                      icon: Icons.calendar_month_outlined,
-                    ),
-                  ),
-
-                  _divider(),
-
-                  Expanded(
-                    child: _DateInfo(
-                      title: 'DAYS',
-                      value: '${data.days ?? 0}',
-                      icon: Icons.timelapse_outlined,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 10),
-             _card(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _SectionTitle(
-                    icon: Icons.info_outline,
-                    title: 'Leave Information',
-                  ),
-
                   const SizedBox(height: 10),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Reason',
-                          value: data.reason?.toString() ?? '-',
+                  _card(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const _SectionTitle(
+                          icon: Icons.info_outline,
+                          title: 'Leave Information',
                         ),
-                      ),
 
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Leave Type',
-                          value: data.leaveType?.name?.toString() ?? '-',
+                        const SizedBox(height: 10),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Reason',
+                                value: data.reason?.toString() ?? '-',
+                              ),
+                            ),
+
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Leave Type',
+                                value: data.leaveType?.name?.toString() ?? '-',
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Leave Code',
+                                value: data.leaveType?.code?.toString() ?? '-',
+                              ),
+                            ),
+
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Paid Leave',
+                                value: data.leaveType?.isPaid == true
+                                    ? 'Yes'
+                                    : 'No',
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Paid Days',
+                                value: '${data.paidDays ?? 0}',
+                              ),
+                            ),
+
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Unpaid Days',
+                                value: '${data.unpaidDays ?? 0}',
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                          children: [
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Backdated',
+                                value: data.isBackdated == true ? 'Yes' : 'No',
+                              ),
+                            ),
+
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Deducted Amount',
+                                value: '${data.deductedAmount ?? 0}',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Leave Code',
-                          value: data.leaveType?.code?.toString() ?? '-',
-                        ),
-                      ),
+                  const SizedBox(height: 14),
 
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Paid Leave',
-                          value: data.leaveType?.isPaid == true
-                              ? 'Yes'
-                              : 'No',
+                  _card(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const _SectionTitle(
+                          icon: Icons.person_outline,
+                          title: 'Employee',
                         ),
-                      ),
-                    ],
+
+                        const SizedBox(height: 18),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Name',
+                                value:
+                                    data.employee?.user?.name?.toString() ??
+                                    '-',
+                              ),
+                            ),
+
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Employee Code',
+                                value:
+                                    data.employee?.employeeCode?.toString() ??
+                                    '-',
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        _DetailRow(
+                          title: 'Join Date',
+                          value: _formatDate(data.employee?.joinDate),
+                        ),
+                      ],
+                    ),
                   ),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: _DetailRow(
-                        title: 'Paid Days',
-                        value: '${data.paidDays ?? 0}',
-                      ),
-                    ),
+                  const SizedBox(height: 14),
 
-                    Expanded(
-                      child: _DetailRow(
-                        title: 'Unpaid Days',
-                        value: '${data.unpaidDays ?? 0}',
-                      ),
-                    ),
-                  ],
-                ),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-                    children: [
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Backdated',
-                          value: data.isBackdated == true
-                              ? 'Yes'
-                              : 'No',
+                  _card(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const _SectionTitle(
+                          icon: Icons.history,
+                          title: 'Request Information',
                         ),
-                      ),
 
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Deducted Amount',
-                          value: '${data.deductedAmount ?? 0}',
+                        const SizedBox(height: 18),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Requested By',
+                                value: data.requestedBy?.name.toString() ?? '-',
+                              ),
+                            ),
+
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Approved By',
+                                value: data.approvedBy?.name.toString() ?? '-',
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Decided At',
+                                value: _formatDate(data.decidedAt),
+                              ),
+                            ),
+
+                            Expanded(
+                              child: _DetailRow(
+                                title: 'Created At',
+                                value: _formatDateTime(data.createdAt),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-
-            const SizedBox(height: 14),
-
-            _card(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _SectionTitle(
-                    icon: Icons.person_outline,
-                    title: 'Employee',
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Name',
-                          value:
-                          data.employee?.user?.name?.toString() ?? '-',
-                        ),
-                      ),
-
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Employee Code',
-                          value:
-                          data.employee?.employeeCode?.toString() ?? '-',
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  _DetailRow(
-                    title: 'Join Date',
-                    value: _formatDate(
-                      data.employee?.joinDate,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 14),
-
-            _card(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _SectionTitle(
-                    icon: Icons.history,
-                    title: 'Request Information',
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Requested By',
-                          value:
-                          data.requestedBy?.name.toString() ?? '-',
-                        ),
-                      ),
-
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Approved By',
-                          value:
-                          data.approvedBy?.name.toString() ?? '-',
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Decided At',
-                          value:
-                          _formatDate(data.decidedAt),
-                        ),
-                      ),
-
-                      Expanded(
-                        child: _DetailRow(
-                          title: 'Created At',
-                          value:
-                          _formatDateTime(data.createdAt),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-          ],
-        ),
-      ),
     );
   }
-  static Widget _card({
-    required Widget child,
-  }) {
+
+  static Widget _card({required Widget child}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -349,13 +335,8 @@ class LeaveDetail extends StatelessWidget {
   }
 
   static Widget _divider() {
-    return Container(
-      width: 1,
-      height: 55,
-      color: Colors.grey.shade200,
-    );
+    return Container(width: 1, height: 55, color: Colors.grey.shade200);
   }
-
 
   static String _formatDate(dynamic value) {
     if (value == null || value.toString().isEmpty) {
@@ -396,10 +377,7 @@ class _SectionTitle extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  const _SectionTitle({
-    required this.icon,
-    required this.title,
-  });
+  const _SectionTitle({required this.icon, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -412,11 +390,7 @@ class _SectionTitle extends StatelessWidget {
             color: const Color(0xffEAF7F7),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(
-            icon,
-            color: const Color(0xff246D68),
-            size: 21,
-          ),
+          child: Icon(icon, color: const Color(0xff246D68), size: 21),
         ),
 
         const SizedBox(width: 10),
@@ -426,7 +400,7 @@ class _SectionTitle extends StatelessWidget {
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
-            fontFamily: FontFamily.interBold,
+            fontFamily: FontFamily.poppinsBold,
             color: Color(0xff171717),
           ),
         ),
@@ -434,7 +408,6 @@ class _SectionTitle extends StatelessWidget {
     );
   }
 }
-
 
 class _DateInfo extends StatelessWidget {
   final String title;
@@ -451,11 +424,7 @@ class _DateInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Icon(
-          icon,
-          size: 18,
-          color: const Color(0xff246D68),
-        ),
+        Icon(icon, size: 18, color: const Color(0xff246D68)),
 
         const SizedBox(height: 6),
 
@@ -484,19 +453,17 @@ class _DateInfo extends StatelessWidget {
     );
   }
 }
+
 class _DetailRow extends StatelessWidget {
   final String title;
   final String value;
 
-  const _DetailRow({
-    required this.title,
-    required this.value,
-  });
+  const _DetailRow({required this.title, required this.value});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(top: 5,left: 8,right: 8,bottom: 5),
+      padding: EdgeInsets.only(top: 5, left: 8, right: 8, bottom: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -504,7 +471,7 @@ class _DetailRow extends StatelessWidget {
             title,
             style: TextStyle(
               fontSize: 13,
-              fontFamily: FontFamily.interBold,
+              fontFamily: FontFamily.poppinsBold,
               color: Colors.grey.shade600,
             ),
           ),
@@ -514,7 +481,7 @@ class _DetailRow extends StatelessWidget {
             value,
             style: TextStyle(
               fontSize: 14,
-              fontFamily: FontFamily.interMedium,
+              fontFamily: FontFamily.poppinsMedium,
               color: Color(0xff222222),
             ),
           ),
@@ -524,14 +491,10 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
-
-
 class _StatusChip extends StatelessWidget {
   final String status;
 
-  const _StatusChip({
-    required this.status,
-  });
+  const _StatusChip({required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -560,10 +523,7 @@ class _StatusChip extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(20),

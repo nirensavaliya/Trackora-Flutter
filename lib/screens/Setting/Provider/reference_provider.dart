@@ -26,10 +26,7 @@ class ReferenceProvider extends ChangeNotifier {
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   String _message(dynamic body, String fallback) {
@@ -102,10 +99,7 @@ class ReferenceProvider extends ChangeNotifier {
     try {
       final response = await ApiService().patchRequest(
         ApiConstants.referenceDetail,
-        data: {
-          'first': first.toJson(),
-          'second': second.toJson(),
-        },
+        data: {'first': first.toJson(), 'second': second.toJson()},
         headers: headers,
       );
       debugPrint('REFERENCE SAVE STATUS: ${response.statusCode}');

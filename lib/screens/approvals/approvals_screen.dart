@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
@@ -8,6 +7,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/approval_model.dart';
 import 'package:trackora/screens/approvals/providers/approval_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class ApprovalsScreen extends StatefulWidget {
   const ApprovalsScreen({super.key});
@@ -37,10 +37,16 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     super.dispose();
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   void _toast(String message, {bool error = false}) {
     Fluttertoast.showToast(
@@ -60,10 +66,10 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     if (comment == null || !mounted) return;
 
     final error = await context.read<ApprovalProvider>().decide(
-          id: item.id,
-          approve: approve,
-          comment: comment,
-        );
+      id: item.id,
+      approve: approve,
+      comment: comment,
+    );
     if (!mounted) return;
     if (error != null) {
       _toast(error, error: true);
@@ -151,8 +157,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
               decoration: InputDecoration(
                 hintText: 'Search employee',
                 hintStyle: _text(13, color: AppColors.muted),
-                prefixIcon: const Icon(Icons.search_rounded,
-                    size: 20, color: AppColors.muted),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: AppColors.muted,
+                ),
                 filled: true,
                 fillColor: Colors.white,
                 isDense: true,
@@ -209,8 +218,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   }
 
   String _initials(String name) {
-    final parts =
-    name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
     return parts.take(2).map((p) => p[0].toUpperCase()).join();
   }
@@ -249,8 +261,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                   color: AppColors.appColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(_moduleIcon(item.moduleLabel),
-                    color: AppColors.appColor, size: 22),
+                child: Icon(
+                  _moduleIcon(item.moduleLabel),
+                  color: AppColors.appColor,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -264,18 +279,21 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                     ],
                     if (heading != item.moduleLabel) ...[
                       const SizedBox(height: 3),
-                      Text(item.moduleLabel,
-                          style: _text(11,
-                              weight: FontWeight.w700,
-                              color: AppColors.appColor)),
+                      Text(
+                        item.moduleLabel,
+                        style: _text(
+                          11,
+                          weight: FontWeight.w700,
+                          color: AppColors.appColor,
+                        ),
+                      ),
                     ],
                   ],
                 ),
               ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: AppColors.warningBg,
                   borderRadius: BorderRadius.circular(20),
@@ -283,12 +301,20 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.schedule_rounded,
-                        size: 12, color: AppColors.warning),
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 12,
+                      color: AppColors.warning,
+                    ),
                     const SizedBox(width: 4),
-                    Text(item.waitingLabel,
-                        style: _text(11,
-                            weight: FontWeight.w700, color: AppColors.warning)),
+                    Text(
+                      item.waitingLabel,
+                      style: _text(
+                        11,
+                        weight: FontWeight.w700,
+                        color: AppColors.warning,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -305,20 +331,29 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
               CircleAvatar(
                 radius: 18,
                 backgroundColor: AppColors.appColor,
-                child: Text(_initials(item.requester.name),
-                    style: _text(12,
-                        weight: FontWeight.w800, color: Colors.white)),
+                child: Text(
+                  _initials(item.requester.name),
+                  style: _text(
+                    12,
+                    weight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.requester.name,
-                        style: _text(13, weight: FontWeight.w700)),
+                    Text(
+                      item.requester.name,
+                      style: _text(13, weight: FontWeight.w700),
+                    ),
                     const SizedBox(height: 2),
-                    Text(item.requester.employeeCode,
-                        style: _text(11, color: AppColors.muted)),
+                    Text(
+                      item.requester.employeeCode,
+                      style: _text(11, color: AppColors.muted),
+                    ),
                   ],
                 ),
               ),
@@ -343,14 +378,20 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                 ],
                 Row(
                   children: [
-                    const Icon(Icons.account_tree_outlined,
-                        size: 14, color: AppColors.muted),
+                    const Icon(
+                      Icons.account_tree_outlined,
+                      size: 14,
+                      color: AppColors.muted,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'Step ${item.currentStep} of ${item.totalSteps}  •  ${item.stepLabel}',
-                        style: _text(11,
-                            weight: FontWeight.w600, color: AppColors.muted),
+                        style: _text(
+                          11,
+                          weight: FontWeight.w600,
+                          color: AppColors.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -367,19 +408,27 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.danger,
-                    side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
+                    side: BorderSide(
+                      color: AppColors.danger.withValues(alpha: 0.4),
+                    ),
                     minimumSize: const Size.fromHeight(44),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  onPressed: busy || context.read<ApprovalProvider>().actingId != null
+                  onPressed:
+                      busy || context.read<ApprovalProvider>().actingId != null
                       ? null
                       : () => _decide(item, approve: false),
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  label: Text('Reject',
-                      style: _text(13,
-                          weight: FontWeight.w800, color: AppColors.danger)),
+                  label: Text(
+                    'Reject',
+                    style: _text(
+                      13,
+                      weight: FontWeight.w800,
+                      color: AppColors.danger,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -394,13 +443,19 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  onPressed: busy || context.read<ApprovalProvider>().actingId != null
+                  onPressed:
+                      busy || context.read<ApprovalProvider>().actingId != null
                       ? null
                       : () => _decide(item, approve: true),
                   icon: const Icon(Icons.check_rounded, size: 18),
-                  label: Text('Approve',
-                      style: _text(13,
-                          weight: FontWeight.w800, color: Colors.white)),
+                  label: Text(
+                    'Approve',
+                    style: _text(
+                      13,
+                      weight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -412,16 +467,14 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
 }
 
 class _ApprovalDecisionDialog extends StatefulWidget {
-  const _ApprovalDecisionDialog({
-    required this.item,
-    required this.approve,
-  });
+  const _ApprovalDecisionDialog({required this.item, required this.approve});
 
   final ApprovalItem item;
   final bool approve;
 
   @override
-  State<_ApprovalDecisionDialog> createState() => _ApprovalDecisionDialogState();
+  State<_ApprovalDecisionDialog> createState() =>
+      _ApprovalDecisionDialogState();
 }
 
 class _ApprovalDecisionDialogState extends State<_ApprovalDecisionDialog> {
@@ -460,7 +513,7 @@ class _ApprovalDecisionDialogState extends State<_ApprovalDecisionDialog> {
           Text(
             subtitle,
             style: const TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               color: AppColors.textGrey,
               fontSize: 13,
             ),
@@ -487,7 +540,7 @@ class _ApprovalDecisionDialogState extends State<_ApprovalDecisionDialog> {
             Text(
               _error!,
               style: const TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 color: AppColors.danger,
                 fontSize: 12,
               ),
@@ -496,7 +549,9 @@ class _ApprovalDecisionDialogState extends State<_ApprovalDecisionDialog> {
           const SizedBox(height: 18),
           AppDialogActions(
             primaryLabel: widget.approve ? 'Approve' : 'Reject',
-            primaryColor: widget.approve ? AppColors.appColor : AppColors.danger,
+            primaryColor: widget.approve
+                ? AppColors.appColor
+                : AppColors.danger,
             onPrimary: _submit,
           ),
         ],

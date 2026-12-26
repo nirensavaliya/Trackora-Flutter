@@ -4,6 +4,7 @@ import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/data/models/attendance_policy_model.dart';
 import 'package:trackora/screens/company_setting/providers/attendanc_policy_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class AttendancePolicyAssignDialog extends StatefulWidget {
   const AttendancePolicyAssignDialog({
@@ -107,8 +108,10 @@ class _AttendancePolicyAssignDialogState
           canPop: !_p.isAssigning,
           child: Dialog(
             backgroundColor: Colors.white,
-            insetPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 24,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
@@ -127,8 +130,8 @@ class _AttendancePolicyAssignDialogState
                             Expanded(
                               child: Text(
                                 'Assign ${widget.policy.name}',
-                                style: const TextStyle(
-                                  fontFamily: 'Inter_Bold',
+                                style: TextStyle(
+                                  fontFamily: FontFamily.poppinsBold,
                                   fontSize: 18,
                                   color: Color(0xFF1F2A30),
                                 ),
@@ -152,21 +155,21 @@ class _AttendancePolicyAssignDialogState
                               Text(
                                 _p.assignError!,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontFamily: 'Inter_Medium',
+                                style: TextStyle(
+                                  fontFamily: FontFamily.poppinsMedium,
                                   fontSize: 13,
                                   color: AppColors.danger,
                                 ),
                               ),
                               TextButton(
                                 onPressed: () {
-                                setState(() => _ready = false);
-                                _load();
-                              },
-                                child: const Text(
+                                  setState(() => _ready = false);
+                                  _load();
+                                },
+                                child: Text(
                                   'Try again',
                                   style: TextStyle(
-                                    fontFamily: 'Inter_SemiBold',
+                                    fontFamily: FontFamily.poppinsSemiBold,
                                     color: AppColors.appColor,
                                   ),
                                 ),
@@ -199,22 +202,22 @@ class _AttendancePolicyAssignDialogState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Branches',
             style: TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 13,
               color: Color(0xFF1F2A30),
             ),
           ),
           const SizedBox(height: 6),
           if (_p.branches.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
                 'No branches found',
                 style: TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   fontSize: 13,
                   color: AppColors.textGrey,
                 ),
@@ -238,8 +241,8 @@ class _AttendancePolicyAssignDialogState
           const SizedBox(height: 12),
           Text(
             'Employees (${_employeeIds.length} picked)',
-            style: const TextStyle(
-              fontFamily: 'Inter_SemiBold',
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 13,
               color: Color(0xFF1F2A30),
             ),
@@ -248,21 +251,23 @@ class _AttendancePolicyAssignDialogState
           TextField(
             controller: _filter,
             onChanged: (_) => setState(() {}),
-            style: const TextStyle(
-              fontFamily: 'Inter_Medium',
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsMedium,
               fontSize: 13,
               color: Color(0xFF1F2A30),
             ),
             decoration: InputDecoration(
               hintText: 'Filter employees',
               hintStyle: const TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 fontSize: 13,
                 color: AppColors.textGrey,
               ),
               isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(color: AppColors.border),
@@ -284,7 +289,7 @@ class _AttendancePolicyAssignDialogState
               child: Text(
                 'No employees found',
                 style: TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   fontSize: 13,
                   color: AppColors.textGrey,
                 ),
@@ -321,7 +326,7 @@ class _AttendancePolicyAssignDialogState
           const Text(
             'Picked branches and employees move to this policy.',
             style: TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 12,
               color: AppColors.textGrey,
             ),
@@ -361,7 +366,7 @@ class _AttendancePolicyAssignDialogState
               child: Text(
                 label,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Medium',
+                  fontFamily: FontFamily.poppinsMedium,
                   fontSize: 13,
                   height: 1.25,
                   color: Color(0xFF1F2A30),
@@ -381,8 +386,9 @@ class _AttendancePolicyAssignDialogState
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed:
-                  _p.isAssigning ? null : () => Navigator.pop(context, false),
+              onPressed: _p.isAssigning
+                  ? null
+                  : () => Navigator.pop(context, false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.appColor,
                 side: const BorderSide(color: AppColors.appColor),
@@ -393,7 +399,10 @@ class _AttendancePolicyAssignDialogState
               ),
               child: const Text(
                 'Cancel',
-                style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -412,7 +421,10 @@ class _AttendancePolicyAssignDialogState
               ),
               child: const Text(
                 'Assign',
-                style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),

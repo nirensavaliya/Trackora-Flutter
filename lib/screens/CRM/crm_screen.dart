@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/storage/local_storage.dart';
@@ -13,23 +12,20 @@ import 'package:trackora/screens/CRM/Task/Task_View.dart';
 import 'package:trackora/screens/deals/deals_screen.dart';
 
 import 'Report/crm_report_view.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class CrmScreen extends StatelessWidget {
   const CrmScreen({super.key, this.onChildScreenClosed});
 
   final VoidCallback? onChildScreenClosed;
 
-  String get _role =>
-      (GetStorageData.readString(GetStorageData.userType) ?? '')
-          .toString()
-          .trim()
-          .toUpperCase();
+  String get _role => (GetStorageData.readString(GetStorageData.userType) ?? '')
+      .toString()
+      .trim()
+      .toUpperCase();
 
   Future<void> _open(BuildContext context, Widget screen) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => screen),
-    );
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
     onChildScreenClosed?.call();
   }
 
@@ -85,11 +81,7 @@ class CrmScreen extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: AppColors.scaffoldBg,
-        appBar: WorkforceAppBar(
-          title: 'CRM',
-          showAction: false,
-          onTap: () {},
-        ),
+        appBar: WorkforceAppBar(title: 'CRM', showAction: false, onTap: () {}),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
@@ -97,7 +89,8 @@ class CrmScreen extends StatelessWidget {
               showDeals
                   ? 'Leads, tasks, deals and contacts'
                   : 'Leads, tasks and contacts',
-              style: GoogleFonts.manrope(
+              style: TextStyle(
+                fontFamily: FontFamily.poppinsSemiBold,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF64748B),
@@ -166,7 +159,8 @@ class _CrmTile extends StatelessWidget {
                   children: [
                     Text(
                       item.title,
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: const Color(0xFF1F2A30),
@@ -175,7 +169,8 @@ class _CrmTile extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       item.subtitle,
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: const Color(0xFF6B7280),
@@ -184,10 +179,7 @@ class _CrmTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Color(0xFF9CA3AF),
-              ),
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9CA3AF)),
             ],
           ),
         ),

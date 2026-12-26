@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
@@ -9,8 +8,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/common_textfild.dart';
 import 'package:trackora/data/models/DepartmentModel.dart';
 import 'package:trackora/screens/Department/Provider/Department_provider.dart';
-
-
+import 'package:trackora/core/constants/App_Font.dart';
 
 class DepartmentView extends StatelessWidget {
   const DepartmentView({super.key});
@@ -42,7 +40,8 @@ class DepartmentView extends StatelessWidget {
                       child: Center(
                         child: Text(
                           'No departments found',
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsMedium,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFF94A3B8),
@@ -61,11 +60,11 @@ class DepartmentView extends StatelessWidget {
       },
     );
   }
-  static void _showCreateDepartmentDialog(
-      BuildContext context,
-      DepartmentProvider provider,
-      ) {
 
+  static void _showCreateDepartmentDialog(
+    BuildContext context,
+    DepartmentProvider provider,
+  ) {
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -131,7 +130,6 @@ class DepartmentView extends StatelessWidget {
       },
     );
   }
-
 }
 
 class _DepartmentCard extends StatelessWidget {
@@ -179,7 +177,8 @@ class _DepartmentCard extends StatelessWidget {
               children: [
                 Text(
                   'DEPARTMENT',
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
@@ -191,7 +190,8 @@ class _DepartmentCard extends StatelessWidget {
                   department.name ?? '-',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF0F172A),
@@ -206,7 +206,8 @@ class _DepartmentCard extends StatelessWidget {
             children: [
               Text(
                 'PEOPLE',
-                style: GoogleFonts.manrope(
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
@@ -216,7 +217,8 @@ class _DepartmentCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 '$people',
-                style: GoogleFonts.manrope(
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppColors.appColor,
@@ -229,4 +231,3 @@ class _DepartmentCard extends StatelessWidget {
     );
   }
 }
-

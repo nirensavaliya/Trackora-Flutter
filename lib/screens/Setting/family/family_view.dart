@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
@@ -8,10 +7,18 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/family_model.dart';
 import 'package:trackora/screens/Setting/Provider/family_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
-TextStyle _text(double size,
-    {FontWeight weight = FontWeight.w600, Color color = AppColors.title}) =>
-    GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+TextStyle _text(
+  double size, {
+  FontWeight weight = FontWeight.w600,
+  Color color = AppColors.title,
+}) => TextStyle(
+  fontFamily: FontFamily.interFor(weight),
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+);
 
 void _toast(String message, {bool error = false}) {
   Fluttertoast.showToast(
@@ -65,8 +72,7 @@ class _FamilyViewState extends State<FamilyView> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<FamilyProvider>();
-    final busy =
-        provider.isLoading || provider.isSaving || provider.isDeleting;
+    final busy = provider.isLoading || provider.isSaving || provider.isDeleting;
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -78,12 +84,12 @@ class _FamilyViewState extends State<FamilyView> {
       floatingActionButton: busy || provider.errorMessage != null
           ? null
           : FloatingActionButton.extended(
-        onPressed: _openDialog,
-        backgroundColor: AppColors.appColor,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Add member'),
-      ),
+              onPressed: _openDialog,
+              backgroundColor: AppColors.appColor,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add),
+              label: const Text('Add member'),
+            ),
       body: Stack(
         children: [
           if (provider.errorMessage != null)
@@ -134,8 +140,9 @@ class _FamilyViewState extends State<FamilyView> {
         if (m.gratuity) 'Gratuity',
       ].join(', '),
     };
-    final shape =
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+    );
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -162,8 +169,10 @@ class _FamilyViewState extends State<FamilyView> {
                   children: [
                     SizedBox(
                       width: 110,
-                      child: Text(entry.key,
-                          style: _text(12, color: AppColors.muted)),
+                      child: Text(
+                        entry.key,
+                        style: _text(12, color: AppColors.muted),
+                      ),
                     ),
                     Expanded(child: Text(entry.value, style: _text(12))),
                   ],
@@ -305,29 +314,27 @@ class _FamilyDialogState extends State<_FamilyDialog> {
               onTap: _pickDob,
               child: InputDecorator(
                 decoration: appDialogFieldDecoration(),
-                child: Text(_dob.isEmpty ? 'Select date' : _dob,
-                    style: _text(13)),
+                child: Text(
+                  _dob.isEmpty ? 'Select date' : _dob,
+                  style: _text(13),
+                ),
               ),
             ),
           ),
           Row(
             children: [
               Expanded(
-                child: _dropdown(
-                  'Gender',
-                  _gender,
-                  const {'male': 'Male', 'female': 'Female', 'other': 'Other'},
-                      (v) => setState(() => _gender = v),
-                ),
+                child: _dropdown('Gender', _gender, const {
+                  'male': 'Male',
+                  'female': 'Female',
+                  'other': 'Other',
+                }, (v) => setState(() => _gender = v)),
               ),
-              SizedBox(width: 5,),
+              SizedBox(width: 5),
               Expanded(
-                child: _dropdown(
-                  'Relation',
-                  _relation,
-                  {for (final r in provider.relations) r.id: r.name},
-                      (v) => setState(() => _relation = v),
-                ),
+                child: _dropdown('Relation', _relation, {
+                  for (final r in provider.relations) r.id: r.name,
+                }, (v) => setState(() => _relation = v)),
               ),
             ],
           ),
@@ -335,23 +342,31 @@ class _FamilyDialogState extends State<_FamilyDialog> {
           Row(
             children: [
               Expanded(child: _field('Blood group', _blood)),
-              SizedBox(width: 5,),
+              SizedBox(width: 5),
               Expanded(child: _field('Profession', _profession)),
-
             ],
           ),
           Row(
             children: [
               Expanded(child: _field('Nationality', _nationality)),
-              SizedBox(width: 5,),
-              Expanded(child: _field('Contact', _contact, keyboard: TextInputType.phone)),
+              SizedBox(width: 5),
+              Expanded(
+                child: _field(
+                  'Contact',
+                  _contact,
+                  keyboard: TextInputType.phone,
+                ),
+              ),
             ],
           ),
           _field('Address', _address),
           _check('PF eligible', _pf, (v) => setState(() => _pf = v)),
           _check('ESIC eligible', _esic, (v) => setState(() => _esic = v)),
-          _check('Gratuity eligible', _gratuity,
-                  (v) => setState(() => _gratuity = v)),
+          _check(
+            'Gratuity eligible',
+            _gratuity,
+            (v) => setState(() => _gratuity = v),
+          ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -379,36 +394,41 @@ class _FamilyDialogState extends State<_FamilyDialog> {
     ),
   );
 
-  Widget _field(String label, TextEditingController c,
-      {TextInputType? keyboard}) =>
-      _labelled(
-        label,
-        TextField(
-          controller: c,
-          keyboardType: keyboard,
-          style: _text(14),
-          decoration: appDialogFieldDecoration(hint: 'Enter $label'),
-        ),
-      );
+  Widget _field(
+    String label,
+    TextEditingController c, {
+    TextInputType? keyboard,
+  }) => _labelled(
+    label,
+    TextField(
+      controller: c,
+      keyboardType: keyboard,
+      style: _text(14),
+      decoration: appDialogFieldDecoration(hint: 'Enter $label'),
+    ),
+  );
 
-  Widget _dropdown(String label, String value, Map<String, String> options,
-      ValueChanged<String> onChanged) =>
-      _labelled(
-        label,
-        DropdownButtonFormField<String>(
-          initialValue: options.containsKey(value) ? value : null,
-          isExpanded: true,
-          hint: Text('Select', style: _text(13, color: AppColors.muted)),
-          decoration: appDialogFieldDecoration(),
-          items: [
-            for (final o in options.entries)
-              DropdownMenuItem(value: o.key, child: Text(o.value)),
-          ],
-          onChanged: (v) {
-            if (v != null) onChanged(v);
-          },
-        ),
-      );
+  Widget _dropdown(
+    String label,
+    String value,
+    Map<String, String> options,
+    ValueChanged<String> onChanged,
+  ) => _labelled(
+    label,
+    DropdownButtonFormField<String>(
+      initialValue: options.containsKey(value) ? value : null,
+      isExpanded: true,
+      hint: Text('Select', style: _text(13, color: AppColors.muted)),
+      decoration: appDialogFieldDecoration(),
+      items: [
+        for (final o in options.entries)
+          DropdownMenuItem(value: o.key, child: Text(o.value)),
+      ],
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
+    ),
+  );
 
   Widget _check(String label, bool value, ValueChanged<bool> onChanged) =>
       CheckboxListTile(

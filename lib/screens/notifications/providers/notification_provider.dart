@@ -81,9 +81,7 @@ class NotificationProvider extends ChangeNotifier {
       if (request != _request) return;
       items = loaded;
       unreadCount = apiUnread ?? items.where((item) => !item.isRead).length;
-      debugPrint(
-        'NOTIFICATIONS COUNT: ${items.length} unread=$unreadCount',
-      );
+      debugPrint('NOTIFICATIONS COUNT: ${items.length} unread=$unreadCount');
     } catch (e) {
       if (request != _request) return;
       errorMessage = e.toString().replaceFirst('Exception: ', '');
@@ -130,9 +128,7 @@ class NotificationProvider extends ChangeNotifier {
           if (!item.isRead && item.id.isNotEmpty) item.id,
       ];
       if (unreadIds.isEmpty) return 'Notification id missing';
-      final error = await _postRead({
-        'notification_ids': unreadIds,
-      });
+      final error = await _postRead({'notification_ids': unreadIds});
       if (error != null) return error;
       items = [for (final item in items) item.copyWith(isRead: true)];
       unreadCount = 0;
@@ -160,7 +156,8 @@ class NotificationProvider extends ChangeNotifier {
       debugPrint('NOTIFICATIONS READ BODY: ${response.data}');
 
       final body = response.data;
-      final ok = (response.statusCode == 200 || response.statusCode == 201) &&
+      final ok =
+          (response.statusCode == 200 || response.statusCode == 201) &&
           (body is! Map || body['success'] != false);
       if (ok) return null;
       return _message(body, 'Unable to mark notification read');

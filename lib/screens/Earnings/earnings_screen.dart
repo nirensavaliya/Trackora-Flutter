@@ -10,6 +10,7 @@ import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_loader.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import 'Provider/earnings_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class EarningsScreen extends StatefulWidget {
   final List<EarningsEmployeeOption> employees;
@@ -34,12 +35,12 @@ class _EarningsScreenState extends State<EarningsScreen> {
 
   bool get isAdminOrHR {
     final role =
-    (widget.userRole ??
-        GetStorageData.readString(
-          GetStorageData.userType,
-        )?.toString() ??
-        '')
-        .toUpperCase();
+        (widget.userRole ??
+                GetStorageData.readString(
+                  GetStorageData.userType,
+                )?.toString() ??
+                '')
+            .toUpperCase();
 
     return role == 'ADMIN' || role == 'HR';
   }
@@ -174,54 +175,52 @@ class _EarningsScreenState extends State<EarningsScreen> {
             children: [
               !isAdminOrHR
                   ? const Center(
-                child: Text(
-                  'You do not have permission to manage overtime.',
-                ),
-              )
+                      child: Text(
+                        'You do not have permission to manage overtime.',
+                      ),
+                    )
                   : RefreshIndicator(
-                onRefresh: loadEmployees,
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Employee List',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xff172033),
+                      onRefresh: loadEmployees,
+                      child: ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Employee List',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xff172033),
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${provider.employeeOptions.length} Employees',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xff6B7280),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+
+                          ...provider.employeeOptions.map(
+                            (employee) => Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: _buildEmployeeCard(employee, provider),
                             ),
                           ),
-                        ),
-                        Text(
-                          '${provider.employeeOptions.length} Employees',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xff6B7280),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    ...provider.employeeOptions.map(
-                          (employee) => Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _buildEmployeeCard(employee, provider),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
 
               // BODY ONLY LOADING OVERLAY
               if (provider.isLoadingEmployees)
-                const Positioned.fill(
-                  child: AppLoaderOverlay(),
-                ),
+                const Positioned.fill(child: AppLoaderOverlay()),
             ],
           ),
         );
@@ -231,9 +230,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
 
   // EMPLOYEE CARD
   Widget _buildEmployeeCard(
-      EarningsEmployeeOption employee,
-      EarningsProvider provider,
-      ) {
+    EarningsEmployeeOption employee,
+    EarningsProvider provider,
+  ) {
     final earnings = provider.employeeEarnings[employee.id];
 
     final overtimeHours = earnings?.period?.overtimeHours ?? 0;
@@ -340,11 +339,11 @@ class _EarningsScreenState extends State<EarningsScreen> {
   }
 
   Widget _infoRow(
-      String title,
-      String value, {
-        Color? valueColor,
-        bool isBold = false,
-      }) {
+    String title,
+    String value, {
+    Color? valueColor,
+    bool isBold = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -352,10 +351,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: Color(0xff6B7280),
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: Color(0xff6B7280), fontSize: 13),
             ),
           ),
           Text(
@@ -435,9 +431,9 @@ class _OvertimeDialogState extends State<_OvertimeDialog> {
   // ------------------------------------------------------------
 
   Future<void> updateOvertime(
-      BuildContext dialogContext,
-      EarningsProvider provider,
-      ) async {
+    BuildContext dialogContext,
+    EarningsProvider provider,
+  ) async {
     final hours = double.tryParse(controller.text.trim());
 
     if (hours == null || hours < 0) {
@@ -494,16 +490,13 @@ class _OvertimeDialogState extends State<_OvertimeDialog> {
               const SizedBox(height: 4),
               Text(
                 'Employee Code: ${widget.employee.employeeCode}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textGrey,
-                ),
+                style: const TextStyle(fontSize: 13, color: AppColors.textGrey),
               ),
               const SizedBox(height: 18),
               const Text(
                 'Enter total overtime hours for the selected month.',
                 style: TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   color: AppColors.textGrey,
                   fontSize: 14,
                 ),
@@ -525,7 +518,7 @@ class _OvertimeDialogState extends State<_OvertimeDialog> {
               Text(
                 'Rate per hour: ${widget.formatAmount(widget.overtimeRate)}',
                 style: const TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   color: AppColors.textGrey,
                   fontSize: 13,
                 ),

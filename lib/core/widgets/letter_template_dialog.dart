@@ -3,6 +3,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 
 import '../../screens/company_setting/providers/letter_template_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class LetterTemplateDialog extends StatefulWidget {
   const LetterTemplateDialog({super.key, required this.provider});
@@ -45,7 +46,7 @@ class _LetterTemplateDialogState extends State<LetterTemplateDialog> {
   }
 
   static const _text = TextStyle(
-    fontFamily: 'Inter_Medium',
+    fontFamily: FontFamily.poppinsMedium,
     fontSize: 13,
     color: Color(0xFF1F2A30),
   );
@@ -55,28 +56,34 @@ class _LetterTemplateDialogState extends State<LetterTemplateDialog> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: _text.copyWith(fontFamily: 'Inter_SemiBold')),
+        Text(
+          label,
+          style: _text.copyWith(fontFamily: FontFamily.poppinsSemiBold),
+        ),
         const SizedBox(height: 6),
         child,
       ],
     ),
   );
 
-  Widget _input(String label, TextEditingController c,
-      {bool required = false, int lines = 1}) =>
-      _labeled(
-        label,
-        TextFormField(
-          controller: c,
-          style: _text,
-          minLines: lines,
-          maxLines: lines == 1 ? 1 : 14,
-          decoration: _decoration,
-          validator: required
-              ? (v) => (v ?? '').trim().isEmpty ? 'Required' : null
-              : null,
-        ),
-      );
+  Widget _input(
+    String label,
+    TextEditingController c, {
+    bool required = false,
+    int lines = 1,
+  }) => _labeled(
+    label,
+    TextFormField(
+      controller: c,
+      style: _text,
+      minLines: lines,
+      maxLines: lines == 1 ? 1 : 14,
+      decoration: _decoration,
+      validator: required
+          ? (v) => (v ?? '').trim().isEmpty ? 'Required' : null
+          : null,
+    ),
+  );
 
   Widget _check(String label, bool value, ValueChanged<bool?> onChanged) =>
       CheckboxListTile(
@@ -107,7 +114,10 @@ class _LetterTemplateDialogState extends State<LetterTemplateDialog> {
               children: [
                 Text(
                   p.editing == null ? 'Add template' : 'Edit template',
-                  style: _text.copyWith(fontFamily: 'Inter_Bold', fontSize: 17),
+                  style: _text.copyWith(
+                    fontFamily: FontFamily.poppinsBold,
+                    fontSize: 17,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Flexible(
@@ -136,10 +146,16 @@ class _LetterTemplateDialogState extends State<LetterTemplateDialog> {
                         ),
                         _input('Signatory name', p.signatoryNameController),
                         _input('Signatory title', p.signatoryTitleController),
-                        _input('Letter text', p.bodyController,
-                            required: true, lines: 8),
-                        Text('Placeholders (tap to insert)',
-                            style: _text.copyWith(color: AppColors.textGrey)),
+                        _input(
+                          'Letter text',
+                          p.bodyController,
+                          required: true,
+                          lines: 8,
+                        ),
+                        Text(
+                          'Placeholders (tap to insert)',
+                          style: _text.copyWith(color: AppColors.textGrey),
+                        ),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 6,
@@ -147,25 +163,35 @@ class _LetterTemplateDialogState extends State<LetterTemplateDialog> {
                           children: [
                             for (final key in p.placeholders)
                               ActionChip(
-                                label: Text(key,
-                                    style: _text.copyWith(fontSize: 11)),
-                                backgroundColor:
-                                AppColors.appColor.withValues(alpha: 0.08),
+                                label: Text(
+                                  key,
+                                  style: _text.copyWith(fontSize: 11),
+                                ),
+                                backgroundColor: AppColors.appColor.withValues(
+                                  alpha: 0.08,
+                                ),
                                 side: BorderSide.none,
                                 onPressed: () => p.insertPlaceholder(key),
                               ),
                           ],
                         ),
                         const SizedBox(height: 8),
-                        _check('Print company name and logo on top',
-                            p.letterhead, (v) => p.update(letterhead: v)),
                         _check(
-                            'Employee must accept it ("I have read and accept")',
-                            p.requiresAck,
-                                (v) => p.update(requiresAck: v)),
+                          'Print company name and logo on top',
+                          p.letterhead,
+                          (v) => p.update(letterhead: v),
+                        ),
+                        _check(
+                          'Employee must accept it ("I have read and accept")',
+                          p.requiresAck,
+                          (v) => p.update(requiresAck: v),
+                        ),
                         if (p.editing != null)
-                          _check('Active', p.isActive,
-                                  (v) => p.update(isActive: v)),
+                          _check(
+                            'Active',
+                            p.isActive,
+                            (v) => p.update(isActive: v),
+                          ),
                       ],
                     ),
                   ),
@@ -175,22 +201,28 @@ class _LetterTemplateDialogState extends State<LetterTemplateDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                      onPressed:
-                      p.isSaving ? null : () => Navigator.pop(context),
-                      child: Text('Cancel',
-                          style: _text.copyWith(color: AppColors.textGrey)),
+                      onPressed: p.isSaving
+                          ? null
+                          : () => Navigator.pop(context),
+                      child: Text(
+                        'Cancel',
+                        style: _text.copyWith(color: AppColors.textGrey),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.appColor,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       onPressed: p.isSaving ? null : _save,
                       child: Text(
                         p.isSaving ? 'Saving…' : 'Save',
-                        style: const TextStyle(fontFamily: 'Inter_SemiBold'),
+                        style: const TextStyle(
+                          fontFamily: FontFamily.poppinsSemiBold,
+                        ),
                       ),
                     ),
                   ],

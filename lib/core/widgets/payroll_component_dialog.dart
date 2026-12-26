@@ -4,45 +4,46 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 
 import '../../screens/company_setting/providers/payroll_setting_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 const _fieldStyle = TextStyle(
-  fontFamily: 'Inter_Medium',
+  fontFamily: FontFamily.poppinsMedium,
   fontSize: 13,
   color: Color(0xFF1F2A30),
 );
 
 InputDecoration _fieldDecoration() => InputDecoration(
-      isDense: true,
-      errorMaxLines: 2,
-      filled: true,
-      fillColor: const Color(0xFFF5F8F7),
-      errorStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 12,
-        color: AppColors.danger,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.appColor),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-    );
+  isDense: true,
+  errorMaxLines: 2,
+  filled: true,
+  fillColor: const Color(0xFFF5F8F7),
+  errorStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 12,
+    color: AppColors.danger,
+  ),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.appColor),
+  ),
+  errorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+);
 
 /// Kholne se pehle `provider.initForm(component)` call hona chahiye.
 class PayrollComponentDialog extends StatefulWidget {
@@ -90,7 +91,10 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
         canPop: !_p.isSaving,
         child: Dialog(
           backgroundColor: Colors.white,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -106,7 +110,7 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
                       child: Text(
                         widget.isEdit ? 'Edit component' : 'Add component',
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 18,
                           color: AppColors.appColor,
                         ),
@@ -151,10 +155,7 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
             'Type',
             _dropdown(
               value: _p.type,
-              values: {
-                ...SalaryComponentProvider.types,
-                _p.type,
-              }.toList(),
+              values: {...SalaryComponentProvider.types, _p.type}.toList(),
               onChanged: _p.setType,
             ),
           ),
@@ -162,10 +163,7 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
             'Calc',
             _dropdown(
               value: _p.calc,
-              values: {
-                ...SalaryComponentProvider.calcs,
-                _p.calc,
-              }.toList(),
+              values: {...SalaryComponentProvider.calcs, _p.calc}.toList(),
               onChanged: _p.setCalc,
             ),
           ),
@@ -177,7 +175,9 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
               controller: _p.valueController,
               readOnly: _p.isSaving || balancing,
               style: _fieldStyle,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
               ],
@@ -208,40 +208,41 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
   }
 
   Widget _row(Widget left, Widget right) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: left),
-            const SizedBox(width: 12),
-            Expanded(child: right),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 12),
+        Expanded(child: right),
+      ],
+    ),
+  );
 
   Widget _labelled(String label, Widget field) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'Inter_SemiBold',
-              fontSize: 12,
-              color: Color(0xFF1F2A30),
-            ),
-          ),
-          const SizedBox(height: 5),
-          field,
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 12,
+          color: Color(0xFF1F2A30),
+        ),
+      ),
+      const SizedBox(height: 5),
+      field,
+    ],
+  );
 
   Widget _textField(TextEditingController controller, {bool caps = false}) {
     return TextFormField(
       controller: controller,
       readOnly: _p.isSaving,
       style: _fieldStyle,
-      textCapitalization:
-          caps ? TextCapitalization.characters : TextCapitalization.words,
+      textCapitalization: caps
+          ? TextCapitalization.characters
+          : TextCapitalization.words,
       decoration: _fieldDecoration(),
       validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null,
     );
@@ -294,7 +295,7 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
       title: Text(
         label,
         style: const TextStyle(
-          fontFamily: 'Inter_Medium',
+          fontFamily: FontFamily.poppinsMedium,
           fontSize: 13,
           color: Color(0xFF1F2A30),
         ),
@@ -310,8 +311,9 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed:
-                  _p.isSaving ? null : () => Navigator.pop(context, false),
+              onPressed: _p.isSaving
+                  ? null
+                  : () => Navigator.pop(context, false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.appColor,
                 side: const BorderSide(color: AppColors.appColor),
@@ -322,7 +324,10 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
               ),
               child: const Text(
                 'Cancel',
-                style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -332,8 +337,9 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.appColor,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                    AppColors.appColor.withValues(alpha: 0.6),
+                disabledBackgroundColor: AppColors.appColor.withValues(
+                  alpha: 0.6,
+                ),
                 elevation: 0,
                 minimumSize: const Size.fromHeight(46),
                 shape: RoundedRectangleBorder(
@@ -353,7 +359,7 @@ class _PayrollComponentDialogState extends State<PayrollComponentDialog> {
                   : const Text(
                       'Save',
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 14,
                       ),
                     ),

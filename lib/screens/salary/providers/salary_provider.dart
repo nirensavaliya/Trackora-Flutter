@@ -28,10 +28,7 @@ class SalaryProvider extends ChangeNotifier {
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   String get _today {
@@ -73,7 +70,9 @@ class SalaryProvider extends ChangeNotifier {
         salarySetup == null &&
         tax == null &&
         slips.isEmpty) {
-      errorMessage = errors.isEmpty ? 'Unable to load salary details' : errors.first;
+      errorMessage = errors.isEmpty
+          ? 'Unable to load salary details'
+          : errors.first;
     }
 
     isLoading = false;
@@ -118,8 +117,7 @@ class SalaryProvider extends ChangeNotifier {
     final effectiveFrom = paymentField(payment?.effectiveFrom ?? '');
     final fallbackFrom = paymentField(salarySetup?.effectiveFrom ?? '');
     final payload = {
-      'effective_from':
-          effectiveFrom.isNotEmpty ? effectiveFrom : fallbackFrom,
+      'effective_from': effectiveFrom.isNotEmpty ? effectiveFrom : fallbackFrom,
       'payment_type': paymentType.trim().isEmpty ? 'bank' : paymentType.trim(),
       'bank_name': bankName.trim(),
       'branch_name': branch.trim(),
@@ -143,27 +141,28 @@ class SalaryProvider extends ChangeNotifier {
         return _message(response.data, 'Unable to save bank details');
       }
 
-      final saved = (payment ??
-              const PaymentDetails(
-                bankName: '',
-                branch: '',
-                accountNo: '',
-                ifsc: '',
-                accountType: '',
-                nameAsPerBank: '',
-                paymentType: '',
-                effectiveFrom: '',
-              ))
-          .copyWith(
-        bankName: payload['bank_name'],
-        branch: payload['branch_name'],
-        accountNo: payload['account_no'],
-        ifsc: payload['ifsc_code'],
-        accountType: payload['account_type'],
-        nameAsPerBank: payload['name_as_per_bank'],
-        paymentType: payload['payment_type'],
-        effectiveFrom: payload['effective_from'],
-      );
+      final saved =
+          (payment ??
+                  const PaymentDetails(
+                    bankName: '',
+                    branch: '',
+                    accountNo: '',
+                    ifsc: '',
+                    accountType: '',
+                    nameAsPerBank: '',
+                    paymentType: '',
+                    effectiveFrom: '',
+                  ))
+              .copyWith(
+                bankName: payload['bank_name'],
+                branch: payload['branch_name'],
+                accountNo: payload['account_no'],
+                ifsc: payload['ifsc_code'],
+                accountType: payload['account_type'],
+                nameAsPerBank: payload['name_as_per_bank'],
+                paymentType: payload['payment_type'],
+                effectiveFrom: payload['effective_from'],
+              );
       payment = saved;
       await _loadPayment(headers, <String>[]);
       final loaded = payment ?? saved;
@@ -177,7 +176,9 @@ class SalaryProvider extends ChangeNotifier {
         accountNo: paymentField(loaded.accountNo).isEmpty
             ? payload['account_no']
             : loaded.accountNo,
-        ifsc: paymentField(loaded.ifsc).isEmpty ? payload['ifsc_code'] : loaded.ifsc,
+        ifsc: paymentField(loaded.ifsc).isEmpty
+            ? payload['ifsc_code']
+            : loaded.ifsc,
         accountType: paymentField(loaded.accountType).isEmpty
             ? payload['account_type']
             : loaded.accountType,
@@ -297,8 +298,8 @@ class SalaryProvider extends ChangeNotifier {
       final subtype = lower.endsWith('.png')
           ? 'png'
           : lower.endsWith('.webp')
-              ? 'webp'
-              : 'jpeg';
+          ? 'webp'
+          : 'jpeg';
       final form = FormData.fromMap({
         'file': await MultipartFile.fromFile(
           path,
@@ -353,10 +354,7 @@ class SalaryProvider extends ChangeNotifier {
       final response = await ApiService().postRequest(
         ApiConstants.financeOfficialSalarySlip,
         data: {'month': month},
-        headers: {
-          ...headers,
-          'accept': 'application/pdf, application/json',
-        },
+        headers: {...headers, 'accept': 'application/pdf, application/json'},
         responseType: ResponseType.bytes,
         receiveTimeout: const Duration(seconds: 60),
       );
@@ -382,7 +380,9 @@ class SalaryProvider extends ChangeNotifier {
       if (decoded is Map && decoded['success'] == false) {
         return (
           bytes: null,
-          error: decoded['message']?.toString() ?? 'Unable to download salary slip',
+          error:
+              decoded['message']?.toString() ??
+              'Unable to download salary slip',
         );
       }
       final embedded = _pdfFromJson(decoded);
@@ -395,10 +395,7 @@ class SalaryProvider extends ChangeNotifier {
       );
     } catch (e) {
       debugPrint('FINANCE SLIP PDF ERROR: $e');
-      return (
-        bytes: null,
-        error: e.toString().replaceFirst('Exception: ', ''),
-      );
+      return (bytes: null, error: e.toString().replaceFirst('Exception: ', ''));
     } finally {
       downloadingMonth = null;
       notifyListeners();
@@ -548,8 +545,9 @@ class SalaryProvider extends ChangeNotifier {
         }
         selected ??= item;
       }
-      salarySetup =
-          selected == null ? null : SalarySetupDetails.fromTimeline(selected);
+      salarySetup = selected == null
+          ? null
+          : SalarySetupDetails.fromTimeline(selected);
     } catch (e) {
       salarySetup = null;
       errors.add(e.toString().replaceFirst('Exception: ', ''));

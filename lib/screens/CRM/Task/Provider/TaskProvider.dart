@@ -310,13 +310,15 @@ class TaskProvider extends ChangeNotifier {
       }
 
       if (response.data is Map) {
-        errorMessage = _messageFromBody(response.data) ?? 'Unable to delete Task.';
+        errorMessage =
+            _messageFromBody(response.data) ?? 'Unable to delete Task.';
       } else {
         errorMessage = 'Unable to delete Task.';
       }
       return false;
     } on DioException catch (e) {
-      errorMessage = _messageFromBody(e.response?.data) ?? 'Unable to delete Task.';
+      errorMessage =
+          _messageFromBody(e.response?.data) ?? 'Unable to delete Task.';
       return false;
     } catch (e) {
       debugPrint('DELETE TASK EXCEPTION = $e');

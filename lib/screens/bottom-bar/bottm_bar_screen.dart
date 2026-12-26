@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/screens/Report/Report_View.dart';
 import 'package:trackora/screens/attendance/attendance_screen.dart';
-import '../../core/constants/app_images.dart';
 import '../../app/routes.dart';
 import '../home/home_screen.dart';
 import '../more/app_drawer.dart';
 import '../approvals/providers/approval_provider.dart';
 import '../notifications/providers/notification_provider.dart';
 import '../tasks/tasks_screen.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class BottomBarScreen extends StatefulWidget {
   const BottomBarScreen({super.key});
@@ -85,12 +84,23 @@ class _BottomBarScreenState extends State<BottomBarScreen>
     setState(() => index = i);
   }
 
+  String get _headerTitle {
+    switch (index) {
+      case 1:
+        return 'Attendance';
+      case 2:
+        return 'Report';
+      default:
+        return 'Home';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: BottomBarScreen.scaffoldKey,
       backgroundColor: const Color(0xFFF7F9F9),
-      appBar: const _HomeHeader(),
+      appBar: _HomeHeader(title: _headerTitle),
       // drawer: const AppDrawer(),
       drawer: AppDrawer(
         onChildScreenClosed: () {
@@ -99,10 +109,7 @@ class _BottomBarScreenState extends State<BottomBarScreen>
           });
         },
       ),
-      body: IndexedStack(
-        index: index,
-        children: pages,
-      ),
+      body: IndexedStack(index: index, children: pages),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -188,56 +195,47 @@ class _DockItem extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: EdgeInsets.symmetric(
-              horizontal: selected ? 12 : 8,
-              vertical: 8,
-            ),
-            decoration: BoxDecoration(
-              color: selected ? Colors.white : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(selected ? activeIcon : icon, size: 22, color: color),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: selected ? 'Inter_SemiBold' : 'Inter_Regular',
-                    fontSize: 11,
-                    color: color,
+              duration: const Duration(milliseconds: 180),
+              padding: EdgeInsets.symmetric(
+                horizontal: selected ? 12 : 8,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: selected ? Colors.white : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(selected ? activeIcon : icon, size: 22, color: color),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: selected
+                          ? FontFamily.poppinsSemiBold
+                          : FontFamily.poppinsRegular,
+                      fontSize: 11,
+                      color: color,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
 }
 
 class _HomeStyle {
-  static const pageBg = Color(0xFFF7F9F9);
-  static const border = Color(0xFFE8EEED);
-  static const title = Color(0xFF1F2A30);
-  static const muted = Color(0xFF6B7280);
-  static const subtle = Color(0xFF9CA3AF);
-  static const mint = Color(0xFFE8F3F1);
-  static const success = Color(0xFF16A37F);
-  static const orange = Color(0xFFF28C38);
-  static const orangeBg = Color(0xFFFFF3E8);
-  static const red = Color(0xFFEF4462);
-
   static BoxDecoration card({double radius = 16}) => BoxDecoration(
     color: Colors.white,
     borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: border),
+    border: Border.all(color: AppColors.border),
     boxShadow: [
       BoxShadow(
         color: const Color(0xFF1B6B63).withValues(alpha: 0.05),
@@ -248,22 +246,23 @@ class _HomeStyle {
   );
 
   static TextStyle text(
-      double size, {
-        FontWeight weight = FontWeight.w500,
-        Color color = title,
-        double? letterSpacing,
-      }) =>
-      GoogleFonts.manrope(
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        letterSpacing: letterSpacing,
-      );
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+    double? letterSpacing,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    letterSpacing: letterSpacing,
+  );
 }
 
-
 class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
-  const _HomeHeader();
+  const _HomeHeader({required this.title});
+
+  final String title;
 
   @override
   Size get preferredSize => const Size.fromHeight(72);
@@ -273,10 +272,8 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
     final unread = context.watch<NotificationProvider>().unreadCount;
     final approvalCount = context.watch<ApprovalProvider>().inboxCount;
     final showDot = unread > 0 || approvalCount > 0;
-    final darkTeal = Color.lerp(AppColors.appColor, Colors.black, 0.35)!;
 
     return AppBar(
-      // body jaisa hi color, taaki header alag block na lage
       backgroundColor: AppColors.scaffoldBg,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
@@ -289,7 +286,6 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
       ),
-      // soft shades wala background
       flexibleSpace: ClipRect(
         child: Stack(
           fit: StackFit.expand,
@@ -340,69 +336,34 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: Row(
         children: [
-          Card(
-            elevation: 4,
-             shape: RoundedRectangleBorder(
-               borderRadius: BorderRadius.circular(14)
-             ),
-            child: Container(
-              width: 44,
-              height: 44,
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.mint, AppColors.mint],
-                ),
-              ),
-              child: Image.asset(AppImages.splashLogo, fit: BoxFit.contain,scale: 3,),
-            ),
+          _actionButton(
+            icon: Icons.menu_rounded,
+            onTap: BottomBarScreen.openDrawer,
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Trackora',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _HomeStyle.text(19, weight: FontWeight.w800),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  'Workforce Overview',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _HomeStyle.text(12, color: _HomeStyle.subtle),
-                ),
-              ],
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _HomeStyle.text(19, weight: FontWeight.w600),
             ),
           ),
         ],
       ),
       actions: [
         _actionButton(
-            icon: Icons.notifications_none_rounded,
-            showBadge: showDot,
-            onTap: () {
-              Navigator.pushNamed(context, AppRoutes.notifications);
-            },
-          ),
-        const SizedBox(width: 10),
-        _actionButton(
-          icon: Icons.menu_rounded,
-          onTap: BottomBarScreen.openDrawer,
+          icon: Icons.notifications_none_rounded,
+          showBadge: showDot,
+          onTap: () {
+            Navigator.pushNamed(context, AppRoutes.notifications);
+          },
         ),
         const SizedBox(width: 16),
       ],
     );
   }
 
-  // kinaron par fade hota hua gola
   Widget _shade(double size, Color color, double opacity) {
     return Container(
       width: size,
@@ -431,7 +392,7 @@ class _HomeHeader extends StatelessWidget implements PreferredSizeWidget {
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: _HomeStyle.border),
+            side: const BorderSide(color: AppColors.border),
           ),
           child: InkWell(
             onTap: onTap,

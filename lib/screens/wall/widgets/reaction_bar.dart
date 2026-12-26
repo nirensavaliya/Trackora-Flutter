@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../data/models/reaction_model.dart';
 import '../provider/wall_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class ReactionBar extends StatefulWidget {
   const ReactionBar({
@@ -121,7 +122,7 @@ class _ReactionBarState extends State<ReactionBar> {
                   Text(
                     '$count',
                     style: const TextStyle(
-                      fontFamily: 'Inter_Medium',
+                      fontFamily: FontFamily.poppinsMedium,
                       fontSize: 10,
                       color: Color(0xFF78827F),
                     ),

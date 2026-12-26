@@ -24,10 +24,7 @@ class WhoIsAwayProvider extends ChangeNotifier {
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   List<AwayEntry> entriesFor(DateTime day) => _days[day] ?? const [];
@@ -145,8 +142,9 @@ class WhoIsAwayProvider extends ChangeNotifier {
         if (day == null) continue;
         var name = raw['name']?.toString() ?? 'Holiday';
         if (raw['isOptional'] == true) name = '$name (Optional)';
-        holidays[day] =
-        holidays.containsKey(day) ? '${holidays[day]}, $name' : name;
+        holidays[day] = holidays.containsKey(day)
+            ? '${holidays[day]}, $name'
+            : name;
       }
 
       _days = days;

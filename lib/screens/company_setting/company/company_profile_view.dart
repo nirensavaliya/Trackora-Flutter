@@ -9,6 +9,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../providers/company_profile_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class CompanyProfileView extends StatefulWidget {
   const CompanyProfileView({super.key});
@@ -36,7 +37,8 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
     final error = await provider.save();
     if (!mounted) return;
     Fluttertoast.showToast(
-      msg: error ??
+      msg:
+          error ??
           'Display name saved. Company settings update API is still needed.',
       backgroundColor: error == null ? AppColors.appColor : AppColors.danger,
       textColor: Colors.white,
@@ -76,7 +78,7 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
                       title: const Text(
                         'Admins and payroll users must use an authenticator app',
                         style: TextStyle(
-                          fontFamily: 'Inter_Medium',
+                          fontFamily: FontFamily.poppinsMedium,
                           fontSize: 13,
                           color: Color(0xFF1F2A30),
                         ),
@@ -98,7 +100,7 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
                     child: Text(
                       'Office GPS and geofence are set per branch in the Branches tab. Late marks, half days and overtime come from each shift and attendance policy.',
                       style: TextStyle(
-                        fontFamily: 'Inter_Regular',
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 12,
                         color: AppColors.textGrey,
                       ),
@@ -127,7 +129,7 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
                         : const Text(
                             'Save',
                             style: TextStyle(
-                              fontFamily: 'Inter_SemiBold',
+                              fontFamily: FontFamily.poppinsSemiBold,
                               fontSize: 14,
                             ),
                           ),
@@ -149,7 +151,7 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
           provider.error!,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontFamily: 'Inter_Medium',
+            fontFamily: FontFamily.poppinsMedium,
             fontSize: 13,
             color: AppColors.danger,
           ),
@@ -159,7 +161,7 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
           child: const Text(
             'Retry',
             style: TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               color: AppColors.appColor,
             ),
           ),
@@ -183,7 +185,7 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
           Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Inter_Bold',
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 15,
               color: Color(0xFF1F2A30),
             ),
@@ -223,7 +225,10 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
               ),
               child: const Text(
                 'Upload logo',
-                style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 13),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 13,
+                ),
               ),
             ),
           ],
@@ -291,7 +296,10 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
             ),
             child: const Text(
               'Add state',
-              style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 13),
+              style: TextStyle(
+                fontFamily: FontFamily.poppinsSemiBold,
+                fontSize: 13,
+              ),
             ),
           ),
         ),
@@ -345,8 +353,9 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
               ),
               const SizedBox(width: 8),
               OutlinedButton(
-                onPressed:
-                    provider.isSaving ? null : () => provider.removePtRow(index),
+                onPressed: provider.isSaving
+                    ? null
+                    : () => provider.removePtRow(index),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.danger,
                   side: const BorderSide(color: AppColors.danger),
@@ -357,7 +366,10 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
                 ),
                 child: const Text(
                   'Remove',
-                  style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 13),
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsSemiBold,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ],
@@ -480,19 +492,12 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
       for (final value in values)
         DropdownMenuItem(
           value: value,
-          child: Text(
-            labels[value] ?? value,
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(labels[value] ?? value, overflow: TextOverflow.ellipsis),
         ),
     ];
   }
 
-  Widget _monthDropdown(
-    String label,
-    int value,
-    void Function(int) onChanged,
-  ) {
+  Widget _monthDropdown(String label, int value, void Function(int) onChanged) {
     final month = value.clamp(1, 12);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -534,8 +539,9 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
                 ? TextCapitalization.characters
                 : TextCapitalization.words,
             keyboardType: number ? TextInputType.number : TextInputType.text,
-            inputFormatters:
-                number ? [FilteringTextInputFormatter.digitsOnly] : null,
+            inputFormatters: number
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : null,
             validator: validator,
             decoration: _decoration(),
           ),
@@ -572,7 +578,7 @@ class _CompanyProfileViewState extends State<CompanyProfileView> {
                   : Text(
                       hint,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Regular',
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 14,
                         color: AppColors.textGrey,
                       ),
@@ -598,7 +604,7 @@ class _NoLogo extends StatelessWidget {
       child: Text(
         'No logo',
         style: TextStyle(
-          fontFamily: 'Inter_Medium',
+          fontFamily: FontFamily.poppinsMedium,
           fontSize: 11,
           color: AppColors.textGrey,
         ),
@@ -608,50 +614,50 @@ class _NoLogo extends StatelessWidget {
 }
 
 const _labelStyle = TextStyle(
-  fontFamily: 'Inter_SemiBold',
+  fontFamily: FontFamily.poppinsSemiBold,
   fontSize: 12,
   color: Color(0xFF1F2A30),
 );
 
 const _fieldStyle = TextStyle(
-  fontFamily: 'Inter_Medium',
+  fontFamily: FontFamily.poppinsMedium,
   fontSize: 14,
   color: Color(0xFF1F2A30),
 );
 
 InputDecoration _decoration({String? hint}) => InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 13,
-        color: AppColors.textGrey,
-      ),
-      errorStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 12,
-        color: AppColors.danger,
-      ),
-      filled: true,
-      fillColor: const Color(0xFFF5F8F7),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.appColor),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-    );
+  hintText: hint,
+  hintStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 13,
+    color: AppColors.textGrey,
+  ),
+  errorStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 12,
+    color: AppColors.danger,
+  ),
+  filled: true,
+  fillColor: const Color(0xFFF5F8F7),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.appColor),
+  ),
+  errorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+);

@@ -7,6 +7,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/grade_model.dart';
 import '../providers/grade_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class GradeView extends StatefulWidget {
   const GradeView({super.key});
@@ -42,11 +43,7 @@ class _GradeViewState extends State<GradeView> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       resizeToAvoidBottomInset: false,
-      appBar: WorkforceAppBar(
-        title: 'Grades',
-        showAction: false,
-        onTap: () {},
-      ),
+      appBar: WorkforceAppBar(title: 'Grades', showAction: false, onTap: () {}),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.appColor,
         foregroundColor: Colors.white,
@@ -54,7 +51,7 @@ class _GradeViewState extends State<GradeView> {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'New grade',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
       body: Stack(
@@ -67,14 +64,14 @@ class _GradeViewState extends State<GradeView> {
                   controller: _searchController,
                   onChanged: provider.search,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Medium',
+                    fontFamily: FontFamily.poppinsMedium,
                     fontSize: 14,
                     color: Color(0xFF1F2A30),
                   ),
                   decoration: InputDecoration(
                     hintText: 'Search grades',
                     hintStyle: const TextStyle(
-                      fontFamily: 'Inter_Regular',
+                      fontFamily: FontFamily.poppinsRegular,
                       fontSize: 14,
                       color: AppColors.textGrey,
                     ),
@@ -108,9 +105,9 @@ class _GradeViewState extends State<GradeView> {
   }
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: color),
-      );
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: color),
+  );
 
   Widget _buildList(GradeProvider provider) {
     final items = provider.items;
@@ -129,7 +126,7 @@ class _GradeViewState extends State<GradeView> {
               provider.error!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Inter_Medium',
+                fontFamily: FontFamily.poppinsMedium,
                 fontSize: 13,
                 color: AppColors.danger,
               ),
@@ -139,7 +136,7 @@ class _GradeViewState extends State<GradeView> {
               child: const Text(
                 'Retry',
                 style: TextStyle(
-                  fontFamily: 'Inter_SemiBold',
+                  fontFamily: FontFamily.poppinsSemiBold,
                   color: AppColors.appColor,
                 ),
               ),
@@ -150,7 +147,7 @@ class _GradeViewState extends State<GradeView> {
               'No grades found',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'Inter_Medium',
+                fontFamily: FontFamily.poppinsMedium,
                 fontSize: 14,
                 color: AppColors.textGrey,
               ),
@@ -190,7 +187,7 @@ class _GradeViewState extends State<GradeView> {
         title: const Text(
           'Delete grade?',
           style: TextStyle(
-            fontFamily: 'Inter_Bold',
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 17,
             color: Color(0xFF1F2A30),
           ),
@@ -198,7 +195,7 @@ class _GradeViewState extends State<GradeView> {
         content: Text(
           '"${item.name}" will be deleted.',
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 14,
             color: Color(0xFF1F2A30),
           ),
@@ -209,7 +206,7 @@ class _GradeViewState extends State<GradeView> {
             child: const Text(
               'Cancel',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textGrey,
               ),
             ),
@@ -219,7 +216,7 @@ class _GradeViewState extends State<GradeView> {
             child: const Text(
               'Delete',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.danger,
               ),
             ),
@@ -291,7 +288,7 @@ class _GradeCard extends StatelessWidget {
                 Text(
                   item.name,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 14,
                     color: Color(0xFF1F2A30),
                   ),
@@ -300,7 +297,7 @@ class _GradeCard extends StatelessWidget {
                 Text(
                   '${item.employeeCount} $people',
                   style: const TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 12,
                     color: AppColors.textGrey,
                   ),
@@ -425,15 +422,16 @@ class _GradeDialogState extends State<_GradeDialog> {
                       child: Text(
                         isEdit ? 'Edit grade' : 'New grade',
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 18,
                           color: AppColors.appColor,
                         ),
                       ),
                     ),
                     IconButton(
-                      onPressed:
-                          _saving ? null : () => Navigator.pop(context, false),
+                      onPressed: _saving
+                          ? null
+                          : () => Navigator.pop(context, false),
                       icon: const Icon(Icons.close_rounded, size: 22),
                       color: AppColors.textGrey,
                     ),
@@ -447,7 +445,7 @@ class _GradeDialogState extends State<_GradeDialog> {
                       const Text(
                         'Name',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 12,
                           color: Color(0xFF1F2A30),
                         ),
@@ -461,23 +459,23 @@ class _GradeDialogState extends State<_GradeDialog> {
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _save(),
                         style: const TextStyle(
-                          fontFamily: 'Inter_Medium',
+                          fontFamily: FontFamily.poppinsMedium,
                           fontSize: 14,
                           color: Color(0xFF1F2A30),
                         ),
                         validator: (value) =>
                             (value == null || value.trim().isEmpty)
-                                ? 'Name is required'
-                                : null,
+                            ? 'Name is required'
+                            : null,
                         decoration: InputDecoration(
                           hintText: 'Enter grade name',
                           hintStyle: const TextStyle(
-                            fontFamily: 'Inter_Regular',
+                            fontFamily: FontFamily.poppinsRegular,
                             fontSize: 13,
                             color: AppColors.textGrey,
                           ),
                           errorStyle: const TextStyle(
-                            fontFamily: 'Inter_Regular',
+                            fontFamily: FontFamily.poppinsRegular,
                             fontSize: 12,
                             color: AppColors.danger,
                           ),
@@ -489,18 +487,21 @@ class _GradeDialogState extends State<_GradeDialog> {
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFE2E8E6)),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE2E8E6),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFE2E8E6)),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE2E8E6),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: AppColors.appColor),
+                            borderSide: const BorderSide(
+                              color: AppColors.appColor,
+                            ),
                           ),
                         ),
                       ),
@@ -525,7 +526,7 @@ class _GradeDialogState extends State<_GradeDialog> {
                               child: const Text(
                                 'Cancel',
                                 style: TextStyle(
-                                  fontFamily: 'Inter_SemiBold',
+                                  fontFamily: FontFamily.poppinsSemiBold,
                                   fontSize: 14,
                                 ),
                               ),
@@ -556,7 +557,7 @@ class _GradeDialogState extends State<_GradeDialog> {
                                   : const Text(
                                       'Save',
                                       style: TextStyle(
-                                        fontFamily: 'Inter_SemiBold',
+                                        fontFamily: FontFamily.poppinsSemiBold,
                                         fontSize: 14,
                                       ),
                                     ),

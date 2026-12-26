@@ -6,7 +6,6 @@ import 'package:trackora/core/storage/local_storage.dart';
 
 import '../../../data/models/company_holiday_model.dart';
 
-
 enum HolidayType {
   all('All types'),
   fixed('Fixed only'),
@@ -120,7 +119,8 @@ class CompanyHolidayProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  String apiDate(DateTime d) => '${d.year}-'
+  String apiDate(DateTime d) =>
+      '${d.year}-'
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
@@ -129,13 +129,12 @@ class CompanyHolidayProvider extends ChangeNotifier {
   Future<void> loadBranches() async {
     try {
       final data = _data(
-        await ApiService()
-            .getRequest(ApiConstants.branches, headers: _headers),
+        await ApiService().getRequest(ApiConstants.branches, headers: _headers),
       );
       branches = (data as List)
-          .map((e) => HolidayBranch.fromJson(
-        Map<String, dynamic>.from(e as Map),
-      ))
+          .map(
+            (e) => HolidayBranch.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList();
       notifyListeners();
     } catch (e) {
@@ -159,17 +158,21 @@ class CompanyHolidayProvider extends ChangeNotifier {
         final all = <CompanyHoliday>[];
         var page = 1;
         while (true) {
-          final data = _data(
-            await ApiService().getRequest(
-              '${ApiConstants.holidays}'
-                  '?year=$requestedYear&page=$page&pageSize=$_pageSize',
-              headers: _headers,
-            ),
-          ) as Map;
+          final data =
+              _data(
+                    await ApiService().getRequest(
+                      '${ApiConstants.holidays}'
+                      '?year=$requestedYear&page=$page&pageSize=$_pageSize',
+                      headers: _headers,
+                    ),
+                  )
+                  as Map;
           final list = (data['items'] as List? ?? [])
-              .map((e) => CompanyHoliday.fromJson(
-            Map<String, dynamic>.from(e as Map),
-          ))
+              .map(
+                (e) => CompanyHoliday.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ),
+              )
               .toList();
           all.addAll(list);
 
@@ -207,15 +210,15 @@ class CompanyHolidayProvider extends ChangeNotifier {
 
       final response = _editingId == null
           ? await ApiService().postRequest(
-        ApiConstants.holidays,
-        data: body,
-        headers: _headers,
-      )
+              ApiConstants.holidays,
+              data: body,
+              headers: _headers,
+            )
           : await ApiService().patchRequest(
-        '${ApiConstants.holidays}/$_editingId',
-        data: body,
-        headers: _headers,
-      );
+              '${ApiConstants.holidays}/$_editingId',
+              data: body,
+              headers: _headers,
+            );
       _data(response);
 
       // Saved holiday jis saal ka hai, list usi saal par le aate hain.
@@ -261,7 +264,8 @@ class CompanyHolidayProvider extends ChangeNotifier {
   String? _serverMessage(dynamic body) {
     if (body is! Map) return null;
     final error = body['error'];
-    final message = body['message'] ?? (error is Map ? error['message'] : error);
+    final message =
+        body['message'] ?? (error is Map ? error['message'] : error);
     return message?.toString();
   }
 

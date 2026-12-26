@@ -5,8 +5,10 @@ import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/data/models/Leads_Model.dart';
 import 'package:trackora/data/models/People_model.dart';
 import 'package:trackora/data/models/contact_model.dart';
+
 class LeadProvider extends ChangeNotifier {
   bool isLoading = false;
+
   /// List fetch only — used for full-screen overlay (like Attendance).
   bool isListLoading = false;
   String? errorMessage;
@@ -16,15 +18,14 @@ class LeadProvider extends ChangeNotifier {
   UserModel? userModel;
   ContactModel? contactModel;
 
-  String get token =>
-      GetStorageData.readString(GetStorageData.token) ?? '';
+  String get token => GetStorageData.readString(GetStorageData.token) ?? '';
 
   TextEditingController titleController = TextEditingController();
 
   TextEditingController sourceController = TextEditingController();
 
   TextEditingController notesController = TextEditingController();
-   GlobalKey<FormState> leadFormKey = GlobalKey<FormState>();
+  GlobalKey<FormState> leadFormKey = GlobalKey<FormState>();
 
   String selectedLeadStatus = 'NEW';
 
@@ -32,12 +33,7 @@ class LeadProvider extends ChangeNotifier {
 
   String? selectedAssignedId;
 
-  final List<String> statusList = [
-    'NEW',
-    'CONTACTED',
-    'QUALIFIED',
-    'LOST',
-  ];
+  final List<String> statusList = ['NEW', 'CONTACTED', 'QUALIFIED', 'LOST'];
   Future<void> getLeads() async {
     isListLoading = true;
     errorMessage = null;
@@ -52,29 +48,19 @@ class LeadProvider extends ChangeNotifier {
         },
       );
 
-      debugPrint(
-        'LEADS STATUS = ${response.statusCode}',
-      );
+      debugPrint('LEADS STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'LEADS RESPONSE = ${response.data}',
-      );
+      debugPrint('LEADS RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        leadModel = LeadModel.fromJson(
-          response.data,
-        );
+        leadModel = LeadModel.fromJson(response.data);
 
-        debugPrint(
-          'LEADS COUNT = ${leadModel?.data.length ?? 0}',
-        );
+        debugPrint('LEADS COUNT = ${leadModel?.data.length ?? 0}');
       } else {
         leadModel = null;
       }
     } catch (e) {
-      debugPrint(
-        'LEADS ERROR = $e',
-      );
+      debugPrint('LEADS ERROR = $e');
 
       errorMessage = e.toString();
       leadModel = null;
@@ -83,6 +69,7 @@ class LeadProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> getPeople() async {
     try {
       final response = await ApiService().getRequest(
@@ -93,29 +80,19 @@ class LeadProvider extends ChangeNotifier {
         },
       );
 
-      debugPrint(
-        'PEOPLE STATUS = ${response.statusCode}',
-      );
+      debugPrint('PEOPLE STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'PEOPLE RESPONSE = ${response.data}',
-      );
+      debugPrint('PEOPLE RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        userModel = UserModel.fromJson(
-          response.data,
-        );
+        userModel = UserModel.fromJson(response.data);
 
-        debugPrint(
-          'PEOPLE COUNT = ${userModel?.data.length ?? 0}',
-        );
+        debugPrint('PEOPLE COUNT = ${userModel?.data.length ?? 0}');
       } else {
         userModel = null;
       }
     } catch (e) {
-      debugPrint(
-        'PEOPLE ERROR = $e',
-      );
+      debugPrint('PEOPLE ERROR = $e');
 
       userModel = null;
     } finally {
@@ -133,35 +110,26 @@ class LeadProvider extends ChangeNotifier {
         },
       );
 
-      debugPrint(
-        'CONTACT STATUS = ${response.statusCode}',
-      );
+      debugPrint('CONTACT STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'CONTACT RESPONSE = ${response.data}',
-      );
+      debugPrint('CONTACT RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        contactModel = ContactModel.fromJson(
-          response.data,
-        );
+        contactModel = ContactModel.fromJson(response.data);
 
-        debugPrint(
-          'CONTACT COUNT = ${contactModel?.data.length ?? 0}',
-        );
+        debugPrint('CONTACT COUNT = ${contactModel?.data.length ?? 0}');
       } else {
         contactModel = null;
       }
     } catch (e) {
-      debugPrint(
-        'CONTACT ERROR = $e',
-      );
+      debugPrint('CONTACT ERROR = $e');
 
       contactModel = null;
     } finally {
       notifyListeners();
     }
   }
+
   void setLeadStatus(String? value) {
     if (value == null) return;
 
@@ -169,7 +137,6 @@ class LeadProvider extends ChangeNotifier {
 
     notifyListeners();
   }
-
 
   void setContact(String? value) {
     selectedContactId = value;
@@ -223,18 +190,14 @@ class LeadProvider extends ChangeNotifier {
         'source': sourceController.text.trim(),
         'notes': notesController.text.trim(),
       };
-      if (selectedContactId != null &&
-          selectedContactId!.trim().isNotEmpty) {
+      if (selectedContactId != null && selectedContactId!.trim().isNotEmpty) {
         data['contactId'] = selectedContactId!.trim();
       }
-      if (selectedAssignedId != null &&
-          selectedAssignedId!.trim().isNotEmpty) {
+      if (selectedAssignedId != null && selectedAssignedId!.trim().isNotEmpty) {
         data['assignedToId'] = selectedAssignedId!.trim();
       }
 
-      debugPrint(
-        'CREATE LEAD DATA = $data',
-      );
+      debugPrint('CREATE LEAD DATA = $data');
 
       final response = await ApiService().postRequest(
         ApiConstants.leads,
@@ -246,19 +209,12 @@ class LeadProvider extends ChangeNotifier {
         },
       );
 
-      debugPrint(
-        'CREATE LEAD STATUS = ${response.statusCode}',
-      );
+      debugPrint('CREATE LEAD STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'CREATE LEAD RESPONSE = ${response.data}',
-      );
-
+      debugPrint('CREATE LEAD RESPONSE = ${response.data}');
 
       if (response.statusCode == 201) {
-        debugPrint(
-          'LEAD CREATED SUCCESSFULLY',
-        );
+        debugPrint('LEAD CREATED SUCCESSFULLY');
 
         await getLeads();
         titleController.clear();
@@ -274,19 +230,16 @@ class LeadProvider extends ChangeNotifier {
 
       if (response.data is Map) {
         final responseData = Map<String, dynamic>.from(response.data);
-        errorMessage = responseData['message']?.toString() ?? 'Unable to create lead.';
+        errorMessage =
+            responseData['message']?.toString() ?? 'Unable to create lead.';
       } else {
         errorMessage = 'Unable to create lead.';
       }
-      debugPrint(
-        'CREATE LEAD ERROR = $errorMessage',
-      );
+      debugPrint('CREATE LEAD ERROR = $errorMessage');
 
       return false;
     } catch (e) {
-      debugPrint(
-        'CREATE LEAD EXCEPTION = $e',
-      );
+      debugPrint('CREATE LEAD EXCEPTION = $e');
 
       errorMessage = e.toString();
 
@@ -306,9 +259,7 @@ class LeadProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final Map<String, dynamic> data = {
-        'status': status,
-      };
+      final Map<String, dynamic> data = {'status': status};
 
       debugPrint('======================================');
       debugPrint('UPDATE LEAD STATUS');
@@ -339,12 +290,11 @@ class LeadProvider extends ChangeNotifier {
       }
 
       if (response.data is Map) {
-        final responseData =
-        Map<String, dynamic>.from(response.data);
+        final responseData = Map<String, dynamic>.from(response.data);
 
         errorMessage =
             responseData['message']?.toString() ??
-                'Unable to update lead status.';
+            'Unable to update lead status.';
       } else {
         errorMessage = 'Unable to update lead status.';
       }
@@ -360,6 +310,7 @@ class LeadProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<bool> updateLeadAssignment({
     required String leadId,
     required String? assignedToId,
@@ -369,9 +320,7 @@ class LeadProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final Map<String, dynamic> data = {
-        'assignedToId': assignedToId,
-      };
+      final Map<String, dynamic> data = {'assignedToId': assignedToId};
 
       debugPrint('======================================');
       debugPrint('UPDATE LEAD ASSIGNMENT');
@@ -383,14 +332,12 @@ class LeadProvider extends ChangeNotifier {
       final response = await ApiService().patchRequest(
         '${ApiConstants.leads}/$leadId',
         data: data,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
-      debugPrint('PATCH ASSIGNMENT STATUS = ${response.statusCode}',);
+      debugPrint('PATCH ASSIGNMENT STATUS = ${response.statusCode}');
 
-      debugPrint('PATCH ASSIGNMENT RESPONSE = ${response.data}',);
+      debugPrint('PATCH ASSIGNMENT RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
         debugPrint('LEAD ASSIGNMENT UPDATED');
@@ -399,21 +346,18 @@ class LeadProvider extends ChangeNotifier {
       }
 
       if (response.data is Map) {
-        final responseData =
-        Map<String, dynamic>.from(response.data);
+        final responseData = Map<String, dynamic>.from(response.data);
 
         errorMessage =
             responseData['message']?.toString() ??
-                'Unable to update lead assignment.';
+            'Unable to update lead assignment.';
       } else {
         errorMessage = 'Unable to update lead assignment.';
       }
 
       return false;
     } catch (e) {
-      debugPrint(
-        'PATCH ASSIGNMENT EXCEPTION = $e',
-      );
+      debugPrint('PATCH ASSIGNMENT EXCEPTION = $e');
 
       errorMessage = e.toString();
 
@@ -423,9 +367,7 @@ class LeadProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> deleteLead({
-    required String leadId,
-  }) async {
+  Future<bool> deleteLead({required String leadId}) async {
     if (isDeleting) {
       return false;
     }
@@ -451,13 +393,9 @@ class LeadProvider extends ChangeNotifier {
         },
       );
 
-      debugPrint(
-        'DELETE LEAD STATUS = ${response.statusCode}',
-      );
+      debugPrint('DELETE LEAD STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'DELETE LEAD RESPONSE = ${response.data}',
-      );
+      debugPrint('DELETE LEAD RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
         debugPrint('LEAD DELETED SUCCESSFULLY');
@@ -468,21 +406,17 @@ class LeadProvider extends ChangeNotifier {
       }
 
       if (response.data is Map) {
-        final responseData =
-        Map<String, dynamic>.from(response.data);
+        final responseData = Map<String, dynamic>.from(response.data);
 
         errorMessage =
-            responseData['message']?.toString() ??
-                'Unable to delete lead.';
+            responseData['message']?.toString() ?? 'Unable to delete lead.';
       } else {
         errorMessage = 'Unable to delete lead.';
       }
 
       return false;
     } catch (e) {
-      debugPrint(
-        'DELETE LEAD EXCEPTION = $e',
-      );
+      debugPrint('DELETE LEAD EXCEPTION = $e');
 
       errorMessage = e.toString();
 

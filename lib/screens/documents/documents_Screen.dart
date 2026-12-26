@@ -1,7 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/utills/file_download.dart';
@@ -11,6 +10,7 @@ import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/documents_model.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/screens/documents/providers/documents_providers.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({super.key});
@@ -20,7 +20,6 @@ class DocumentsScreen extends StatefulWidget {
 }
 
 class _DocumentsScreenState extends State<DocumentsScreen> {
-
   @override
   void initState() {
     super.initState();
@@ -35,14 +34,17 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   bool get _canAddOrgDocument {
     final role =
-        GetStorageData.readString(GetStorageData.userType)?.toString().toUpperCase() ??
-            '';
+        GetStorageData.readString(
+          GetStorageData.userType,
+        )?.toString().toUpperCase() ??
+        '';
     return role == 'ADMIN' || role == 'HR';
   }
 
   Future<void> _downloadAttachment(String url) async {
-    final result =
-        await context.read<DocumentsProvider>().downloadAttachment(url);
+    final result = await context.read<DocumentsProvider>().downloadAttachment(
+      url,
+    );
     if (!mounted) return;
     if (result.error != null || result.bytes == null) {
       _toast(result.error ?? 'Unable to download attachment', error: true);
@@ -72,9 +74,16 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     }
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500, Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   void _toast(String message, {bool error = false}) {
     Fluttertoast.showToast(
@@ -87,8 +96,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   Future<void> _downloadLetter(MyLetter letter) async {
-    final result =
-        await context.read<DocumentsProvider>().downloadLetterPdf(letter.id);
+    final result = await context.read<DocumentsProvider>().downloadLetterPdf(
+      letter.id,
+    );
     if (!mounted) return;
     if (result.error != null || result.bytes == null) {
       _toast(result.error ?? 'Unable to download letter', error: true);
@@ -137,7 +147,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<DocumentsProvider>();
     final pending = provider.pendingCount;
-    final showLoader = provider.isDocumentsLoading ||
+    final showLoader =
+        provider.isDocumentsLoading ||
         provider.isLettersLoading ||
         provider.isOrgLoading ||
         provider.isSavingDocument ||
@@ -159,48 +170,51 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         body: Stack(
           children: [
             Column(
-          children: [
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: TabBar(
-                indicator: BoxDecoration(
-                  color: AppColors.appColor,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                dividerColor: Colors.transparent,
-                labelColor: Colors.white,
-                unselectedLabelColor: AppColors.muted,
-                labelPadding: EdgeInsets.zero,
-                labelStyle: GoogleFonts.manrope(
-                    fontSize: 12, fontWeight: FontWeight.w800),
-                tabs: [
-                  const Tab(height: 36, text: 'My Docs'),
-                  const Tab(height: 36, text: 'Letters'),
-                  // pending acknowledgment ki ginti
-                  Tab(
-                    height: 36,
-                    text: pending > 0 ? 'Company ($pending)' : 'Company',
+              children: [
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border),
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _myDocuments(context, provider),
-                  _letters(context, provider),
-                  _orgDocuments(context, provider),
-                ],
-              ),
-            ),
-          ],
+                  child: TabBar(
+                    indicator: BoxDecoration(
+                      color: AppColors.appColor,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    dividerColor: Colors.transparent,
+                    labelColor: Colors.white,
+                    unselectedLabelColor: AppColors.muted,
+                    labelPadding: EdgeInsets.zero,
+                    labelStyle: TextStyle(
+                      fontFamily: FontFamily.poppinsBold,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    tabs: [
+                      const Tab(height: 36, text: 'My Docs'),
+                      const Tab(height: 36, text: 'Letters'),
+                      // pending acknowledgment ki ginti
+                      Tab(
+                        height: 36,
+                        text: pending > 0 ? 'Company ($pending)' : 'Company',
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _myDocuments(context, provider),
+                      _letters(context, provider),
+                      _orgDocuments(context, provider),
+                    ],
+                  ),
+                ),
+              ],
             ),
             if (showLoader) const AppLoaderOverlay(),
           ],
@@ -223,9 +237,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         const SizedBox(height: 12),
         Text(title, style: _text(15, weight: FontWeight.w800)),
         const SizedBox(height: 4),
-        Text(message,
-            textAlign: TextAlign.center,
-            style: _text(12, color: AppColors.muted)),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: _text(12, color: AppColors.muted),
+        ),
       ],
     ),
   );
@@ -253,8 +269,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       if (!mounted) return;
     }
     if (provider.documentOptions.isEmpty) {
-      _toast(provider.documentsError ?? 'Document types unavailable',
-          error: true);
+      _toast(
+        provider.documentsError ?? 'Document types unavailable',
+        error: true,
+      );
       return;
     }
 
@@ -277,8 +295,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     );
     if (confirmed != true || !mounted) return;
 
-    final error =
-        await context.read<DocumentsProvider>().deleteMyDocument(document.id);
+    final error = await context.read<DocumentsProvider>().deleteMyDocument(
+      document.id,
+    );
     if (!mounted) return;
     if (error != null) {
       _toast(error, error: true);
@@ -290,16 +309,18 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Widget _myDocuments(BuildContext context, DocumentsProvider provider) {
     return _list([
       ElevatedButton.icon(
-        onPressed:
-            provider.isSavingDocument ? null : () => _openDocumentDialog(),
+        onPressed: provider.isSavingDocument
+            ? null
+            : () => _openDocumentDialog(),
         icon: const Icon(Icons.add_rounded, size: 20),
         label: const Text('Add document'),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.appColor,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(46),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
       const SizedBox(height: 12),
@@ -308,8 +329,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           !provider.isDocumentsLoading)
         _empty('Documents unavailable', provider.documentsError!)
       else if (provider.documents.isEmpty)
-        _empty('No documents yet',
-            'Add your Aadhaar, PAN or certificates here.')
+        _empty(
+          'No documents yet',
+          'Add your Aadhaar, PAN or certificates here.',
+        )
       else
         for (final doc in provider.documents)
           Container(
@@ -342,14 +365,18 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     IconButton(
                       tooltip: 'Edit',
                       onPressed: () => _openDocumentDialog(document: doc),
-                      icon: const Icon(Icons.edit_outlined,
-                          color: AppColors.appColor),
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        color: AppColors.appColor,
+                      ),
                     ),
                     IconButton(
                       tooltip: 'Delete',
                       onPressed: () => _deleteDocument(doc),
-                      icon: const Icon(Icons.delete_outline_rounded,
-                          color: AppColors.danger),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.danger,
+                      ),
                     ),
                   ],
                 ),
@@ -359,12 +386,15 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     onTap: () => _downloadAttachment(doc.documentUrls.first),
                     child: Text(
                       'Download attachment',
-                      style: _text(12,
-                              weight: FontWeight.w800, color: AppColors.appColor)
-                          .copyWith(
-                        decoration: TextDecoration.underline,
-                        decorationColor: AppColors.appColor,
-                      ),
+                      style:
+                          _text(
+                            12,
+                            weight: FontWeight.w800,
+                            color: AppColors.appColor,
+                          ).copyWith(
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.appColor,
+                          ),
                     ),
                   ),
                 ],
@@ -384,8 +414,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           backgroundColor: AppColors.appColor,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(46),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
       const SizedBox(height: 12),
@@ -401,8 +432,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
-              value: provider.employees
-                      .any((employee) => employee.id == provider.selectedEmployeeId)
+              value:
+                  provider.employees.any(
+                    (employee) => employee.id == provider.selectedEmployeeId,
+                  )
                   ? provider.selectedEmployeeId
                   : null,
               isExpanded: true,
@@ -411,7 +444,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 for (final employee in provider.employees)
                   DropdownMenuItem(
                     value: employee.id,
-                    child: Text(employee.label, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      employee.label,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: provider.isLettersLoading
@@ -458,8 +494,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             backgroundColor: AppColors.appColor,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(46),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -507,7 +544,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   Widget _orgCard(
-      BuildContext context, DocumentsProvider provider, OrgDocument doc) {
+    BuildContext context,
+    DocumentsProvider provider,
+    OrgDocument doc,
+  ) {
     final done = !doc.needsAction;
     final sending = provider.isSending(doc.id);
     final color = done ? AppColors.green : AppColors.orange;
@@ -532,10 +572,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(doc.title, style: _text(14, weight: FontWeight.w800)),
-                    Text(doc.category,
-                        style: _text(11,
-                            weight: FontWeight.w700,
-                            color: AppColors.appColor)),
+                    Text(
+                      doc.category,
+                      style: _text(
+                        11,
+                        weight: FontWeight.w700,
+                        color: AppColors.appColor,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -545,8 +589,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   color: color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(status,
-                    style: _text(10, weight: FontWeight.w800, color: color)),
+                child: Text(
+                  status,
+                  style: _text(10, weight: FontWeight.w800, color: color),
+                ),
               ),
             ],
           ),
@@ -558,12 +604,15 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               onTap: () => _downloadAttachment(doc.attachmentUrl),
               child: Text(
                 'Download attachment',
-                style: _text(12,
-                        weight: FontWeight.w800, color: AppColors.appColor)
-                    .copyWith(
-                  decoration: TextDecoration.underline,
-                  decorationColor: AppColors.appColor,
-                ),
+                style:
+                    _text(
+                      12,
+                      weight: FontWeight.w800,
+                      color: AppColors.appColor,
+                    ).copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.appColor,
+                    ),
               ),
             ),
           ],
@@ -577,17 +626,19 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                       onPressed: sending
                           ? null
                           : () async {
-                              final error =
-                                  await provider.markOrgDocument(doc);
+                              final error = await provider.markOrgDocument(doc);
                               if (!context.mounted) return;
-                              _toast(error ?? '${doc.title} acknowledged',
-                                  error: error != null);
+                              _toast(
+                                error ?? '${doc.title} acknowledged',
+                                error: error != null,
+                              );
                             },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.appColor,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       child: const Text('Acknowledge'),
                     )
@@ -595,17 +646,19 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                       onPressed: sending
                           ? null
                           : () async {
-                              final error =
-                                  await provider.markOrgDocument(doc);
+                              final error = await provider.markOrgDocument(doc);
                               if (!context.mounted) return;
-                              _toast(error ?? '${doc.title} marked viewed',
-                                  error: error != null);
+                              _toast(
+                                error ?? '${doc.title} marked viewed',
+                                error: error != null,
+                              );
                             },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.appColor,
                         side: const BorderSide(color: AppColors.appColor),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       child: const Text('Mark viewed'),
                     ),
@@ -670,13 +723,13 @@ class _AddOrgDocumentDialogState extends State<_AddOrgDocumentDialog> {
     }
 
     final error = await context.read<DocumentsProvider>().addOrgDocument(
-          folderName: _folder.text,
-          documentName: _name.text,
-          description: _description.text,
-          acknowledgementRequired: _acknowledgementRequired,
-          filePath: _filePath,
-          fileName: _fileName,
-        );
+      folderName: _folder.text,
+      documentName: _name.text,
+      description: _description.text,
+      acknowledgementRequired: _acknowledgementRequired,
+      filePath: _filePath,
+      fileName: _fileName,
+    );
     if (!mounted) return;
     if (error != null) {
       setState(() => _error = error);
@@ -741,8 +794,8 @@ class _AddOrgDocumentDialogState extends State<_AddOrgDocumentDialog> {
             onTap: saving
                 ? null
                 : () => setState(
-                      () => _acknowledgementRequired = !_acknowledgementRequired,
-                    ),
+                    () => _acknowledgementRequired = !_acknowledgementRequired,
+                  ),
             borderRadius: BorderRadius.circular(12),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -758,14 +811,14 @@ class _AddOrgDocumentDialogState extends State<_AddOrgDocumentDialog> {
                     onChanged: saving
                         ? null
                         : (value) => setState(
-                              () => _acknowledgementRequired = value ?? false,
-                            ),
+                            () => _acknowledgementRequired = value ?? false,
+                          ),
                   ),
                   const Expanded(
                     child: Text(
                       'Acknowledgement required',
                       style: TextStyle(
-                        fontFamily: 'Inter_Medium',
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 13,
                       ),
                     ),
@@ -810,7 +863,8 @@ class _GenerateLetterDialogState extends State<_GenerateLetterDialog> {
   void initState() {
     super.initState();
     final provider = context.read<DocumentsProvider>();
-    _employeeId = provider.selectedEmployeeId ??
+    _employeeId =
+        provider.selectedEmployeeId ??
         (provider.employees.isEmpty ? null : provider.employees.first.id);
   }
 
@@ -833,10 +887,10 @@ class _GenerateLetterDialogState extends State<_GenerateLetterDialog> {
     }
 
     final error = await context.read<DocumentsProvider>().generateLetter(
-          employeeId: employeeId,
-          templateName: _template,
-          content: content,
-        );
+      employeeId: employeeId,
+      templateName: _template,
+      content: content,
+    );
     if (!mounted) return;
     if (error != null) {
       setState(() => _error = error);
@@ -858,7 +912,8 @@ class _GenerateLetterDialogState extends State<_GenerateLetterDialog> {
           const AppDialogLabel('Employee'),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
-            value: provider.employees.any((employee) => employee.id == _employeeId)
+            value:
+                provider.employees.any((employee) => employee.id == _employeeId)
                 ? _employeeId
                 : null,
             isExpanded: true,
@@ -1036,20 +1091,20 @@ class _AddDocumentDialogState extends State<_AddDocumentDialog> {
     }
 
     final error = await context.read<DocumentsProvider>().saveMyDocument(
-          documentType: _documentType!,
-          name: _name.text,
-          documentNo: _documentNo.text,
-          dateOfBirth: _dateOfBirth,
-          gender: _gender,
-          issueDate: _issueDate,
-          expiryDate: _expiryDate,
-          companyName: _company.text,
-          degree: _degree.text,
-          address: _address.text,
-          filePath: _filePath,
-          fileName: _fileName,
-          existingUrls: widget.document?.documentUrls ?? const [],
-        );
+      documentType: _documentType!,
+      name: _name.text,
+      documentNo: _documentNo.text,
+      dateOfBirth: _dateOfBirth,
+      gender: _gender,
+      issueDate: _issueDate,
+      expiryDate: _expiryDate,
+      companyName: _company.text,
+      degree: _degree.text,
+      address: _address.text,
+      filePath: _filePath,
+      fileName: _fileName,
+      existingUrls: widget.document?.documentUrls ?? const [],
+    );
     if (!mounted) return;
     if (error != null) {
       setState(() => _error = error);
@@ -1135,9 +1190,13 @@ class _AddDocumentDialogState extends State<_AddDocumentDialog> {
           ),
           Row(
             children: [
-              Expanded(child: _textField('Company / Institute', _company, saving)),
+              Expanded(
+                child: _textField('Company / Institute', _company, saving),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: _textField('Degree / Job title', _degree, saving)),
+              Expanded(
+                child: _textField('Degree / Job title', _degree, saving),
+              ),
             ],
           ),
           _textField('Address', _address, saving),

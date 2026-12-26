@@ -66,7 +66,6 @@ class ExpenseProvider extends ChangeNotifier {
   final Set<String> cancellingIds = {};
   final Set<String> cancelledIds = {};
 
-
   // Status to show on screen. Changes as soon as Cancel is tapped.
   String statusOf(ExpenseModel claim) =>
       cancelledIds.contains(claim.id) ? 'Cancelled' : claim.status;
@@ -104,15 +103,17 @@ class ExpenseProvider extends ChangeNotifier {
     _notify();
 
     try {
-      final response = await _api.getRequest(
-        ApiConstants.expenses,
-        queryParams: {
-          'scope': isMine ? _myScope : _teamScope,
-          'page': page,
-          'pageSize': _pageSize,
-        },
-        headers: _authHeader,
-      ).timeout(_timeout);
+      final response = await _api
+          .getRequest(
+            ApiConstants.expenses,
+            queryParams: {
+              'scope': isMine ? _myScope : _teamScope,
+              'page': page,
+              'pageSize': _pageSize,
+            },
+            headers: _authHeader,
+          )
+          .timeout(_timeout);
 
       final body = response.data;
 
@@ -146,8 +147,8 @@ class ExpenseProvider extends ChangeNotifier {
 
       state.hasMore =
           data is Map &&
-              raw.isNotEmpty &&
-              (total != null ? state.received < total : raw.length >= _pageSize);
+          raw.isNotEmpty &&
+          (total != null ? state.received < total : raw.length >= _pageSize);
     } catch (e) {
       if (requestId != state.requestId) return;
 
@@ -181,11 +182,13 @@ class ExpenseProvider extends ChangeNotifier {
     _notify();
 
     try {
-      final response = await _api.getRequest(
-        ApiConstants.expenseCategories,
-        queryParams: {'all': 1},
-        headers: _authHeader,
-      ).timeout(_timeout);
+      final response = await _api
+          .getRequest(
+            ApiConstants.expenseCategories,
+            queryParams: {'all': 1},
+            headers: _authHeader,
+          )
+          .timeout(_timeout);
 
       final body = response.data;
 
@@ -206,7 +209,7 @@ class ExpenseProvider extends ChangeNotifier {
           .whereType<Map>()
           .map(
             (e) => ExpenseCategoryModel.fromJson(Map<String, dynamic>.from(e)),
-      )
+          )
           .toList();
     } catch (e) {
       if (showError && requestId == _categoryRequestId) {
@@ -271,10 +274,10 @@ class ExpenseProvider extends ChangeNotifier {
 
       final response = await _api
           .postRequest(
-        ApiConstants.expenseCategories,
-        data: data,
-        headers: _authHeader,
-      )
+            ApiConstants.expenseCategories,
+            data: data,
+            headers: _authHeader,
+          )
           .timeout(_timeout);
 
       debugPrint('ADD CATEGORY STATUS: ${response.statusCode}');
@@ -284,9 +287,9 @@ class ExpenseProvider extends ChangeNotifier {
 
       final isSuccess =
           response.statusCode != null &&
-              response.statusCode! >= 200 &&
-              response.statusCode! < 300 &&
-              !(body is Map && body['success'] == false);
+          response.statusCode! >= 200 &&
+          response.statusCode! < 300 &&
+          !(body is Map && body['success'] == false);
 
       if (!isSuccess) {
         throw Exception(
@@ -338,10 +341,10 @@ class ExpenseProvider extends ChangeNotifier {
 
       final response = await _api
           .patchRequest(
-        '${ApiConstants.expenseCategories}/$id',
-        data: data,
-        headers: _authHeader,
-      )
+            '${ApiConstants.expenseCategories}/$id',
+            data: data,
+            headers: _authHeader,
+          )
           .timeout(_timeout);
 
       debugPrint('UPDATE CATEGORY STATUS: ${response.statusCode}');
@@ -351,9 +354,9 @@ class ExpenseProvider extends ChangeNotifier {
 
       final isSuccess =
           response.statusCode != null &&
-              response.statusCode! >= 200 &&
-              response.statusCode! < 300 &&
-              !(body is Map && body['success'] == false);
+          response.statusCode! >= 200 &&
+          response.statusCode! < 300 &&
+          !(body is Map && body['success'] == false);
 
       if (!isSuccess) {
         throw Exception(
@@ -401,14 +404,13 @@ class ExpenseProvider extends ChangeNotifier {
       final receipt = results[0] as Map<String, dynamic>?;
       final employeeId = results[1] as String?;
 
-      final receipts = <Map<String, dynamic>>[
-        if (receipt != null) receipt,
-      ];
+      final receipts = <Map<String, dynamic>>[if (receipt != null) receipt];
 
       final data = <String, dynamic>{
         if (employeeId != null) 'employeeId': employeeId,
         'categoryId': categoryId,
-        'date': '${date.year}-'
+        'date':
+            '${date.year}-'
             '${date.month.toString().padLeft(2, '0')}-'
             '${date.day.toString().padLeft(2, '0')}',
         'amount': amount,
@@ -419,11 +421,7 @@ class ExpenseProvider extends ChangeNotifier {
       debugPrint('ADD CLAIM REQUEST: $data');
 
       final response = await _api
-          .postRequest(
-        ApiConstants.expenses,
-        data: data,
-        headers: _authHeader,
-      )
+          .postRequest(ApiConstants.expenses, data: data, headers: _authHeader)
           .timeout(_timeout);
 
       debugPrint('ADD CLAIM RESPONSE: ${response.statusCode} ${response.data}');
@@ -431,7 +429,9 @@ class ExpenseProvider extends ChangeNotifier {
       final body = response.data;
       if (body is! Map || body['success'] != true) {
         throw Exception(
-          body is Map ? body['message'] ?? 'Failed to add claim' : 'Invalid response',
+          body is Map
+              ? body['message'] ?? 'Failed to add claim'
+              : 'Invalid response',
         );
       }
 
@@ -475,11 +475,13 @@ class ExpenseProvider extends ChangeNotifier {
     _notify();
 
     try {
-      final response = await _api.postRequest(
-        '${ApiConstants.expenses}/$id/cancel',
-        data: <String, dynamic>{},
-        headers: _authHeader,
-      ).timeout(_timeout);
+      final response = await _api
+          .postRequest(
+            '${ApiConstants.expenses}/$id/cancel',
+            data: <String, dynamic>{},
+            headers: _authHeader,
+          )
+          .timeout(_timeout);
 
       final body = response.data;
       if (body is! Map || body['success'] != true) {
@@ -503,6 +505,7 @@ class ExpenseProvider extends ChangeNotifier {
       _notify();
     }
   }
+
   DioMediaType _mediaType(String fileName) {
     switch (fileName.split('.').last.toLowerCase()) {
       case 'jpg':
@@ -516,6 +519,7 @@ class ExpenseProvider extends ChangeNotifier {
         return DioMediaType('application', 'octet-stream');
     }
   }
+
   Future<Map<String, dynamic>> _uploadBill(PlatformFile file) async {
     final form = FormData.fromMap({
       'file': MultipartFile.fromBytes(
@@ -527,10 +531,10 @@ class ExpenseProvider extends ChangeNotifier {
 
     final response = await _api
         .postRequest(
-      ApiConstants.expenseReceipts,
-      data: form,
-      headers: _authHeader,
-    )
+          ApiConstants.expenseReceipts,
+          data: form,
+          headers: _authHeader,
+        )
         .timeout(_uploadTimeout);
 
     debugPrint('RECEIPT RESPONSE: ${response.statusCode} ${response.data}');
@@ -538,7 +542,9 @@ class ExpenseProvider extends ChangeNotifier {
     final body = response.data;
     if (body is! Map || body['success'] != true) {
       throw Exception(
-        body is Map ? body['message'] ?? 'Bill upload failed' : 'Bill upload failed',
+        body is Map
+            ? body['message'] ?? 'Bill upload failed'
+            : 'Bill upload failed',
       );
     }
 
@@ -590,7 +596,8 @@ class ExpenseProvider extends ChangeNotifier {
       if (_disposed) return null;
 
       final now = DateTime.now();
-      final date = '${now.year}-'
+      final date =
+          '${now.year}-'
           '${now.month.toString().padLeft(2, '0')}-'
           '${now.day.toString().padLeft(2, '0')}';
       final name = mine ? 'my_claims' : 'all_claims';

@@ -33,7 +33,6 @@ class _WallScreenState extends State<WallScreen> {
   bool showComments = false;
   static const double _actionsWidth = 76;
 
-
   final commentController = TextEditingController();
   final postController = TextEditingController();
   final titleController = TextEditingController();
@@ -51,6 +50,7 @@ class _WallScreenState extends State<WallScreen> {
       wall.getHolidays(); // remove if you already load these elsewhere
     });
   }
+
   Map<String, dynamic> _loginData() {
     final raw = GetStorageData.readString(GetStorageData.loginData);
 
@@ -71,14 +71,9 @@ class _WallScreenState extends State<WallScreen> {
 
     final user = data['user'];
 
-    final role = user is Map
-        ? user['role']
-        : null;
+    final role = user is Map ? user['role'] : null;
 
-    return (role ?? data['userType'] ?? '')
-        .toString()
-        .trim()
-        .toLowerCase();
+    return (role ?? data['userType'] ?? '').toString().trim().toLowerCase();
   }
 
   bool get _canManageWall {
@@ -147,9 +142,7 @@ class _WallScreenState extends State<WallScreen> {
 
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text(
-                      e.toString().replaceFirst('Exception: ', ''),
-                    ),
+                    content: Text(e.toString().replaceFirst('Exception: ', '')),
                   ),
                 );
               }
@@ -195,9 +188,7 @@ class _WallScreenState extends State<WallScreen> {
                     Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        border: Border.all(
-                          color: const Color(0xFFE1E7E5),
-                        ),
+                        border: Border.all(color: const Color(0xFFE1E7E5)),
                         borderRadius: BorderRadius.circular(13),
                       ),
                       child: InkWell(
@@ -205,11 +196,11 @@ class _WallScreenState extends State<WallScreen> {
                         onTap: saving
                             ? null
                             : () {
-                          dialogSetState(() {
-                            acknowledgementRequired =
-                            !acknowledgementRequired;
-                          });
-                        },
+                                dialogSetState(() {
+                                  acknowledgementRequired =
+                                      !acknowledgementRequired;
+                                });
+                              },
                         child: Row(
                           children: [
                             Checkbox(
@@ -221,17 +212,17 @@ class _WallScreenState extends State<WallScreen> {
                               onChanged: saving
                                   ? null
                                   : (value) {
-                                dialogSetState(() {
-                                  acknowledgementRequired =
-                                      value ?? false;
-                                });
-                              },
+                                      dialogSetState(() {
+                                        acknowledgementRequired =
+                                            value ?? false;
+                                      });
+                                    },
                             ),
                             Expanded(
                               child: Text(
                                 'Acknowledgement required',
                                 style: TextStyle(
-                                  fontFamily: FontFamily.interSemiBold,
+                                  fontFamily: FontFamily.poppinsSemiBold,
                                   fontSize: 13,
                                   color: textDark,
                                 ),
@@ -263,8 +254,9 @@ class _WallScreenState extends State<WallScreen> {
   Widget build(BuildContext context) {
     final wall = context.watch<WallProvider>();
     final isPostsTab = selectedTab == 0;
-    final List<PostModel> visiblePosts =
-    isPostsTab ? wall.posts : wall.announcements;
+    final List<PostModel> visiblePosts = isPostsTab
+        ? wall.posts
+        : wall.announcements;
 
     return Scaffold(
       backgroundColor: background,
@@ -279,10 +271,7 @@ class _WallScreenState extends State<WallScreen> {
         children: [
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Column(
                 children: [
                   _header(),
@@ -304,7 +293,9 @@ class _WallScreenState extends State<WallScreen> {
             ),
           ),
 
-          if (wall.isPostsLoading || wall.isAnnouncementsLoading || wall.isLoading)
+          if (wall.isPostsLoading ||
+              wall.isAnnouncementsLoading ||
+              wall.isLoading)
             const AppLoaderOverlay(),
         ],
       ),
@@ -352,7 +343,7 @@ class _WallScreenState extends State<WallScreen> {
                     Text(
                       'Company Wall',
                       style: TextStyle(
-                        fontFamily: FontFamily.interBold,
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 16,
                         color: textDark,
                       ),
@@ -362,7 +353,7 @@ class _WallScreenState extends State<WallScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: FontFamily.interRegular,
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 10,
                         color: textGrey,
                       ),
@@ -381,7 +372,7 @@ class _WallScreenState extends State<WallScreen> {
                   child: _actionButton(
                     'New post',
                     Icons.add,
-                        () => addPost(false),
+                    () => addPost(false),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -389,7 +380,7 @@ class _WallScreenState extends State<WallScreen> {
                   child: _actionButton(
                     'Announcement',
                     Icons.campaign_outlined,
-                        () => addPost(true),
+                    () => addPost(true),
                   ),
                 ),
               ],
@@ -408,7 +399,7 @@ class _WallScreenState extends State<WallScreen> {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontFamily: FontFamily.interSemiBold, fontSize: 12),
+        style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 12),
       ),
       style: ElevatedButton.styleFrom(
         backgroundColor: primary,
@@ -456,8 +447,8 @@ class _WallScreenState extends State<WallScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: selected
-                        ? FontFamily.interSemiBold
-                        : FontFamily.interMedium,
+                        ? FontFamily.poppinsSemiBold
+                        : FontFamily.poppinsMedium,
                     fontSize: 12,
                     color: selected ? primary : textGrey,
                   ),
@@ -482,7 +473,7 @@ class _WallScreenState extends State<WallScreen> {
         child: Text(
           'Acknowledged',
           style: TextStyle(
-            fontFamily: FontFamily.interSemiBold,
+            fontFamily: FontFamily.poppinsSemiBold,
             fontSize: 10,
             color: const Color(0xFF287D55),
           ),
@@ -510,10 +501,7 @@ class _WallScreenState extends State<WallScreen> {
         ),
         child: const Text(
           'Acknowledge',
-          style: TextStyle(
-            fontFamily: 'Inter_SemiBold',
-            fontSize: 12,
-          ),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 12),
         ),
       ),
     );
@@ -550,7 +538,7 @@ class _WallScreenState extends State<WallScreen> {
                 child: Text(
                   post.initial.isEmpty ? 'U' : post.initial,
                   style: TextStyle(
-                    fontFamily: FontFamily.interBold,
+                    fontFamily: FontFamily.poppinsBold,
                     color: const Color(0xFF5145A5),
                     fontSize: 12,
                   ),
@@ -567,7 +555,7 @@ class _WallScreenState extends State<WallScreen> {
                       Text(
                         post.title,
                         style: TextStyle(
-                          fontFamily: FontFamily.interBold,
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 15,
                           color: textDark,
                         ),
@@ -576,8 +564,8 @@ class _WallScreenState extends State<WallScreen> {
                     if (!isAnnouncement)
                       Text(
                         post.name,
-                        style:  TextStyle(
-                          fontFamily: FontFamily.interSemiBold,
+                        style: TextStyle(
+                          fontFamily: FontFamily.poppinsSemiBold,
                           color: textDark,
                           fontSize: 13,
                         ),
@@ -585,8 +573,8 @@ class _WallScreenState extends State<WallScreen> {
 
                     Text(
                       '${post.name}  ${post.date}',
-                      style:  TextStyle(
-                        fontFamily: FontFamily.interRegular,
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsRegular,
                         color: textGrey,
                         fontSize: 10,
                         fontWeight: FontWeight.w400,
@@ -610,8 +598,8 @@ class _WallScreenState extends State<WallScreen> {
                   ),
                   child: Text(
                     post.type.toUpperCase(),
-                    style:  TextStyle(
-                      fontFamily: FontFamily.interSemiBold,
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
                       fontSize: 9,
                       color: textDark,
                     ),
@@ -626,7 +614,7 @@ class _WallScreenState extends State<WallScreen> {
           Text(
             post.content,
             style: TextStyle(
-              fontFamily: FontFamily.interRegular,
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 13,
               height: 1.4,
               color: textDark,
@@ -635,10 +623,7 @@ class _WallScreenState extends State<WallScreen> {
 
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 14),
-            child: Divider(
-              height: 1,
-              color: Color(0xFFECEFED),
-            ),
+            child: Divider(height: 1, color: Color(0xFFECEFED)),
           ),
 
           // Reactions
@@ -655,7 +640,9 @@ class _WallScreenState extends State<WallScreen> {
 
           // Comments
           CommentSection(
-            key: ValueKey(post.id.isNotEmpty ? post.id : identityHashCode(post)),
+            key: ValueKey(
+              post.id.isNotEmpty ? post.id : identityHashCode(post),
+            ),
             postId: post.id,
             isAnnouncement: isAnnouncement,
           ),
@@ -670,9 +657,7 @@ class _WallScreenState extends State<WallScreen> {
 
     final isEdit = holiday != null;
 
-    final holidayController = TextEditingController(
-      text: holiday?.name ?? '',
-    );
+    final holidayController = TextEditingController(text: holiday?.name ?? '');
 
     DateTime? selectedDate = holiday == null
         ? null
@@ -704,19 +689,19 @@ class _WallScreenState extends State<WallScreen> {
                     onTap: saving
                         ? null
                         : () async {
-                      final date = await showDatePicker(
-                        context: dialogContext,
-                        initialDate: selectedDate ?? DateTime.now(),
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(2100),
-                      );
+                            final date = await showDatePicker(
+                              context: dialogContext,
+                              initialDate: selectedDate ?? DateTime.now(),
+                              firstDate: DateTime(2020),
+                              lastDate: DateTime(2100),
+                            );
 
-                      if (date != null && dialogContext.mounted) {
-                        dialogSetState(() {
-                          selectedDate = date;
-                        });
-                      }
-                    },
+                            if (date != null && dialogContext.mounted) {
+                              dialogSetState(() {
+                                selectedDate = date;
+                              });
+                            }
+                          },
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       height: 46,
@@ -724,9 +709,7 @@ class _WallScreenState extends State<WallScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        border: Border.all(
-                          color: const Color(0xFFDDE4E1),
-                        ),
+                        border: Border.all(color: const Color(0xFFDDE4E1)),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -736,10 +719,10 @@ class _WallScreenState extends State<WallScreen> {
                               selectedDate == null
                                   ? 'dd/mm/yyyy'
                                   : '${selectedDate!.day.toString().padLeft(2, '0')}/'
-                                  '${selectedDate!.month.toString().padLeft(2, '0')}/'
-                                  '${selectedDate!.year}',
+                                        '${selectedDate!.month.toString().padLeft(2, '0')}/'
+                                        '${selectedDate!.year}',
                               style: TextStyle(
-                                fontFamily: FontFamily.interRegular,
+                                fontFamily: FontFamily.poppinsRegular,
                                 fontSize: 13,
                                 color: selectedDate == null
                                     ? textGrey
@@ -774,7 +757,7 @@ class _WallScreenState extends State<WallScreen> {
                     Text(
                       dialogError!,
                       style: TextStyle(
-                        fontFamily: FontFamily.interRegular,
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 12,
                         color: Colors.red,
                       ),
@@ -791,8 +774,7 @@ class _WallScreenState extends State<WallScreen> {
 
                       if (name.isEmpty || selectedDate == null) {
                         dialogSetState(() {
-                          dialogError =
-                          'Please select a date and enter a name';
+                          dialogError = 'Please select a date and enter a name';
                         });
                         return;
                       }
@@ -830,9 +812,10 @@ class _WallScreenState extends State<WallScreen> {
                         if (dialogContext.mounted) {
                           dialogSetState(() {
                             saving = false;
-                            dialogError = e
-                                .toString()
-                                .replaceFirst('Exception: ', '');
+                            dialogError = e.toString().replaceFirst(
+                              'Exception: ',
+                              '',
+                            );
                           });
                         }
                       }
@@ -872,11 +855,7 @@ class _WallScreenState extends State<WallScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
-        ),
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
       );
     }
   }
@@ -932,7 +911,7 @@ class _WallScreenState extends State<WallScreen> {
                 child: Text(
                   'Holidays',
                   style: TextStyle(
-                    fontFamily: FontFamily.interBold,
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 16,
                     color: textDark,
                   ),
@@ -953,7 +932,7 @@ class _WallScreenState extends State<WallScreen> {
                     child: Text(
                       'Add Holiday',
                       style: TextStyle(
-                        fontFamily: FontFamily.interSemiBold,
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 12,
                         color: Colors.white,
                       ),
@@ -976,7 +955,7 @@ class _WallScreenState extends State<WallScreen> {
                   Text(
                     wall.error!,
                     style: TextStyle(
-                      fontFamily: FontFamily.interRegular,
+                      fontFamily: FontFamily.poppinsRegular,
                       fontSize: 12,
                       color: textGrey,
                     ),
@@ -989,149 +968,147 @@ class _WallScreenState extends State<WallScreen> {
               ),
             )
           else if (wall.holidays.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Text(
-                    'No holidays found',
-                    style: TextStyle(
-                      fontFamily: FontFamily.interRegular,
-                      fontSize: 12,
-                      color: textGrey,
-                    ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: Text(
+                  'No holidays found',
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsRegular,
+                    fontSize: 12,
+                    color: textGrey,
                   ),
                 ),
-              )
-            else
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Column(
-                  children: [
-                    // Header
-                    Container(
-                      color: const Color(0xFFF3F8F6),
+              ),
+            )
+          else
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Column(
+                children: [
+                  // Header
+                  Container(
+                    color: const Color(0xFFF3F8F6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 5,
+                          child: Text(
+                            'Date',
+                            style: TextStyle(
+                              fontFamily: FontFamily.poppinsSemiBold,
+                              fontSize: 11,
+                              color: const Color(0xFF53615C),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 7,
+                          child: Text(
+                            'Holiday',
+                            style: TextStyle(
+                              fontFamily: FontFamily.poppinsSemiBold,
+                              fontSize: 11,
+                              color: const Color(0xFF53615C),
+                            ),
+                          ),
+                        ),
+                        if (_canManageWall)
+                          SizedBox(
+                            width: _actionsWidth,
+                            child: Text(
+                              'Actions',
+                              textAlign: TextAlign.right,
+                              style: TextStyle(
+                                fontFamily: FontFamily.poppinsSemiBold,
+                                fontSize: 11,
+                                color: const Color(0xFF53615C),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+
+                  // Rows
+                  ...wall.holidays.map(
+                    (h) => Container(
+                      key: ValueKey(h.id),
+                      width: double.infinity,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
-                        vertical: 12,
+                        vertical: 8,
+                      ),
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: Color(0xFFECEFED), width: 0.8),
+                        ),
                       ),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
                             flex: 5,
                             child: Text(
-                              'Date',
+                              h.date,
                               style: TextStyle(
-                                fontFamily: FontFamily.interSemiBold,
-                                fontSize: 11,
-                                color: const Color(0xFF53615C),
+                                fontFamily: FontFamily.poppinsRegular,
+                                fontSize: 12,
+                                color: textDark,
                               ),
                             ),
                           ),
                           Expanded(
                             flex: 7,
                             child: Text(
-                              'Holiday',
+                              h.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: FontFamily.interSemiBold,
-                                fontSize: 11,
-                                color: const Color(0xFF53615C),
+                                fontFamily: FontFamily.poppinsMedium,
+                                fontSize: 12,
+                                color: textDark,
                               ),
                             ),
                           ),
                           if (_canManageWall)
                             SizedBox(
                               width: _actionsWidth,
-                              child: Text(
-                                'Actions',
-                                textAlign: TextAlign.right,
-                                style: TextStyle(
-                                  fontFamily: FontFamily.interSemiBold,
-                                  fontSize: 11,
-                                  color: const Color(0xFF53615C),
-                                ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  _iconAction(
+                                    icon: Icons.edit_outlined,
+                                    color: primary,
+                                    tooltip: 'Edit',
+                                    onTap: () => _showHolidayDialog(holiday: h),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _iconAction(
+                                    icon: Icons.delete_outline,
+                                    color: Colors.red,
+                                    tooltip: 'Delete',
+                                    onTap: () => _confirmDeleteHoliday(h),
+                                  ),
+                                ],
                               ),
                             ),
                         ],
                       ),
                     ),
-
-                    // Rows
-                    ...wall.holidays.map(
-                          (h) => Container(
-                        key: ValueKey(h.id),
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: const BoxDecoration(
-                          border: Border(
-                            top: BorderSide(
-                              color: Color(0xFFECEFED),
-                              width: 0.8,
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              flex: 5,
-                              child: Text(
-                                h.date,
-                                style: TextStyle(
-                                  fontFamily: FontFamily.interRegular,
-                                  fontSize: 12,
-                                  color: textDark,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 7,
-                              child: Text(
-                                h.name,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: FontFamily.interMedium,
-                                  fontSize: 12,
-                                  color: textDark,
-                                ),
-                              ),
-                            ),
-                            if (_canManageWall)
-                              SizedBox(
-                                width: _actionsWidth,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    _iconAction(
-                                      icon: Icons.edit_outlined,
-                                      color: primary,
-                                      tooltip: 'Edit',
-                                      onTap: () => _showHolidayDialog(holiday: h),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _iconAction(
-                                      icon: Icons.delete_outline,
-                                      color: Colors.red,
-                                      tooltip: 'Delete',
-                                      onTap: () => _confirmDeleteHoliday(h),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
         ],
       ),
     );
   }
+
   // EMPTY STATE
   Widget _emptyState() {
     return Container(
@@ -1143,16 +1120,12 @@ class _WallScreenState extends State<WallScreen> {
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.forum_outlined,
-            size: 42,
-            color: Color(0xFF9BAAA5),
-          ),
+          const Icon(Icons.forum_outlined, size: 42, color: Color(0xFF9BAAA5)),
           const SizedBox(height: 12),
           Text(
             'Nothing here yet',
             style: TextStyle(
-              fontFamily: FontFamily.interSemiBold,
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 15,
               color: textDark,
             ),
@@ -1161,7 +1134,7 @@ class _WallScreenState extends State<WallScreen> {
           Text(
             'Be the first to share something!',
             style: TextStyle(
-              fontFamily: FontFamily.interRegular,
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 12,
               color: textGrey,
             ),

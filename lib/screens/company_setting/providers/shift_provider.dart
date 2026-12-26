@@ -6,7 +6,6 @@ import 'package:trackora/core/storage/local_storage.dart';
 
 import '../../../data/models/shift_model.dart';
 
-
 enum ShiftFilter {
   all('Active and inactive'),
   active('Active'),
@@ -107,7 +106,7 @@ class ShiftProvider extends ChangeNotifier {
 
   String _apiTime(TimeOfDay t) =>
       '${t.hour.toString().padLeft(2, '0')}:'
-          '${t.minute.toString().padLeft(2, '0')}';
+      '${t.minute.toString().padLeft(2, '0')}';
 
   /// 4.0 ko 4 bhejta hai, 4.5 ko 4.5.
   num _number(String text) {
@@ -157,7 +156,8 @@ class ShiftProvider extends ChangeNotifier {
         ShiftFilter.active => s.isActive,
         ShiftFilter.inactive => !s.isActive,
       };
-      final matchesQuery = q.isEmpty ||
+      final matchesQuery =
+          q.isEmpty ||
           s.name.toLowerCase().contains(q) ||
           s.code.toLowerCase().contains(q);
       return matchesFilter && matchesQuery;
@@ -234,15 +234,15 @@ class ShiftProvider extends ChangeNotifier {
 
       final response = _editingId == null
           ? await ApiService().postRequest(
-        ApiConstants.shifts,
-        data: body,
-        headers: _headers,
-      )
+              ApiConstants.shifts,
+              data: body,
+              headers: _headers,
+            )
           : await ApiService().patchRequest(
-        '${ApiConstants.shifts}/$_editingId',
-        data: body,
-        headers: _headers,
-      );
+              '${ApiConstants.shifts}/$_editingId',
+              data: body,
+              headers: _headers,
+            );
       debugPrint('SHIFT RESPONSE = ${response.data}');
       _data(response);
 
@@ -273,7 +273,8 @@ class ShiftProvider extends ChangeNotifier {
   String? _serverMessage(dynamic body) {
     if (body is! Map) return null;
     final error = body['error'];
-    final message = body['message'] ?? (error is Map ? error['message'] : error);
+    final message =
+        body['message'] ?? (error is Map ? error['message'] : error);
     return message?.toString();
   }
 

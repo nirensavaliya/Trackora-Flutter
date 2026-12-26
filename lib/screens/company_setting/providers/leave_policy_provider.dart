@@ -6,7 +6,6 @@ import 'package:trackora/core/storage/local_storage.dart';
 
 import '../../../data/models/leave_type_setting_model.dart';
 
-
 enum LeaveStatusFilter {
   all('Active and inactive'),
   active('Active'),
@@ -22,7 +21,12 @@ class LeavePolicyProvider extends ChangeNotifier {
 
   static const int _pageSize = 20;
 
-  static const accrualTypes = ['YEARLY_UPFRONT', 'MONTHLY' , 'QUARTERLY', 'NONE'];
+  static const accrualTypes = [
+    'YEARLY_UPFRONT',
+    'MONTHLY',
+    'QUARTERLY',
+    'NONE',
+  ];
   static const genders = ['MALE', 'FEMALE', 'ANY', 'OTHER'];
   static const employmentTypes = [
     'PERMANENT',
@@ -132,8 +136,9 @@ class LeavePolicyProvider extends ChangeNotifier {
     selectedEmploymentTypes
       ..clear()
       ..addAll(
-        (raw?['applicableEmploymentTypes'] as List? ?? [])
-            .map((e) => e.toString()),
+        (raw?['applicableEmploymentTypes'] as List? ?? []).map(
+          (e) => e.toString(),
+        ),
       );
     accrualType = raw?['accrualType']?.toString() ?? 'YEARLY_UPFRONT';
     applicableGender = raw?['applicableGender']?.toString();
@@ -203,9 +208,11 @@ class LeavePolicyProvider extends ChangeNotifier {
             ),
           );
           final list = (data['items'] as List? ?? [])
-              .map((e) => LeaveTypeSetting.fromJson(
-            Map<String, dynamic>.from(e as Map),
-          ))
+              .map(
+                (e) => LeaveTypeSetting.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ),
+              )
               .toList();
           all.addAll(list);
 
@@ -240,15 +247,15 @@ class LeavePolicyProvider extends ChangeNotifier {
 
       final response = _editingId == null
           ? await ApiService().postRequest(
-        ApiConstants.leaveTypes,
-        data: body,
-        headers: _headers,
-      )
+              ApiConstants.leaveTypes,
+              data: body,
+              headers: _headers,
+            )
           : await ApiService().patchRequest(
-        '${ApiConstants.leaveTypes}/$_editingId',
-        data: body,
-        headers: _headers,
-      );
+              '${ApiConstants.leaveTypes}/$_editingId',
+              data: body,
+              headers: _headers,
+            );
       _data(response);
 
       await load();
@@ -277,7 +284,8 @@ class LeavePolicyProvider extends ChangeNotifier {
   String? _serverMessage(dynamic body) {
     if (body is! Map) return null;
     final error = body['error'];
-    final message = body['message'] ?? (error is Map ? error['message'] : error);
+    final message =
+        body['message'] ?? (error is Map ? error['message'] : error);
     return message?.toString();
   }
 

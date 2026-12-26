@@ -46,10 +46,7 @@ class DocumentsProvider extends ChangeNotifier {
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   String? _message(dynamic body, String fallback) {
@@ -176,11 +173,13 @@ class DocumentsProvider extends ChangeNotifier {
 
       final urls = [...existingUrls];
       if (filePath != null && filePath.isNotEmpty) {
-        urls.add(await _uploadAttachment(
-          headers: headers,
-          path: filePath,
-          fileName: fileName ?? filePath.split('/').last,
-        ));
+        urls.add(
+          await _uploadAttachment(
+            headers: headers,
+            path: filePath,
+            fileName: fileName ?? filePath.split('/').last,
+          ),
+        );
       }
 
       final payload = {
@@ -322,10 +321,7 @@ class DocumentsProvider extends ChangeNotifier {
       return (bytes: Uint8List.fromList(bytes), error: null);
     } catch (e) {
       debugPrint('ATTACHMENT DOWNLOAD ERROR: $e');
-      return (
-        bytes: null,
-        error: e.toString().replaceFirst('Exception: ', ''),
-      );
+      return (bytes: null, error: e.toString().replaceFirst('Exception: ', ''));
     } finally {
       isDownloadingAttachment = false;
       notifyListeners();
@@ -353,10 +349,7 @@ class DocumentsProvider extends ChangeNotifier {
       final response = await ApiService().getRequest(
         ApiConstants.employeeLetterFile(employeeId, letterId),
         queryParams: {'fileType': 'pdf'},
-        headers: {
-          ...headers,
-          'accept': 'application/pdf, application/json',
-        },
+        headers: {...headers, 'accept': 'application/pdf, application/json'},
         responseType: ResponseType.bytes,
         receiveTimeout: const Duration(seconds: 60),
         validateStatus: (_) => true,
@@ -394,10 +387,7 @@ class DocumentsProvider extends ChangeNotifier {
       );
     } catch (e) {
       debugPrint('LETTER PDF ERROR: $e');
-      return (
-        bytes: null,
-        error: e.toString().replaceFirst('Exception: ', ''),
-      );
+      return (bytes: null, error: e.toString().replaceFirst('Exception: ', ''));
     } finally {
       downloadingLetterId = null;
       notifyListeners();
@@ -474,10 +464,7 @@ class DocumentsProvider extends ChangeNotifier {
     try {
       final response = await ApiService().postRequest(
         ApiConstants.employeeLetter(employeeId),
-        data: {
-          'template_name': templateName,
-          'content': content.trim(),
-        },
+        data: {'template_name': templateName, 'content': content.trim()},
         headers: headers,
       );
       debugPrint('LETTER GENERATE STATUS: ${response.statusCode}');
@@ -525,7 +512,9 @@ class DocumentsProvider extends ChangeNotifier {
       final list = response.data['data'] as List? ?? [];
       employees = list
           .whereType<Map>()
-          .map((item) => LetterEmployee.fromJson(Map<String, dynamic>.from(item)))
+          .map(
+            (item) => LetterEmployee.fromJson(Map<String, dynamic>.from(item)),
+          )
           .where((employee) => employee.id.isNotEmpty)
           .toList();
     } catch (e) {
@@ -668,8 +657,8 @@ class DocumentsProvider extends ChangeNotifier {
     final mediaType = lower.endsWith('.pdf')
         ? DioMediaType('application', 'pdf')
         : lower.endsWith('.png')
-            ? DioMediaType('image', 'png')
-            : DioMediaType('image', 'jpeg');
+        ? DioMediaType('image', 'png')
+        : DioMediaType('image', 'jpeg');
     final form = FormData.fromMap({
       'file': await MultipartFile.fromFile(
         path,
@@ -688,7 +677,9 @@ class DocumentsProvider extends ChangeNotifier {
       throw Exception(_message(response.data, 'Unable to upload attachment'));
     }
     final data = response.data is Map ? response.data['data'] : null;
-    if (data is Map && data['files'] is List && (data['files'] as List).isNotEmpty) {
+    if (data is Map &&
+        data['files'] is List &&
+        (data['files'] as List).isNotEmpty) {
       return (data['files'] as List).first.toString();
     }
     if (data is String && data.isNotEmpty) return data;

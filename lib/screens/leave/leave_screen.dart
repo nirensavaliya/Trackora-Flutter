@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
@@ -11,6 +10,7 @@ import 'package:trackora/screens/leave/providers/leave_provider.dart';
 import 'package:trackora/screens/leave/providers/leave_types_provider.dart';
 
 import '../../core/widgets/workforce_app_bar.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class LeaveScreen extends StatefulWidget {
   const LeaveScreen({super.key, this.showBack = false});
@@ -47,18 +47,22 @@ class _LeaveScreenState extends State<LeaveScreen> {
     final searched = _matchingSearch(leaves);
     final filtered = switch (_filter) {
       _LeaveFilter.all => searched,
-      _LeaveFilter.pending => searched
-          .where((leave) => leave.status == LeaveRequestStatus.pending)
-          .toList(),
-      _LeaveFilter.approved => searched
-          .where((leave) => leave.status == LeaveRequestStatus.approved)
-          .toList(),
-      _LeaveFilter.rejected => searched
-          .where((leave) => leave.status == LeaveRequestStatus.rejected)
-          .toList(),
-      _LeaveFilter.cancelled => searched
-          .where((leave) => leave.status == LeaveRequestStatus.cancelled)
-          .toList(),
+      _LeaveFilter.pending =>
+        searched
+            .where((leave) => leave.status == LeaveRequestStatus.pending)
+            .toList(),
+      _LeaveFilter.approved =>
+        searched
+            .where((leave) => leave.status == LeaveRequestStatus.approved)
+            .toList(),
+      _LeaveFilter.rejected =>
+        searched
+            .where((leave) => leave.status == LeaveRequestStatus.rejected)
+            .toList(),
+      _LeaveFilter.cancelled =>
+        searched
+            .where((leave) => leave.status == LeaveRequestStatus.cancelled)
+            .toList(),
     };
     final sorted = [...filtered]
       ..sort((a, b) => b.startDate.compareTo(a.startDate));
@@ -66,7 +70,9 @@ class _LeaveScreenState extends State<LeaveScreen> {
   }
 
   int _statusCount(List<LeaveModel> leaves, LeaveRequestStatus status) {
-    return _matchingSearch(leaves).where((leave) => leave.status == status).length;
+    return _matchingSearch(
+      leaves,
+    ).where((leave) => leave.status == status).length;
   }
 
   @override
@@ -95,7 +101,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
         appBar: WorkforceAppBar(
           title: 'Leave',
           showAction: false,
-          onTap: () =>null,
+          onTap: () => null,
         ),
         body: Stack(
           children: [
@@ -113,7 +119,7 @@ class _LeaveScreenState extends State<LeaveScreen> {
                               leave.error!,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontFamily: 'Inter_Regular',
+                                fontFamily: FontFamily.poppinsRegular,
                                 color: AppColors.textGrey,
                                 fontSize: 14,
                               ),
@@ -138,7 +144,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
                       children: [
                         Text(
                           'Approve, assign past/future, or add a request.',
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsMedium,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFF64748B),
@@ -162,10 +169,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
                                   label: 'Assign leave',
                                   icon: Icons.person_add_alt_1_outlined,
                                   filled: true,
-                                  onTap: () => _openApplyDialog(
-                                    context,
-                                    isAssign: true,
-                                  ),
+                                  onTap: () =>
+                                      _openApplyDialog(context, isAssign: true),
                                 ),
                               ),
                             ],
@@ -175,13 +180,15 @@ class _LeaveScreenState extends State<LeaveScreen> {
                         TextField(
                           controller: _searchController,
                           onChanged: (_) => setState(() {}),
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsMedium,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
                           decoration: InputDecoration(
                             hintText: 'Search employee or leave type...',
-                            hintStyle: GoogleFonts.manrope(
+                            hintStyle: TextStyle(
+                              fontFamily: FontFamily.poppinsRegular,
                               fontSize: 13,
                               color: const Color(0xFF94A3B8),
                             ),
@@ -271,7 +278,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
                           children: [
                             Text(
                               'REQUESTS RECORDS (${visible.length})',
-                              style: GoogleFonts.manrope(
+                              style: TextStyle(
+                                fontFamily: FontFamily.poppinsBold,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.6,
@@ -287,7 +295,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
                             const SizedBox(width: 4),
                             Text(
                               'Sorted by date',
-                              style: GoogleFonts.manrope(
+                              style: TextStyle(
+                                fontFamily: FontFamily.poppinsRegular,
                                 fontSize: 11,
                                 color: const Color(0xFF94A3B8),
                               ),
@@ -303,7 +312,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
                                 leave.leaves.isEmpty
                                     ? 'No leave applied yet'
                                     : 'No leave found',
-                                style: GoogleFonts.manrope(
+                                style: TextStyle(
+                                  fontFamily: FontFamily.poppinsRegular,
                                   fontSize: 13,
                                   color: const Color(0xFF94A3B8),
                                 ),
@@ -414,16 +424,18 @@ class _LeaveCard extends StatelessWidget {
         .toList();
     if (parts.isEmpty) return '?';
     if (parts.length == 1) {
-      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+      return parts.first
+          .substring(0, parts.first.length >= 2 ? 2 : 1)
+          .toUpperCase();
     }
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }
 
   Future<void> _openDetail(BuildContext context) async {
     if (leave.id.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Leave ID not found')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Leave ID not found')));
       return;
     }
 
@@ -434,7 +446,9 @@ class _LeaveCard extends StatelessWidget {
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(provider.errorMessage ?? 'Unable to load leave details'),
+          content: Text(
+            provider.errorMessage ?? 'Unable to load leave details',
+          ),
           backgroundColor: const Color(0xFFD32F2F),
           behavior: SnackBarBehavior.floating,
         ),
@@ -455,7 +469,8 @@ class _LeaveCard extends StatelessWidget {
     required Future<String?> Function() action,
     required String successMessage,
   }) async {
-    final isDestructive = title.toLowerCase().contains('reject') ||
+    final isDestructive =
+        title.toLowerCase().contains('reject') ||
         title.toLowerCase().contains('cancel');
     final ok = await showAppConfirmDialog(
       context: context,
@@ -463,8 +478,9 @@ class _LeaveCard extends StatelessWidget {
       message: message,
       cancelLabel: 'No',
       confirmLabel: 'Yes',
-      confirmColor:
-          isDestructive ? const Color(0xFFD32F2F) : AppColors.appColor,
+      confirmColor: isDestructive
+          ? const Color(0xFFD32F2F)
+          : AppColors.appColor,
     );
     if (ok != true || !context.mounted) return;
 
@@ -474,8 +490,9 @@ class _LeaveCard extends StatelessWidget {
       SnackBar(
         content: Text(error ?? successMessage),
         behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            error == null ? AppColors.appColor : const Color(0xFFD32F2F),
+        backgroundColor: error == null
+            ? AppColors.appColor
+            : const Color(0xFFD32F2F),
       ),
     );
   }
@@ -489,7 +506,9 @@ class _LeaveCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: provider.isLeaveDetailLoading ? null : () => _openDetail(context),
+        onTap: provider.isLeaveDetailLoading
+            ? null
+            : () => _openDetail(context),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
@@ -522,7 +541,8 @@ class _LeaveCard extends StatelessWidget {
                     ),
                     child: Text(
                       _initials,
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF64748B),
@@ -540,7 +560,8 @@ class _LeaveCard extends StatelessWidget {
                               : leave.typeName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsBold,
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: const Color(0xFF0F172A),
@@ -560,7 +581,8 @@ class _LeaveCard extends StatelessWidget {
                               ),
                               child: Text(
                                 _typeCode,
-                                style: GoogleFonts.manrope(
+                                style: TextStyle(
+                                  fontFamily: FontFamily.poppinsBold,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.appColor,
@@ -573,7 +595,8 @@ class _LeaveCard extends StatelessWidget {
                                 leave.typeName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.manrope(
+                                style: TextStyle(
+                                  fontFamily: FontFamily.poppinsMedium,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                   color: const Color(0xFF64748B),
@@ -600,7 +623,8 @@ class _LeaveCard extends StatelessWidget {
                     ),
                     child: Text(
                       leave.statusLabel.toUpperCase(),
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.3,
@@ -622,7 +646,8 @@ class _LeaveCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       '${LeaveModel.apiDate(leave.startDate)} → ${LeaveModel.apiDate(leave.endDate)}',
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsMedium,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: const Color(0xFF64748B),
@@ -641,7 +666,8 @@ class _LeaveCard extends StatelessWidget {
                     ),
                     child: Text(
                       '${leave.dayCount} ${leave.dayCount == 1 ? 'Day' : 'Days'}',
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF334155),
@@ -763,7 +789,8 @@ class _LeaveActionButton extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 label,
-                style: GoogleFonts.manrope(
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: filled ? Colors.white : AppColors.appColor,
@@ -804,11 +831,14 @@ class _FilterChipButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: selected ? color : color.withValues(alpha: 0.45)),
+              border: Border.all(
+                color: selected ? color : color.withValues(alpha: 0.45),
+              ),
             ),
             child: Text(
               label,
-              style: GoogleFonts.manrope(
+              style: TextStyle(
+                fontFamily: FontFamily.poppinsBold,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: selected ? Colors.white : color,
@@ -847,12 +877,14 @@ class _ActionChip extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: filled ? null : Border.all(color: color.withValues(alpha: 0.45)),
+            border: filled
+                ? null
+                : Border.all(color: color.withValues(alpha: 0.45)),
           ),
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               color: filled ? Colors.white : color,
               fontSize: 12,
             ),
@@ -912,11 +944,56 @@ class _ApplyLeaveDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-              if (showEmployee) ...[
-                const AppDialogLabel('Employee'),
-                const SizedBox(height: 6),
-                if (leave.loadingEmployees && leave.employees.isEmpty)
-                  const Padding(
+            if (showEmployee) ...[
+              const AppDialogLabel('Employee'),
+              const SizedBox(height: 6),
+              if (leave.loadingEmployees && leave.employees.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                )
+              else
+                DropdownButtonFormField<String>(
+                  key: ValueKey(
+                    '${leave.selectedEmployeeId}_${leave.employees.length}',
+                  ),
+                  initialValue: () {
+                    final selected = leave.selectedEmployeeId;
+                    if (selected == null || selected.isEmpty) return null;
+                    final exists = leave.employees.any((e) => e.id == selected);
+                    return exists ? selected : null;
+                  }(),
+                  hint: const Text('Select employee'),
+                  decoration: appDialogFieldDecoration(),
+                  items: leave.employees
+                      .where((e) => (e.id ?? '').isNotEmpty)
+                      .map((e) {
+                        final id = e.id!;
+                        return DropdownMenuItem<String>(
+                          value: id,
+                          child: Text(
+                            e.user?.name ?? e.employeeCode ?? 'Employee',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      })
+                      .toList(),
+                  onChanged: leave.setEmployeeId,
+                ),
+              const SizedBox(height: 14),
+            ],
+            const AppDialogLabel('Leave type'),
+            const SizedBox(height: 6),
+            Consumer<LeaveTypesProvider>(
+              builder: (context, types, _) {
+                if (types.loading && types.activeTypes.isEmpty) {
+                  return const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Center(
                       child: SizedBox(
@@ -925,169 +1002,121 @@ class _ApplyLeaveDialog extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                     ),
-                  )
-                else
-                  DropdownButtonFormField<String>(
-                    key: ValueKey(
-                      '${leave.selectedEmployeeId}_${leave.employees.length}',
+                  );
+                }
+                if (types.error != null && types.activeTypes.isEmpty) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        types.error!,
+                        style: const TextStyle(
+                          fontFamily: FontFamily.poppinsRegular,
+                          color: Color(0xFFE53935),
+                          fontSize: 12,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => types.loadTypes(force: true),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  );
+                }
+                final items = types.activeTypes;
+                final selected = leave.selectedType;
+                final selectedId =
+                    selected != null && items.any((t) => t.id == selected.id)
+                    ? selected.id
+                    : null;
+                return DropdownButtonFormField<String>(
+                  key: ValueKey('${selectedId}_${items.length}'),
+                  initialValue: selectedId,
+                  hint: const Text('Select leave type'),
+                  decoration: appDialogFieldDecoration(),
+                  items: items
+                      .map(
+                        (type) => DropdownMenuItem(
+                          value: type.id,
+                          child: Text(type.dropdownLabel),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (id) {
+                    if (id == null) {
+                      leave.setType(null);
+                      return;
+                    }
+                    leave.setType(items.firstWhere((t) => t.id == id));
+                  },
+                );
+              },
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _DateField(
+                    label: 'Start date',
+                    value: _dateLabel(leave.startDate),
+                    onTap: () => _pickDate(
+                      context: context,
+                      current: leave.startDate,
+                      firstDate: DateTime.now(),
+                      onPicked: leave.setStartDate,
                     ),
-                    initialValue: () {
-                      final selected = leave.selectedEmployeeId;
-                      if (selected == null || selected.isEmpty) return null;
-                      final exists =
-                          leave.employees.any((e) => e.id == selected);
-                      return exists ? selected : null;
-                    }(),
-                    hint: const Text('Select employee'),
-                    decoration: appDialogFieldDecoration(),
-                    items: leave.employees
-                        .where((e) => (e.id ?? '').isNotEmpty)
-                        .map((e) {
-                          final id = e.id!;
-                          return DropdownMenuItem<String>(
-                            value: id,
-                            child: Text(
-                              e.user?.name ?? e.employeeCode ?? 'Employee',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          );
-                        })
-                        .toList(),
-                    onChanged: leave.setEmployeeId,
                   ),
-                const SizedBox(height: 14),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _DateField(
+                    label: 'End date',
+                    value: _dateLabel(leave.endDate),
+                    onTap: () => _pickDate(
+                      context: context,
+                      current: leave.endDate ?? leave.startDate,
+                      firstDate: leave.startDate ?? DateTime.now(),
+                      onPicked: leave.setEndDate,
+                    ),
+                  ),
+                ),
               ],
-              const AppDialogLabel('Leave type'),
-              const SizedBox(height: 6),
-              Consumer<LeaveTypesProvider>(
-                builder: (context, types, _) {
-                  if (types.loading && types.activeTypes.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Center(
-                        child: SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    );
-                  }
-                  if (types.error != null && types.activeTypes.isEmpty) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          types.error!,
-                          style: const TextStyle(
-                            fontFamily: 'Inter_Regular',
-                            color: Color(0xFFE53935),
-                            fontSize: 12,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => types.loadTypes(force: true),
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    );
-                  }
-                  final items = types.activeTypes;
-                  final selected = leave.selectedType;
-                  final selectedId = selected != null &&
-                          items.any((t) => t.id == selected.id)
-                      ? selected.id
-                      : null;
-                  return DropdownButtonFormField<String>(
-                    key: ValueKey('${selectedId}_${items.length}'),
-                    initialValue: selectedId,
-                    hint: const Text('Select leave type'),
-                    decoration: appDialogFieldDecoration(),
-                    items: items
-                        .map(
-                          (type) => DropdownMenuItem(
-                            value: type.id,
-                            child: Text(type.dropdownLabel),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (id) {
-                      if (id == null) {
-                        leave.setType(null);
-                        return;
-                      }
-                      leave.setType(
-                        items.firstWhere((t) => t.id == id),
-                      );
-                    },
-                  );
-                },
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _DateField(
-                      label: 'Start date',
-                      value: _dateLabel(leave.startDate),
-                      onTap: () => _pickDate(
-                        context: context,
-                        current: leave.startDate,
-                        firstDate: DateTime.now(),
-                        onPicked: leave.setStartDate,
-                      ),
+            ),
+            const SizedBox(height: 14),
+            const AppDialogLabel('Reason'),
+            const SizedBox(height: 6),
+            TextField(
+              controller: leave.reasonController,
+              maxLines: 3,
+              decoration: appDialogFieldDecoration(hint: 'Write your reason'),
+            ),
+            const SizedBox(height: 18),
+            AppDialogActions(
+              primaryLabel: isAssign ? 'Assign' : 'Apply',
+              busy: busy,
+              onPrimary: () async {
+                final error = isAssign
+                    ? await leave.assignLeave()
+                    : await leave.applyLeave();
+                if (!context.mounted) return;
+                if (error != null) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(error)));
+                  return;
+                }
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isAssign ? 'Leave assigned' : 'Leave applied',
                     ),
+                    backgroundColor: AppColors.appColor,
+                    behavior: SnackBarBehavior.floating,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _DateField(
-                      label: 'End date',
-                      value: _dateLabel(leave.endDate),
-                      onTap: () => _pickDate(
-                        context: context,
-                        current: leave.endDate ?? leave.startDate,
-                        firstDate: leave.startDate ?? DateTime.now(),
-                        onPicked: leave.setEndDate,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              const AppDialogLabel('Reason'),
-              const SizedBox(height: 6),
-              TextField(
-                controller: leave.reasonController,
-                maxLines: 3,
-                decoration: appDialogFieldDecoration(hint: 'Write your reason'),
-              ),
-              const SizedBox(height: 18),
-              AppDialogActions(
-                primaryLabel: isAssign ? 'Assign' : 'Apply',
-                busy: busy,
-                onPrimary: () async {
-                  final error = isAssign
-                      ? await leave.assignLeave()
-                      : await leave.applyLeave();
-                  if (!context.mounted) return;
-                  if (error != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(error)),
-                    );
-                    return;
-                  }
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isAssign ? 'Leave assigned' : 'Leave applied',
-                      ),
-                      backgroundColor: AppColors.appColor,
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
-              ),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -1114,7 +1143,7 @@ class _DateField extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter_Medium',
+            fontFamily: FontFamily.poppinsMedium,
             color: AppColors.textDark,
             fontSize: 13,
           ),
@@ -1144,7 +1173,7 @@ class _DateField extends StatelessWidget {
             child: Text(
               value,
               style: TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 fontSize: 13,
                 color: value == 'Select date'
                     ? AppColors.textGrey

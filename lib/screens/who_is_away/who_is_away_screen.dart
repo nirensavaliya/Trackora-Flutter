@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/calendar_model.dart';
 import 'package:trackora/screens/who_is_away/providers/who_is_away_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class WhoIsAwayScreen extends StatefulWidget {
   const WhoIsAwayScreen({super.key});
@@ -22,8 +22,18 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
   static const _holidayLight = Color(0xFFF06595);
   static const _holidayBg = Color(0xFFFFE8F0);
   static const _months = [
-    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-    'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   @override
@@ -35,10 +45,16 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
     });
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   Color _typeColor(AwayType type) => switch (type) {
     AwayType.leave => _orange,
@@ -93,23 +109,31 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
                         style: _text(16, weight: FontWeight.w800),
                       ),
                     ),
-                    Text('${entries.length} away',
-                        style: _text(12,
-                            weight: FontWeight.w700,
-                            color: AppColors.appColor)),
+                    Text(
+                      '${entries.length} away',
+                      style: _text(
+                        12,
+                        weight: FontWeight.w700,
+                        color: AppColors.appColor,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
                 if (holiday != null) _holidayCard(holiday),
                 if (provider.tooManyAway(selected))
-                  _banner(Icons.warning_amber_rounded,
-                      'More than ${provider.warnPercent}% of the team is away'),
+                  _banner(
+                    Icons.warning_amber_rounded,
+                    'More than ${provider.warnPercent}% of the team is away',
+                  ),
                 if (provider.errorMessage != null)
                   Column(
                     children: [
-                      Text(provider.errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: _text(13, color: AppColors.muted)),
+                      Text(
+                        provider.errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: _text(13, color: AppColors.muted),
+                      ),
                       TextButton(
                         onPressed: provider.load,
                         child: const Text('Retry'),
@@ -120,9 +144,11 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: _cardDecoration,
-                    child: Text('Everyone is available',
-                        textAlign: TextAlign.center,
-                        style: _text(13, color: AppColors.muted)),
+                    child: Text(
+                      'Everyone is available',
+                      textAlign: TextAlign.center,
+                      style: _text(13, color: AppColors.muted),
+                    ),
                   )
                 else
                   for (final entry in entries) _personTile(entry),
@@ -176,12 +202,22 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
                         Expanded(
                           child: Center(
                             child: Text(
-                              ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i],
-                              style: _text(11,
-                                  weight: FontWeight.w700,
-                                  color: i == 0
-                                      ? Colors.redAccent
-                                      : AppColors.muted),
+                              [
+                                'Sun',
+                                'Mon',
+                                'Tue',
+                                'Wed',
+                                'Thu',
+                                'Fri',
+                                'Sat',
+                              ][i],
+                              style: _text(
+                                11,
+                                weight: FontWeight.w700,
+                                color: i == 0
+                                    ? Colors.redAccent
+                                    : AppColors.muted,
+                              ),
                             ),
                           ),
                         ),
@@ -193,7 +229,11 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
                       children: [
                         for (var col = 0; col < 7; col++)
                           Expanded(
-                            child: _slot(provider, row * 7 + col - offset + 1, days),
+                            child: _slot(
+                              provider,
+                              row * 7 + col - offset + 1,
+                              days,
+                            ),
                           ),
                       ],
                     ),
@@ -246,12 +286,18 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_months[month.month - 1],
-                    style: _text(20,
-                        weight: FontWeight.w800, color: Colors.white)),
-                Text('${month.year}',
-                    style: _text(12,
-                        color: Colors.white.withValues(alpha: 0.8))),
+                Text(
+                  _months[month.month - 1],
+                  style: _text(
+                    20,
+                    weight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  '${month.year}',
+                  style: _text(12, color: Colors.white.withValues(alpha: 0.8)),
+                ),
               ],
             ),
           ),
@@ -312,19 +358,20 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
                     // holiday ka shape gol nahi, rounded square
                     gradient: holiday && selected
                         ? const LinearGradient(
-                      colors: [_holidayLight, _holiday],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    )
+                            colors: [_holidayLight, _holiday],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
                         : null,
                     borderRadius: BorderRadius.circular(holiday ? 11 : 17),
                     border: isToday && !selected
                         ? Border.all(color: AppColors.appColor, width: 1.5)
                         : null,
                   ),
-                  child: Text('${day.day}',
-                      style: _text(13,
-                          weight: FontWeight.w800, color: textColor)),
+                  child: Text(
+                    '${day.day}',
+                    style: _text(13, weight: FontWeight.w800, color: textColor),
+                  ),
                 ),
                 if (holiday)
                   Positioned(
@@ -336,8 +383,11 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.star_rounded,
-                          size: 11, color: _holiday),
+                      child: const Icon(
+                        Icons.star_rounded,
+                        size: 11,
+                        color: _holiday,
+                      ),
                     ),
                   ),
               ],
@@ -349,19 +399,24 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
               child: badge == null
                   ? null
                   : Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                alignment: Alignment.center,
-                width: 22,
-                decoration: BoxDecoration(
-                  color: badge.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: FittedBox(
-                  child: Text('${entries.length}',
-                      style: _text(9,
-                          weight: FontWeight.w800, color: badge)),
-                ),
-              ),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      width: 22,
+                      decoration: BoxDecoration(
+                        color: badge.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: FittedBox(
+                        child: Text(
+                          '${entries.length}',
+                          style: _text(
+                            9,
+                            weight: FontWeight.w800,
+                            color: badge,
+                          ),
+                        ),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -421,8 +476,11 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
           Positioned(
             right: -10,
             bottom: -18,
-            child: Icon(Icons.celebration_rounded,
-                size: 84, color: Colors.white.withValues(alpha: 0.18)),
+            child: Icon(
+              Icons.celebration_rounded,
+              size: 84,
+              color: Colors.white.withValues(alpha: 0.18),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -435,22 +493,33 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
                     color: Colors.white.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.celebration_rounded,
-                      color: Colors.white),
+                  child: const Icon(
+                    Icons.celebration_rounded,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('HOLIDAY',
-                          style: _text(10,
-                              weight: FontWeight.w800,
-                              color: Colors.white.withValues(alpha: 0.85))),
+                      Text(
+                        'HOLIDAY',
+                        style: _text(
+                          10,
+                          weight: FontWeight.w800,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(name,
-                          style: _text(15,
-                              weight: FontWeight.w800, color: Colors.white)),
+                      Text(
+                        name,
+                        style: _text(
+                          15,
+                          weight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -475,8 +544,8 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
           Icon(icon, size: 18, color: _orange),
           const SizedBox(width: 8),
           Expanded(
-              child:
-              Text(message, style: _text(12, weight: FontWeight.w700))),
+            child: Text(message, style: _text(12, weight: FontWeight.w700)),
+          ),
         ],
       ),
     );
@@ -505,8 +574,10 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
               children: [
                 Text(entry.name, style: _text(13, weight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(entry.employeeCode,
-                    style: _text(11, color: AppColors.muted)),
+                Text(
+                  entry.employeeCode,
+                  style: _text(11, color: AppColors.muted),
+                ),
               ],
             ),
           ),
@@ -535,8 +606,10 @@ class _WhoIsAwayScreenState extends State<WhoIsAwayScreen> {
       child: Row(
         children: [
           Expanded(
-            child: Text('Warn when team away is more than (0 = off)',
-                style: _text(12, color: AppColors.muted)),
+            child: Text(
+              'Warn when team away is more than (0 = off)',
+              style: _text(12, color: AppColors.muted),
+            ),
           ),
           const SizedBox(width: 10),
           SizedBox(

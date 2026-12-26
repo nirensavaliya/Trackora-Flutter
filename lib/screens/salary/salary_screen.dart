@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/utills/file_download.dart';
@@ -9,6 +8,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/salary_finance_model.dart';
 import 'package:trackora/screens/salary/providers/salary_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class SalaryScreen extends StatefulWidget {
   const SalaryScreen({super.key});
@@ -72,10 +72,16 @@ class _SalaryScreenState extends State<SalaryScreen> {
         : paymentField(payment.paymentType);
   }
 
-  TextStyle _text(double size,
-          {FontWeight weight = FontWeight.w500,
-          Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   void _toast(String message, {bool error = false}) {
     Fluttertoast.showToast(
@@ -93,14 +99,14 @@ class _SalaryScreenState extends State<SalaryScreen> {
 
   Future<void> _saveBankDetails() async {
     final error = await context.read<SalaryProvider>().saveBankDetails(
-          bankName: _bankName.text,
-          branch: _branch.text,
-          accountNo: _accountNo.text,
-          ifsc: _ifsc.text,
-          accountType: _accountType.text,
-          nameAsPerBank: _nameAsPerBank.text,
-          paymentType: _paymentType.text,
-        );
+      bankName: _bankName.text,
+      branch: _branch.text,
+      accountNo: _accountNo.text,
+      ifsc: _ifsc.text,
+      accountType: _accountType.text,
+      nameAsPerBank: _nameAsPerBank.text,
+      paymentType: _paymentType.text,
+    );
     if (!mounted) return;
     if (error != null) {
       _toast(error, error: true);
@@ -134,9 +140,9 @@ class _SalaryScreenState extends State<SalaryScreen> {
     if (image == null || !mounted) return;
 
     final error = await context.read<SalaryProvider>().uploadTaxProof(
-          path: image.path,
-          fileName: image.name,
-        );
+      path: image.path,
+      fileName: image.name,
+    );
     if (!mounted) return;
     if (error != null) {
       _toast(error, error: true);
@@ -146,8 +152,9 @@ class _SalaryScreenState extends State<SalaryScreen> {
   }
 
   Future<void> _downloadSlip(SalarySlipItem slip) async {
-    final result =
-        await context.read<SalaryProvider>().downloadOfficialSlip(slip.monthYear);
+    final result = await context.read<SalaryProvider>().downloadOfficialSlip(
+      slip.monthYear,
+    );
     if (!mounted) return;
     if (result.error != null || result.bytes == null) {
       _toast(result.error ?? 'Unable to download salary slip', error: true);
@@ -194,8 +201,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
                     provider.salarySetup == null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(provider.errorMessage!,
-                        style: _text(13, color: AppColors.danger)),
+                    child: Text(
+                      provider.errorMessage!,
+                      style: _text(13, color: AppColors.danger),
+                    ),
                   ),
                 _bankCard(provider),
                 const SizedBox(height: 12),
@@ -243,7 +252,9 @@ class _SalaryScreenState extends State<SalaryScreen> {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: _text(13, color: AppColors.muted))),
+          Expanded(
+            child: Text(label, style: _text(13, color: AppColors.muted)),
+          ),
           Text(value, style: _text(13, weight: FontWeight.w800)),
         ],
       ),
@@ -265,8 +276,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
               isDense: true,
               filled: true,
               fillColor: AppColors.scaffoldBg,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(color: AppColors.border),
@@ -291,8 +304,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
     return _card(
       title: 'Bank / Payment Details',
       child: payment == null
-          ? Text('Payment details unavailable',
-              style: _text(13, color: AppColors.muted))
+          ? Text(
+              'Payment details unavailable',
+              style: _text(13, color: AppColors.muted),
+            )
           : Column(
               children: [
                 Row(
@@ -314,7 +329,8 @@ class _SalaryScreenState extends State<SalaryScreen> {
                     Expanded(child: _inputField('Account type', _accountType)),
                     const SizedBox(width: 8),
                     Expanded(
-                        child: _inputField('Name as per bank', _nameAsPerBank)),
+                      child: _inputField('Name as per bank', _nameAsPerBank),
+                    ),
                   ],
                 ),
                 _inputField('Payment type', _paymentType),
@@ -323,8 +339,9 @@ class _SalaryScreenState extends State<SalaryScreen> {
                   label: provider.isSavingBank
                       ? 'Saving...'
                       : 'Save bank details',
-                  onPressed:
-                      provider.isSavingBank ? null : () => _saveBankDetails(),
+                  onPressed: provider.isSavingBank
+                      ? null
+                      : () => _saveBankDetails(),
                 ),
               ],
             ),
@@ -335,8 +352,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
     return _card(
       title: 'Statutory Details',
       child: statutory == null
-          ? Text('Statutory details unavailable',
-              style: _text(13, color: AppColors.muted))
+          ? Text(
+              'Statutory details unavailable',
+              style: _text(13, color: AppColors.muted),
+            )
           : Column(
               children: [
                 _row('PF applicable', financeYesNo(statutory.pfApplicable)),
@@ -363,8 +382,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
     return _card(
       title: 'Salary Setup',
       child: setup == null
-          ? Text('Salary setup unavailable',
-              style: _text(13, color: AppColors.muted))
+          ? Text(
+              'Salary setup unavailable',
+              style: _text(13, color: AppColors.muted),
+            )
           : Column(
               children: [
                 _highlight('Actual salary', setup.actualSalary),
@@ -396,13 +417,23 @@ class _SalaryScreenState extends State<SalaryScreen> {
       child: Row(
         children: [
           Expanded(
-            child: Text(label,
-                style: _text(13,
-                    weight: FontWeight.w700, color: AppColors.appColor)),
+            child: Text(
+              label,
+              style: _text(
+                13,
+                weight: FontWeight.w700,
+                color: AppColors.appColor,
+              ),
+            ),
           ),
-          Text(value,
-              style:
-                  _text(16, weight: FontWeight.w800, color: AppColors.appColor)),
+          Text(
+            value,
+            style: _text(
+              16,
+              weight: FontWeight.w800,
+              color: AppColors.appColor,
+            ),
+          ),
         ],
       ),
     );
@@ -428,9 +459,11 @@ class _SalaryScreenState extends State<SalaryScreen> {
                 value: provider.slipYear,
                 isExpanded: true,
                 items: [
-                  for (var year = DateTime.now().year;
-                      year >= DateTime.now().year - 4;
-                      year--)
+                  for (
+                    var year = DateTime.now().year;
+                    year >= DateTime.now().year - 4;
+                    year--
+                  )
                     DropdownMenuItem(value: year, child: Text('$year')),
                 ],
                 onChanged: provider.isSlipLoading
@@ -450,8 +483,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
           else if (provider.slips.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('No salary slips for this year',
-                  style: _text(13, color: AppColors.muted)),
+              child: Text(
+                'No salary slips for this year',
+                style: _text(13, color: AppColors.muted),
+              ),
             )
           else
             for (final slip in provider.slips)
@@ -469,8 +504,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(slip.monthYear,
-                          style: _text(14, weight: FontWeight.w800)),
+                      child: Text(
+                        slip.monthYear,
+                        style: _text(14, weight: FontWeight.w800),
+                      ),
                     ),
                     _outlineButton(
                       label: 'PDF download',
@@ -493,8 +530,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
     return _card(
       title: 'Tax declaration',
       child: tax == null
-          ? Text('Tax declaration unavailable',
-              style: _text(13, color: AppColors.muted))
+          ? Text(
+              'Tax declaration unavailable',
+              style: _text(13, color: AppColors.muted),
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -535,15 +574,20 @@ class _SalaryScreenState extends State<SalaryScreen> {
                 ],
                 if (tax.regimeLocked) ...[
                   const SizedBox(height: 8),
-                  Text('Regime is locked for this financial year.',
-                      style: _text(12, color: AppColors.muted)),
+                  Text(
+                    'Regime is locked for this financial year.',
+                    style: _text(12, color: AppColors.muted),
+                  ),
                 ],
                 if (tax.proofNames.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   for (final name in tax.proofNames)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(name, style: _text(12, color: AppColors.muted)),
+                      child: Text(
+                        name,
+                        style: _text(12, color: AppColors.muted),
+                      ),
                     ),
                 ],
                 const SizedBox(height: 14),
@@ -554,16 +598,20 @@ class _SalaryScreenState extends State<SalaryScreen> {
                     _outlineButton(
                       label: provider.isSavingTax ? 'Saving...' : 'Save draft',
                       loading: provider.isSavingTax,
-                      onPressed: provider.isSavingTax ||
+                      onPressed:
+                          provider.isSavingTax ||
                               provider.isSubmittingTax ||
                               provider.isUploadingProof
                           ? null
                           : _saveTaxDraft,
                     ),
                     _primaryButton(
-                      label: provider.isSubmittingTax ? 'Submitting...' : 'Submit',
+                      label: provider.isSubmittingTax
+                          ? 'Submitting...'
+                          : 'Submit',
                       compact: true,
-                      onPressed: provider.isSavingTax ||
+                      onPressed:
+                          provider.isSavingTax ||
                               provider.isSubmittingTax ||
                               provider.isUploadingProof
                           ? null
@@ -574,7 +622,8 @@ class _SalaryScreenState extends State<SalaryScreen> {
                           ? 'Uploading...'
                           : 'Upload proof',
                       loading: provider.isUploadingProof,
-                      onPressed: provider.isSavingTax ||
+                      onPressed:
+                          provider.isSavingTax ||
                               provider.isSubmittingTax ||
                               provider.isUploadingProof
                           ? null
@@ -628,7 +677,10 @@ class _SalaryScreenState extends State<SalaryScreen> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: Text(label, style: _text(13, weight: FontWeight.w800, color: Colors.white)),
+        child: Text(
+          label,
+          style: _text(13, weight: FontWeight.w800, color: Colors.white),
+        ),
       ),
     );
   }
@@ -652,7 +704,14 @@ class _SalaryScreenState extends State<SalaryScreen> {
               height: 16,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Text(label, style: _text(12, weight: FontWeight.w800, color: AppColors.appColor)),
+          : Text(
+              label,
+              style: _text(
+                12,
+                weight: FontWeight.w800,
+                color: AppColors.appColor,
+              ),
+            ),
     );
   }
 }

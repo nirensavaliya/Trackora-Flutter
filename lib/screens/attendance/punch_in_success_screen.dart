@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/screens/attendance/start_my_day_screen.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class PunchInSuccessScreen extends StatefulWidget {
   const PunchInSuccessScreen({
@@ -94,15 +95,19 @@ class _PunchInSuccessScreenState extends State<PunchInSuccessScreen>
                               math.sin(angle) * dist + fall,
                             ),
                             child: Opacity(
-                              opacity: (1 - _burst.value * 0.85).clamp(0.0, 1.0),
+                              opacity: (1 - _burst.value * 0.85).clamp(
+                                0.0,
+                                1.0,
+                              ),
                               child: Transform.rotate(
                                 angle: angle + _burst.value * 2.2,
                                 child: Container(
                                   width: i.isEven ? 9 : 6,
                                   height: i % 3 == 0 ? 12 : 6,
                                   decoration: BoxDecoration(
-                                    color: _confettiColors[
-                                        i % _confettiColors.length],
+                                    color:
+                                        _confettiColors[i %
+                                            _confettiColors.length],
                                     borderRadius: BorderRadius.circular(2),
                                   ),
                                 ),
@@ -138,7 +143,7 @@ class _PunchInSuccessScreenState extends State<PunchInSuccessScreen>
                       ? 'Punch Out Successful!'
                       : 'Punch In Successful!',
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     color: AppColors.appColor,
                     fontSize: 22,
                   ),
@@ -192,7 +197,7 @@ class _PunchInSuccessScreenState extends State<PunchInSuccessScreen>
                         title: const Text(
                           'Location',
                           style: TextStyle(
-                            fontFamily: 'Inter_Medium',
+                            fontFamily: FontFamily.poppinsMedium,
                             color: AppColors.textDark,
                             fontSize: 15,
                           ),
@@ -203,7 +208,7 @@ class _PunchInSuccessScreenState extends State<PunchInSuccessScreen>
                             Text(
                               widget.location,
                               style: const TextStyle(
-                                fontFamily: 'Inter_Regular',
+                                fontFamily: FontFamily.poppinsRegular,
                                 color: AppColors.textGrey,
                                 fontSize: 13,
                               ),
@@ -214,7 +219,7 @@ class _PunchInSuccessScreenState extends State<PunchInSuccessScreen>
                                 Text(
                                   'Location Verified',
                                   style: TextStyle(
-                                    fontFamily: 'Inter_Medium',
+                                    fontFamily: FontFamily.poppinsMedium,
                                     color: AppColors.appColor,
                                     fontSize: 12,
                                   ),
@@ -243,7 +248,9 @@ class _PunchInSuccessScreenState extends State<PunchInSuccessScreen>
                   child: ElevatedButton(
                     onPressed: () {
                       if (widget.isPunchOut) {
-                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        Navigator.of(
+                          context,
+                        ).popUntil((route) => route.isFirst);
                         return;
                       }
                       Navigator.push(
@@ -268,7 +275,7 @@ class _PunchInSuccessScreenState extends State<PunchInSuccessScreen>
                     child: const Text(
                       'Continue',
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 16,
                       ),
                     ),
@@ -310,7 +317,7 @@ class _InfoRow extends StatelessWidget {
       title: Text(
         label,
         style: const TextStyle(
-          fontFamily: 'Inter_Medium',
+          fontFamily: FontFamily.poppinsMedium,
           color: AppColors.textDark,
           fontSize: 15,
         ),
@@ -318,7 +325,7 @@ class _InfoRow extends StatelessWidget {
       trailing: Text(
         value,
         style: const TextStyle(
-          fontFamily: 'Inter_SemiBold',
+          fontFamily: FontFamily.poppinsSemiBold,
           color: AppColors.textDark,
           fontSize: 15,
         ),

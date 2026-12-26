@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:path/path.dart';
 import 'package:path/path.dart' as Get;
 import 'package:trackora/core/constants/app_colors.dart';
@@ -8,6 +7,7 @@ import 'package:trackora/core/constants/app_colors.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import '../Setting/SettingView.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class CompanySettingView extends StatelessWidget {
   const CompanySettingView({super.key, this.clientCode});
@@ -20,11 +20,11 @@ class CompanySettingView extends StatelessWidget {
         icon: Icons.business_outlined,
         title: 'Company',
         subtitle: 'View and manage company profile',
-        onTap: (context){
+        onTap: (context) {
           Navigator.pushNamed(context, AppRoutes.companyProfile);
-        }
+        },
       ),
-       _SettingItem(
+      _SettingItem(
         icon: Icons.account_tree_outlined,
         title: 'Branches',
         subtitle: 'Add and manage company branches',
@@ -32,67 +32,63 @@ class CompanySettingView extends StatelessWidget {
           Navigator.pushNamed(context, AppRoutes.branches);
         },
       ),
-       _SettingItem(
+      _SettingItem(
         icon: Icons.badge_outlined,
         title: 'Designations',
         subtitle: 'Add and manage job designations',
-        onTap: (context){
+        onTap: (context) {
           Navigator.pushNamed(context, AppRoutes.designation);
-        }
-
-       ),
-       _SettingItem(
+        },
+      ),
+      _SettingItem(
         icon: Icons.stairs_outlined,
         title: 'Grades',
         subtitle: 'Add and manage employee grades',
-        onTap: (context){
-                    Navigator.pushNamed(context, AppRoutes.grades);
-         }
-       ),
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.grades);
+        },
+      ),
     ]),
-     _SettingSection('Attendance & Leave', [
+    _SettingSection('Attendance & Leave', [
       _SettingItem(
         icon: Icons.schedule_rounded,
         title: 'Shifts',
         subtitle: 'Manage shift names and timings',
-        onTap: (context){
-                              Navigator.pushNamed(context, AppRoutes.shift);
-        }
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.shift);
+        },
       ),
       _SettingItem(
         icon: Icons.weekend_outlined,
         title: 'Weekly Offs',
         subtitle: 'Set weekly off days',
-          onTap: (context){
-                 Navigator.pushNamed(context, AppRoutes.weeklyOff);
-          }
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.weeklyOff);
+        },
       ),
       _SettingItem(
         icon: Icons.fact_check_outlined,
         title: 'Attendance Policy',
         subtitle: 'Manage attendance rules',
-          onTap: (context){
-                           Navigator.pushNamed(context, AppRoutes.attendancePolicy);
-
-          }
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.attendancePolicy);
+        },
       ),
       _SettingItem(
         icon: Icons.celebration_outlined,
         title: 'Holidays',
         subtitle: 'Add and manage the holiday list',
-          onTap: (context){
-                           Navigator.pushNamed(context, AppRoutes.companyHolidays);
-
-          }
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.companyHolidays);
+        },
       ),
       _SettingItem(
         icon: Icons.event_available_outlined,
         title: 'Leave Policies',
         subtitle: 'Manage leave types and rules',
-          onTap: (context){
-                       Navigator.pushNamed(context, AppRoutes.leavePolicy);
-
-          }
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.leavePolicy);
+        },
       ),
     ]),
     _SettingSection('Payroll & Employee Setup', [
@@ -100,47 +96,47 @@ class CompanySettingView extends StatelessWidget {
         icon: Icons.payments_outlined,
         title: 'Payroll',
         subtitle: 'Manage payroll settings',
-          onTap: (context){
-            Navigator.pushNamed(context, AppRoutes.payRollSetting);
-          }
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.payRollSetting);
+        },
       ),
-       _SettingItem(
+      _SettingItem(
         icon: Icons.mail_outline_rounded,
         title: 'Letter Templates',
         subtitle: 'Create and manage letter formats',
-          onTap: (context){
-                      Navigator.pushNamed(context, AppRoutes.letterTemplate);
-
-          }
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.letterTemplate);
+        },
       ),
-       _SettingItem(
+      _SettingItem(
         icon: Icons.list_alt_rounded,
         title: 'Employee Fields',
         subtitle: 'Manage employee form fields',
-          onTap: (context){
-                                Navigator.pushNamed(context, AppRoutes.employeeField);
-
-          }
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.employeeField);
+        },
       ),
     ]),
-     _SettingSection('Access & Approvals', [
+    _SettingSection('Access & Approvals', [
       _SettingItem(
         icon: Icons.admin_panel_settings_outlined,
         title: 'Roles & Permissions',
         subtitle: 'Define roles and their access',
-          onTap: (context){}
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.rolePermission);
+        },
       ),
       _SettingItem(
         icon: Icons.manage_accounts_outlined,
         title: 'Users & Roles',
         subtitle: 'Assign roles to users',
-          onTap: (context){}
+        onTap: (context) {},
       ),
       _SettingItem(
         icon: Icons.approval_outlined,
         title: 'Approval Flows',
         subtitle: 'Set up approval levels',
-          onTap: (context){}
+        onTap: (context) {},
       ),
     ]),
   ];
@@ -162,7 +158,8 @@ class CompanySettingView extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 15),
               child: Text(
                 'Client code $clientCode',
-                style: GoogleFonts.manrope(
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppColors.appColor,
@@ -174,7 +171,8 @@ class CompanySettingView extends StatelessWidget {
               padding: const EdgeInsets.only(left: 4, top: 6, bottom: 10),
               child: Text(
                 section.title,
-                style: GoogleFonts.manrope(
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textGrey,
@@ -193,7 +191,6 @@ class CompanySettingView extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _SettingSection {

@@ -41,19 +41,17 @@ dependencies:
   dio: ^5.9.1
   get_storage: ^2.1.1
   fluttertoast: ^10.0.0
-  google_fonts: ^6.3.0
-  change_app_package_name: ^1.5.0
   intl: ^0.20.3
   geolocator: ^14.2.0
   image_picker: ^1.2.4
   file_picker: ^13.6.3
   url_launcher: ^6.3.3
-  pdfrx: ^2.4.8
 
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  change_app_package_name: ^1.5.0
 
 
   flutter_lints: ^6.0.0
@@ -70,35 +68,35 @@ flutter:
   assets:
     - assets/images/
     - assets/fonts/
-    - assets/models/mobilefacenet.tflite
-    - assets/models/face_512.tflite
-    - assets/models/spoof_model_scale_2_7.tflite
-    - assets/models/spoof_model_scale_4_0.tflite
+    - assets/models/
 
 
 
-
-
-  # To add custom fonts to your application, add a fonts section here,
-  # in this "flutter" section. Each entry in this list should have a
-  # "family" key with the font family name, and a "fonts" key with a
-  # list giving the asset and other descriptors for the font. For
-  # example:
   fonts:
-    - family: Inter_Bold
+    - family: Poppins-Black
       fonts:
-        - asset: assets/fonts/Inter_Bold.ttf
-    - family: Inter_SemiBold
+        - asset: assets/fonts/Poppins-Black.ttf
+    - family: Poppins-Bold
       fonts:
-        - asset: assets/fonts/Inter_SemiBold.ttf
-    - family: Inter_Medium
+        - asset: assets/fonts/Poppins-Bold.ttf
+    - family: Poppins-ExtraBold
       fonts:
-        - asset: assets/fonts/Inter_Medium.ttf
-    - family: Inter_Regular
+        - asset: assets/fonts/Poppins-ExtraBold.ttf
+    - family: Poppins-Italic
       fonts:
-        - asset: assets/fonts/Inter_Regular.ttf
-    - family: Inter_Light
+        - asset: assets/fonts/Poppins-Italic.ttf
+    - family: Poppins-Light
       fonts:
-        - asset: assets/fonts/Inter_Light.ttf
-  # For details regarding fonts from package dependencies,
-  # see https://flutter.dev/to/font-from-package
+        - asset: assets/fonts/Poppins-Light.ttf
+    - family: Poppins-Medium
+      fonts:
+        - asset: assets/fonts/Poppins-Medium.ttf
+    - family: Poppins-Regular
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+    - family: Poppins-SemiBold
+      fonts:
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+    - family: CinzelDecorative-Bold
+      fonts:
+        - asset: assets/fonts/CinzelDecorative-Bold.ttf

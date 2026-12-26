@@ -60,74 +60,69 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
                     width: 64,
                     child: showBackButton
                         ? IconButton(
-                      onPressed: onBack ??
-                              () {
-                            Navigator.pop(context);
-                          },
-                      icon: Container(
-                        height: 38,
-                        width: 38,
-                        decoration: BoxDecoration(
-                          color:
-                          Colors.white.withOpacity(.12),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color:
-                            Colors.white.withOpacity(.18),
-                            width: 1,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons
-                                .arrow_back_ios_new_rounded,
-                            size: 17,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    )
+                            onPressed:
+                                onBack ??
+                                () {
+                                  Navigator.pop(context);
+                                },
+                            icon: Container(
+                              height: 38,
+                              width: 38,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(.12),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withOpacity(.18),
+                                  width: 1,
+                                ),
+                              ),
+                              child: const Center(
+                                child: Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  size: 17,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          )
                         : showMenuButton
                         ? IconButton(
-                      onPressed: onMenu,
-                      icon: Container(
-                        height: 38,
-                        width: 38,
-                        decoration: BoxDecoration(
-                          color: Colors.white
-                              .withOpacity(.12),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white
-                                .withOpacity(.18),
-                            width: 1,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.menu_rounded,
-                            size: 22,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    )
+                            onPressed: onMenu,
+                            icon: Container(
+                              height: 38,
+                              width: 38,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(.12),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withOpacity(.18),
+                                  width: 1,
+                                ),
+                              ),
+                              child: const Center(
+                                child: Icon(
+                                  Icons.menu_rounded,
+                                  size: 22,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          )
                         : leading,
                   ),
                   Expanded(
                     child: Center(
                       child: Column(
-                        mainAxisAlignment:
-                        MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               height: 1.1,
-                              fontFamily: "Inter_Bold",
+                              fontFamily: FontFamily.poppinsBold,
                               color: Colors.white,
                               letterSpacing: -.25,
                             ),
@@ -143,10 +138,8 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 height: 1.1,
-                                fontFamily:
-                                FontFamily.interSemiBold,
-                                color: Colors.white
-                                    .withOpacity(.72),
+                                fontFamily: FontFamily.poppinsSemiBold,
+                                color: Colors.white.withOpacity(.72),
                                 letterSpacing: .1,
                               ),
                             ),
@@ -159,10 +152,9 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
                     width: 64,
                     child: actions != null
                         ? Row(
-                      mainAxisAlignment:
-                      MainAxisAlignment.end,
-                      children: actions!,
-                    )
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: actions!,
+                          )
                         : null,
                   ),
                 ],

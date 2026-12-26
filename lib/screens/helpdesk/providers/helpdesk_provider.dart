@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart' show Response, MultipartFile, FormData;
 import 'package:flutter/foundation.dart';
 
@@ -62,9 +61,8 @@ class HelpdeskProvider extends ChangeNotifier {
     final body = res.data;
     final code = res.statusCode ?? 0;
 
-    final ok = code >= 200 &&
-        code < 300 &&
-        !(body is Map && body['success'] == false);
+    final ok =
+        code >= 200 && code < 300 && !(body is Map && body['success'] == false);
 
     if (!ok) {
       final message = body is Map ? body['message']?.toString() : null;
@@ -102,9 +100,7 @@ class HelpdeskProvider extends ChangeNotifier {
       if (priority != null && priority.isNotEmpty)
         'priority': priority.toUpperCase(),
       if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
-      if (assignee != null &&
-          assignee.isNotEmpty &&
-          assignee != 'Nobody')
+      if (assignee != null && assignee.isNotEmpty && assignee != 'Nobody')
         'assignee': assignee,
       if (overdueOnly) 'overdue': 'true',
     };
@@ -125,9 +121,7 @@ class HelpdeskProvider extends ChangeNotifier {
       );
     }
 
-    return HelpdeskTicketsResponse.fromJson(
-      Map<String, dynamic>.from(body),
-    );
+    return HelpdeskTicketsResponse.fromJson(Map<String, dynamic>.from(body));
   }
 
   Future<void> loadMyTickets({
@@ -172,8 +166,7 @@ class HelpdeskProvider extends ChangeNotifier {
     try {
       // Find my employeeId, so my own tickets show "View"
       final mine = await _fetch(scope: 'mine', pageSize: 1);
-      myEmployeeId =
-      mine.items.isEmpty ? null : mine.items.first.employeeId;
+      myEmployeeId = mine.items.isEmpty ? null : mine.items.first.employeeId;
 
       final result = await _fetch(
         scope: 'all',
@@ -257,10 +250,8 @@ class HelpdeskProvider extends ChangeNotifier {
       final loadedAgents = list
           .whereType<Map>()
           .map(
-            (item) => HelpdeskAgent.fromJson(
-          Map<String, dynamic>.from(item),
-        ),
-      )
+            (item) => HelpdeskAgent.fromJson(Map<String, dynamic>.from(item)),
+          )
           .where((agent) => _cleanId(agent.id).isNotEmpty)
           .toList();
 
@@ -345,15 +336,15 @@ class HelpdeskProvider extends ChangeNotifier {
         final cachedAssignee = _assigneeCache[id];
 
         final fallbackAssignee =
-        apiAssignee != null && apiAssignee.trim().isNotEmpty
+            apiAssignee != null && apiAssignee.trim().isNotEmpty
             ? apiAssignee.trim()
             : cachedAssignee;
 
         debugPrint(
           'CATEGORY ${json['name']} | '
-              'ID: $id | API ASSIGNEE: $apiAssignee | '
-              'CACHE ASSIGNEE: $cachedAssignee | '
-              'FINAL: $fallbackAssignee',
+          'ID: $id | API ASSIGNEE: $apiAssignee | '
+          'CACHE ASSIGNEE: $cachedAssignee | '
+          'FINAL: $fallbackAssignee',
         );
 
         return HelpdeskCategory.fromJson(
@@ -384,8 +375,7 @@ class HelpdeskProvider extends ChangeNotifier {
     final data = <String, dynamic>{
       'name': name.trim(),
       'slaHours': slaHours,
-      'defaultAssigneeUserId':
-      selectedId.isEmpty ? null : selectedId,
+      'defaultAssigneeUserId': selectedId.isEmpty ? null : selectedId,
       'confidential': confidential,
       'viewerUserIds': viewerUserIds,
       'isActive': isActive,
@@ -419,7 +409,7 @@ class HelpdeskProvider extends ChangeNotifier {
     } else {
       debugPrint(
         'WARNING: Create response did not return data.id. '
-            'Assignee cannot be associated with the new category.',
+        'Assignee cannot be associated with the new category.',
       );
     }
 
@@ -427,15 +417,15 @@ class HelpdeskProvider extends ChangeNotifier {
   }
 
   Future<void> updateCategory(
-      String id, {
-        required String name,
-        required int slaHours,
-        String? defaultAssigneeUserId,
-        bool clearAssignee = false,
-        bool confidential = false,
-        List<String> viewerUserIds = const [],
-        bool? isActive,
-      }) async {
+    String id, {
+    required String name,
+    required int slaHours,
+    String? defaultAssigneeUserId,
+    bool clearAssignee = false,
+    bool confidential = false,
+    List<String> viewerUserIds = const [],
+    bool? isActive,
+  }) async {
     final categoryId = id.trim();
     final selectedId = _cleanId(defaultAssigneeUserId);
 
@@ -486,10 +476,7 @@ class HelpdeskProvider extends ChangeNotifier {
     required String fileName,
   }) async {
     final form = FormData.fromMap({
-      'file': await MultipartFile.fromFile(
-        path,
-        filename: fileName,
-      ),
+      'file': await MultipartFile.fromFile(path, filename: fileName),
     });
 
     final res = await _api.postRequest(
@@ -510,14 +497,9 @@ class HelpdeskProvider extends ChangeNotifier {
         fallbackName: fileName,
       );
     } else if (data is String && data.isNotEmpty) {
-      attachment = HelpdeskAttachment(
-        key: data,
-        name: fileName,
-      );
+      attachment = HelpdeskAttachment(key: data, name: fileName);
     } else {
-      throw Exception(
-        'Upload succeeded but no file key was returned',
-      );
+      throw Exception('Upload succeeded but no file key was returned');
     }
 
     if (attachment.key.isEmpty) {
@@ -545,10 +527,10 @@ class HelpdeskProvider extends ChangeNotifier {
   }
 
   Future<HelpdeskComment> addComment(
-      String ticketId, {
-        required String body,
-        bool internal = false,
-      }) async {
+    String ticketId, {
+    required String body,
+    bool internal = false,
+  }) async {
     final res = await _api.postRequest(
       ApiConstants.helpdeskTicketComments(ticketId),
       data: {'body': body, 'internal': internal},
@@ -587,10 +569,10 @@ class HelpdeskProvider extends ChangeNotifier {
 
   /// action: 'close', 'reopen' or 'rate'
   Future<void> respondTicket(
-      String id, {
-        required String action,
-        int? rating,
-      }) async {
+    String id, {
+    required String action,
+    int? rating,
+  }) async {
     final res = await _api.postRequest(
       ApiConstants.helpdeskTicketRespond(id),
       data: {'action': action, if (rating != null) 'rating': rating},

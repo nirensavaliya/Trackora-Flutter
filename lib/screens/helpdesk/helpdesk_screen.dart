@@ -15,6 +15,7 @@ import '../../core/widgets/workforce_app_bar.dart';
 import '../../data/models/helpdesk_category.dart';
 import '../../data/models/helpdesk_ticket.dart';
 import 'providers/helpdesk_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class HelpdeskScreen extends StatefulWidget {
   const HelpdeskScreen({super.key});
@@ -94,7 +95,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   set overdueOnly(bool value) => _overdueByTab[_tabIndex] = value;
 
   TextEditingController get searchController => _searchByTab[_tabIndex];
-
 
   final tabs = ['My tickets', 'Queue', 'Categories'];
 
@@ -204,7 +204,9 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: selected ? AppColors.primaryColor : Colors.transparent,
+                      color: selected
+                          ? AppColors.primaryColor
+                          : Colors.transparent,
                       width: 2,
                     ),
                   ),
@@ -212,9 +214,13 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 child: Text(
                   visible[index],
                   style: TextStyle(
-                    fontFamily: selected ? 'Inter_SemiBold' : 'Inter_Medium',
+                    fontFamily: selected
+                        ? FontFamily.poppinsSemiBold
+                        : FontFamily.poppinsMedium,
                     fontSize: 12,
-                    color: selected ? AppColors.primaryColor : AppColors.textDark,
+                    color: selected
+                        ? AppColors.primaryColor
+                        : AppColors.textDark,
                   ),
                 ),
               ),
@@ -344,14 +350,13 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     final canChange = isQueue && ticket.employeeId != myId;
     String ticketCategory(HelpdeskTicketModel ticket) {
       final categories = context.read<HelpdeskProvider>().categories;
-      final off = categories.any(
-            (c) => c.id == ticket.categoryId && !c.active,
-      );
+      final off = categories.any((c) => c.id == ticket.categoryId && !c.active);
       final locked = ticket.category?.confidential == true;
 
       return '${ticket.categoryName}'
           '${off ? ' (off)' : ''}';
     }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -395,7 +400,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                     Text(
                       ticket.code,
                       style: const TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 10.5,
                         color: AppColors.primaryColor,
                         letterSpacing: 0.3,
@@ -407,7 +412,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 13,
                         height: 1.3,
                         color: AppColors.textDark,
@@ -481,7 +486,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       child: const Text(
                         'OVERDUE',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 9,
                           color: Color(0xFFB42318),
                         ),
@@ -515,7 +520,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       child: Text(
         priority,
         style: TextStyle(
-          fontFamily: 'Inter_SemiBold',
+          fontFamily: FontFamily.poppinsSemiBold,
           fontSize: 10,
           color: color,
         ),
@@ -541,7 +546,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       child: Text(
         status,
         style: TextStyle(
-          fontFamily: 'Inter_SemiBold',
+          fontFamily: FontFamily.poppinsSemiBold,
           fontSize: 10,
           color: color,
         ),
@@ -600,7 +605,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             Text(
               title,
               style: const TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 fontSize: 10,
                 color: AppColors.primaryDark,
               ),
@@ -618,7 +623,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           child: Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 12,
               color: AppColors.textGrey,
             ),
@@ -724,13 +729,16 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
               children: [
                 Text(
                   '${ticket.code} · ${ticket.requesterName}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.primaryColor),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.primaryColor,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   ticket.subject,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 17,
                   ),
                 ),
@@ -777,7 +785,10 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 if (note != null)
                   Text(
                     note,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textGrey,
+                    ),
                   ),
                 if (saveError != null)
                   Text(
@@ -872,7 +883,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           const Text(
             'No tickets found',
             style: TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 14,
               color: Color(0xFF555F5B),
             ),
@@ -882,7 +893,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             'Try changing your search or filters.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 12,
               color: AppColors.textGrey,
             ),
@@ -910,7 +921,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           const Text(
             'Unable to load tickets',
             style: TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 14,
               color: Color(0xFF555F5B),
             ),
@@ -920,7 +931,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             message,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 12,
               color: AppColors.textGrey,
             ),
@@ -948,7 +959,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         const Text(
           'Overdue Only',
           style: TextStyle(
-            fontFamily: 'Inter_Medium',
+            fontFamily: FontFamily.poppinsMedium,
             fontSize: 13,
             color: Color(0xFF344054),
           ),
@@ -971,13 +982,17 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           );
         },
         style: const TextStyle(
-          fontFamily: 'Inter_Regular',
+          fontFamily: FontFamily.poppinsRegular,
           fontSize: 13,
           color: AppColors.textDark,
         ),
         decoration: _inputDecoration(
           'Search subject or name',
-          prefix: const Icon(Icons.search_rounded, size: 20, color: AppColors.textGrey),
+          prefix: const Icon(
+            Icons.search_rounded,
+            size: 20,
+            color: AppColors.textGrey,
+          ),
         ),
       ),
     );
@@ -991,7 +1006,10 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         initialValue: selectedStatus,
         isExpanded: true,
         borderRadius: BorderRadius.circular(16),
-        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textGrey),
+        icon: const Icon(
+          Icons.keyboard_arrow_down_rounded,
+          color: AppColors.textGrey,
+        ),
         decoration: _inputDecoration(''),
         items: ['All', 'Open', 'In progress', 'Resolved', 'Closed'].map((
           value,
@@ -1001,7 +1019,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             child: Text(
               value,
               style: const TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 fontSize: 13,
                 color: AppColors.textDark,
               ),
@@ -1055,7 +1073,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                         helpdesk.categoriesError!,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           fontSize: 12,
                           color: AppColors.textGrey,
                         ),
@@ -1077,7 +1095,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                   child: Text(
                     'No categories available',
                     style: TextStyle(
-                      fontFamily: 'Inter_Medium',
+                      fontFamily: FontFamily.poppinsMedium,
                       fontSize: 12,
                       color: Color(0xFF89938F),
                     ),
@@ -1129,7 +1147,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontFamily: 'Inter_SemiBold',
+                              fontFamily: FontFamily.poppinsSemiBold,
                               fontSize: 13,
                               color: AppColors.textDark,
                             ),
@@ -1203,7 +1221,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           child: Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 12,
               color: AppColors.textGrey,
             ),
@@ -1218,7 +1236,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 textAlign: TextAlign.end,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Medium',
+                  fontFamily: FontFamily.poppinsMedium,
                   fontSize: 12,
                   color: AppColors.textDark,
                 ),
@@ -1315,7 +1333,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                         child: Text(
                           'Nobody',
                           style: TextStyle(
-                            fontFamily: 'Inter_Regular',
+                            fontFamily: FontFamily.poppinsRegular,
                             fontSize: 13,
                           ),
                         ),
@@ -1327,7 +1345,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                             agent.name,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontFamily: 'Inter_Regular',
+                              fontFamily: FontFamily.poppinsRegular,
                               fontSize: 13,
                             ),
                           ),
@@ -1351,7 +1369,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       child: Text(
                         'Loading agents...',
                         style: TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           fontSize: 11,
                           color: AppColors.textGrey,
                         ),
@@ -1363,7 +1381,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       child: Text(
                         helpdesk.agentsError!,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           fontSize: 11,
                           color: Color(0xFFB42318),
                         ),
@@ -1400,7 +1418,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                             title: Text(
                               agent.name,
                               style: const TextStyle(
-                                fontFamily: 'Inter_Regular',
+                                fontFamily: FontFamily.poppinsRegular,
                                 fontSize: 13,
                                 color: AppColors.textDark,
                               ),
@@ -1439,7 +1457,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       child: Text(
                         saveError!,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           fontSize: 12,
                           color: Color(0xFFB42318),
                         ),
@@ -1573,7 +1591,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       title: Text(
         title,
         style: const TextStyle(
-          fontFamily: 'Inter_Regular',
+          fontFamily: FontFamily.poppinsRegular,
           fontSize: 13,
           color: AppColors.textDark,
         ),
@@ -1621,7 +1639,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                     hint: const Text(
                       'Select',
                       style: TextStyle(
-                        fontFamily: 'Inter_Regular',
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 13,
                       ),
                     ),
@@ -1741,7 +1759,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'Inter_Regular',
+                                fontFamily: FontFamily.poppinsRegular,
                                 fontSize: 13,
                                 color: AppColors.textDark,
                               ),
@@ -1776,7 +1794,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                       child: Text(
                         saveError!,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           fontSize: 12,
                           color: Color(0xFFB42318),
                         ),
@@ -1886,7 +1904,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           child: Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Inter_Bold',
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 18,
               color: AppColors.textDark,
             ),
@@ -1904,7 +1922,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     return Text(
       value,
       style: const TextStyle(
-        fontFamily: 'Inter_SemiBold',
+        fontFamily: FontFamily.poppinsSemiBold,
         fontSize: 12,
         color: AppColors.textDark,
       ),
@@ -1931,7 +1949,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             ),
             child: const Text(
               'Cancel',
-              style: TextStyle(fontFamily: 'Inter_SemiBold'),
+              style: TextStyle(fontFamily: FontFamily.poppinsSemiBold),
             ),
           ),
         ),
@@ -1950,7 +1968,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
             ),
             child: Text(
               saveLabel,
-              style: const TextStyle(fontFamily: 'Inter_SemiBold'),
+              style: const TextStyle(fontFamily: FontFamily.poppinsSemiBold),
             ),
           ),
         ),
@@ -1978,7 +1996,10 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
           const SizedBox(width: 7),
           Text(
             title,
-            style: const TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 13),
+            style: const TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
+              fontSize: 13,
+            ),
           ),
         ],
       ),
@@ -1989,7 +2010,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     return InputDecoration(
       hintText: hint.isEmpty ? null : hint,
       hintStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
+        fontFamily: FontFamily.poppinsRegular,
         fontSize: 13,
         color: AppColors.textGrey,
       ),

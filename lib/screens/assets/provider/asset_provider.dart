@@ -146,7 +146,7 @@ class AssetProvider extends ChangeNotifier {
   // POST /assets/{id}/return
   Future<String?> returnAsset(String assetId, AssetReturnRequest request) {
     return _save(
-          () => ApiService().postRequest(
+      () => ApiService().postRequest(
         ApiConstants.assetReturn(assetId),
         data: request.toJson(),
         headers: _authHeader,

@@ -9,6 +9,7 @@ import '../../../core/widgets/attendance_policy_dialog.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/attendance_policy_model.dart';
 import '../providers/attendanc_policy_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class AttendancePolicyView extends StatefulWidget {
   const AttendancePolicyView({super.key});
@@ -39,8 +40,7 @@ class _AttendancePolicyViewState extends State<AttendancePolicyView> {
 
   Future<void> _openForm([AttendancePolicy? policy]) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final provider = context.read<AttendancePolicyProvider>()
-      ..initForm(policy);
+    final provider = context.read<AttendancePolicyProvider>()..initForm(policy);
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -74,10 +74,8 @@ class _AttendancePolicyViewState extends State<AttendancePolicyView> {
     final assigned = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => AttendancePolicyAssignDialog(
-        provider: provider,
-        policy: policy,
-      ),
+      builder: (_) =>
+          AttendancePolicyAssignDialog(provider: provider, policy: policy),
     );
     if (assigned == true && mounted) _toast('Policy assigned');
   }
@@ -92,7 +90,7 @@ class _AttendancePolicyViewState extends State<AttendancePolicyView> {
         title: const Text(
           'Delete policy?',
           style: TextStyle(
-            fontFamily: 'Inter_Bold',
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 17,
             color: Color(0xFF1F2A30),
           ),
@@ -100,7 +98,7 @@ class _AttendancePolicyViewState extends State<AttendancePolicyView> {
         content: Text(
           '"${policy.name}" will be deleted.',
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 14,
             color: Color(0xFF1F2A30),
           ),
@@ -111,7 +109,7 @@ class _AttendancePolicyViewState extends State<AttendancePolicyView> {
             child: const Text(
               'Cancel',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textGrey,
               ),
             ),
@@ -121,7 +119,7 @@ class _AttendancePolicyViewState extends State<AttendancePolicyView> {
             child: const Text(
               'Delete',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.danger,
               ),
             ),
@@ -168,138 +166,142 @@ class _AttendancePolicyViewState extends State<AttendancePolicyView> {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'New policy',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(15, 15, 15, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: provider.search,
-                    style: const TextStyle(
-                      fontFamily: 'Inter_Medium',
-                      fontSize: 14,
-                      color: Color(0xFF1F2A30),
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Search policies',
-                      hintStyle: const TextStyle(
-                        fontFamily: 'Inter_Regular',
-                        fontSize: 14,
-                        color: AppColors.textGrey,
-                      ),
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                      enabledBorder: _border(
-                        AppColors.textGrey.withValues(alpha: 0.20),
-                      ),
-                      focusedBorder: _border(AppColors.appColor),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: provider.isLoading ? null : _openAssign,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.appColor,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Assign',
-                      style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-            child: Text(
-              "An employee's own policy wins, then their branch's policy, "
-                  'then the default policy.',
-              style: const TextStyle(
-                fontFamily: 'Inter_Regular',
-                fontSize: 12,
-                color: AppColors.textGrey,
-              ),
-            ),
-          ),
-          Expanded(
-            child: provider.isLoading && items.isEmpty
-                ? const AppLoaderOverlay()
-                : RefreshIndicator(
-              color: AppColors.appColor,
-              onRefresh: provider.load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                keyboardDismissBehavior:
-                ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(15, 0, 15, 90),
-                children: [
-                  if (provider.error != null) ...[
-                    Text(
-                      provider.error!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'Inter_Medium',
-                        fontSize: 13,
-                        color: AppColors.danger,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: provider.load,
-                      child: const Text(
-                        'Retry',
-                        style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
-                          color: AppColors.appColor,
-                        ),
-                      ),
-                    ),
-                  ] else if (items.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 60),
-                      child: Text(
-                        'No policies found',
-                        textAlign: TextAlign.center,
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 15, 15, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: provider.search,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Medium',
+                          fontFamily: FontFamily.poppinsMedium,
                           fontSize: 14,
-                          color: AppColors.textGrey,
+                          color: Color(0xFF1F2A30),
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Search policies',
+                          hintStyle: const TextStyle(
+                            fontFamily: FontFamily.poppinsRegular,
+                            fontSize: 14,
+                            color: AppColors.textGrey,
+                          ),
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                          ),
+                          enabledBorder: _border(
+                            AppColors.textGrey.withValues(alpha: 0.20),
+                          ),
+                          focusedBorder: _border(AppColors.appColor),
                         ),
                       ),
                     ),
-                  for (final policy in items)
-                    _PolicyCard(
-                      policy: policy,
-                      onEdit: () => _openForm(policy),
-                      // Default policy delete nahi ho sakti.
-                      onDelete: policy.isDefault
-                          ? null
-                          : () => _confirmDelete(policy),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: provider.isLoading ? null : _openAssign,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.appColor,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text(
+                          'Assign',
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsSemiBold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(18, 0, 18, 10),
+                child: Text(
+                  "An employee's own policy wins, then their branch's policy, "
+                  'then the default policy.',
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsRegular,
+                    fontSize: 12,
+                    color: AppColors.textGrey,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  color: AppColors.appColor,
+                  onRefresh: provider.load,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(15, 0, 15, 90),
+                    children: [
+                      if (provider.error != null) ...[
+                        Text(
+                          provider.error!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: FontFamily.poppinsMedium,
+                            fontSize: 13,
+                            color: AppColors.danger,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: provider.load,
+                          child: const Text(
+                            'Retry',
+                            style: TextStyle(
+                              fontFamily: FontFamily.poppinsSemiBold,
+                              color: AppColors.appColor,
+                            ),
+                          ),
+                        ),
+                      ] else if (items.isEmpty && !provider.isLoading)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 60),
+                          child: Text(
+                            'No policies found',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: FontFamily.poppinsMedium,
+                              fontSize: 14,
+                              color: AppColors.textGrey,
+                            ),
+                          ),
+                        ),
+                      for (final policy in items)
+                        _PolicyCard(
+                          policy: policy,
+                          onEdit: () => _openForm(policy),
+                          onDelete: policy.isDefault
+                              ? null
+                              : () => _confirmDelete(policy),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
+          if (provider.isLoading) const AppLoaderOverlay(),
         ],
       ),
     );
@@ -339,7 +341,7 @@ class _PolicyCard extends StatelessWidget {
                     Text(
                       policy.name,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Bold',
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 15,
                         color: Color(0xFF1F2A30),
                       ),
@@ -357,7 +359,7 @@ class _PolicyCard extends StatelessWidget {
                         child: const Text(
                           'Default',
                           style: TextStyle(
-                            fontFamily: 'Inter_SemiBold',
+                            fontFamily: FontFamily.poppinsSemiBold,
                             fontSize: 11,
                             color: AppColors.appColor,
                           ),
@@ -369,7 +371,10 @@ class _PolicyCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Edit',
                 onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, color: AppColors.appColor),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  color: AppColors.appColor,
+                ),
               ),
               if (onDelete != null)
                 IconButton(
@@ -403,7 +408,7 @@ class _PolicyCard extends StatelessWidget {
           child: Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 12,
               color: AppColors.textGrey,
             ),
@@ -414,7 +419,7 @@ class _PolicyCard extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: const TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 12,
               color: Color(0xFF1F2A30),
             ),
@@ -450,7 +455,7 @@ class _PickPolicyDialog extends StatelessWidget {
                     child: Text(
                       'Assign policy',
                       style: TextStyle(
-                        fontFamily: 'Inter_Bold',
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 18,
                         color: AppColors.appColor,
                       ),
@@ -468,7 +473,7 @@ class _PickPolicyDialog extends StatelessWidget {
                 child: Text(
                   'Choose the policy to assign',
                   style: TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 13,
                     color: AppColors.textGrey,
                   ),
@@ -486,7 +491,7 @@ class _PickPolicyDialog extends StatelessWidget {
                       title: Text(
                         policy.name,
                         style: const TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 14,
                           color: Color(0xFF1F2A30),
                         ),
@@ -495,7 +500,7 @@ class _PickPolicyDialog extends StatelessWidget {
                           ? const Text(
                               'Default',
                               style: TextStyle(
-                                fontFamily: 'Inter_Regular',
+                                fontFamily: FontFamily.poppinsRegular,
                                 fontSize: 12,
                                 color: AppColors.appColor,
                               ),

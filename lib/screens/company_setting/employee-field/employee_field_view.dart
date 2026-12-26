@@ -8,6 +8,7 @@ import '../../../core/widgets/employee_field_dialog.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/employee_field_model.dart';
 import '../providers/employee_field_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class CustomFieldView extends StatefulWidget {
   const CustomFieldView({super.key});
@@ -49,18 +50,28 @@ class _CustomFieldViewState extends State<CustomFieldView> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        title: const Text('Delete field?',
-            style: TextStyle(fontFamily: 'Inter_Bold', fontSize: 17)),
-        content: Text('"${field.label}" will be deleted.',
-            style: const TextStyle(fontFamily: 'Inter_Medium', fontSize: 13)),
+        title: const Text(
+          'Delete field?',
+          style: TextStyle(fontFamily: FontFamily.poppinsBold, fontSize: 17),
+        ),
+        content: Text(
+          '"${field.label}" will be deleted.',
+          style: const TextStyle(
+            fontFamily: FontFamily.poppinsMedium,
+            fontSize: 13,
+          ),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete',
-                style: TextStyle(color: AppColors.danger)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: AppColors.danger),
+            ),
           ),
         ],
       ),
@@ -88,8 +99,10 @@ class _CustomFieldViewState extends State<CustomFieldView> {
         foregroundColor: Colors.white,
         onPressed: provider.isLoading ? null : () => _openForm(),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add field',
-            style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14)),
+        label: const Text(
+          'Add field',
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
+        ),
       ),
       body: Stack(
         children: [
@@ -101,27 +114,36 @@ class _CustomFieldViewState extends State<CustomFieldView> {
               padding: const EdgeInsets.fromLTRB(15, 15, 15, 100),
               children: [
                 if (provider.error != null) ...[
-                  Text(provider.error!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontFamily: 'Inter_Medium',
-                          color: AppColors.danger)),
+                  Text(
+                    provider.error!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: FontFamily.poppinsMedium,
+                      color: AppColors.danger,
+                    ),
+                  ),
                   TextButton(
-                      onPressed: provider.load, child: const Text('Retry')),
+                    onPressed: provider.load,
+                    child: const Text('Retry'),
+                  ),
                 ] else if (provider.items.isEmpty && !provider.isLoading)
                   const Padding(
                     padding: EdgeInsets.only(top: 60),
-                    child: Text('No employee fields found',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontFamily: 'Inter_Medium',
-                            color: AppColors.textGrey)),
+                    child: Text(
+                      'No employee fields found',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsMedium,
+                        color: AppColors.textGrey,
+                      ),
+                    ),
                   ),
                 for (final field in provider.items) _card(field),
               ],
             ),
           ),
-          if (provider.isSaving || (provider.isLoading && provider.items.isEmpty))
+          if (provider.isSaving ||
+              (provider.isLoading && provider.items.isEmpty))
             const AppLoaderOverlay(),
         ],
       ),
@@ -134,16 +156,22 @@ class _CustomFieldViewState extends State<CustomFieldView> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: const TextStyle(
-                  fontFamily: 'Inter_Regular',
-                  fontSize: 12,
-                  color: AppColors.textGrey)),
-          Text(value,
-              style: const TextStyle(
-                  fontFamily: 'Inter_SemiBold',
-                  fontSize: 12,
-                  color: Color(0xFF1F2A30))),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: FontFamily.poppinsRegular,
+              fontSize: 12,
+              color: AppColors.textGrey,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
+              fontSize: 12,
+              color: Color(0xFF1F2A30),
+            ),
+          ),
         ],
       ),
     );
@@ -162,11 +190,14 @@ class _CustomFieldViewState extends State<CustomFieldView> {
           Row(
             children: [
               Expanded(
-                child: Text(f.label,
-                    style: const TextStyle(
-                        fontFamily: 'Inter_Bold',
-                        fontSize: 15,
-                        color: Color(0xFF1F2A30))),
+                child: Text(
+                  f.label,
+                  style: const TextStyle(
+                    fontFamily: FontFamily.poppinsBold,
+                    fontSize: 15,
+                    color: Color(0xFF1F2A30),
+                  ),
+                ),
               ),
               IconButton(
                 tooltip: 'Edit',

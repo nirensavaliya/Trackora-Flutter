@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../data/models/helpdesk_ticket.dart';
 import '../providers/helpdesk_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class TicketComments extends StatefulWidget {
   const TicketComments({
@@ -116,7 +117,7 @@ class _TicketCommentsState extends State<TicketComments> {
           Text(
             c.internal ? '${c.authorName} · Internal note' : c.authorName,
             style: const TextStyle(
-              fontFamily: 'Inter_SemiBold',
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 11,
               color: _primary,
             ),
@@ -145,7 +146,7 @@ class _TicketCommentsState extends State<TicketComments> {
       children: [
         const Text(
           'Comments',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 12),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 12),
         ),
         const SizedBox(height: 8),
         if (_loading)
@@ -218,7 +219,7 @@ class _TicketCommentsState extends State<TicketComments> {
             ),
             child: Text(
               _sending ? 'Sending...' : 'Send',
-              style: const TextStyle(fontFamily: 'Inter_SemiBold'),
+              style: const TextStyle(fontFamily: FontFamily.poppinsSemiBold),
             ),
           ),
         ],

@@ -4,49 +4,50 @@ import 'package:trackora/core/constants/app_colors.dart';
 
 import '../../data/models/weekly_off_model.dart';
 import '../../screens/company_setting/providers/weekly_off_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 const _fieldStyle = TextStyle(
-  fontFamily: 'Inter_Medium',
+  fontFamily: FontFamily.poppinsMedium,
   fontSize: 14,
   color: Color(0xFF1F2A30),
 );
 
 InputDecoration _fieldDecoration() => InputDecoration(
-      isDense: true,
-      filled: true,
-      fillColor: const Color(0xFFF5F8F7),
-      hintStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 13,
-        color: AppColors.textGrey,
-      ),
-      errorStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 12,
-        color: AppColors.danger,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.appColor),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-    );
+  isDense: true,
+  filled: true,
+  fillColor: const Color(0xFFF5F8F7),
+  hintStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 13,
+    color: AppColors.textGrey,
+  ),
+  errorStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 12,
+    color: AppColors.danger,
+  ),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.appColor),
+  ),
+  errorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+);
 
 /// Kholne se pehle `provider.initForm(pattern)` call hona chahiye.
 class WeeklyOffFormDialog extends StatefulWidget {
@@ -94,7 +95,10 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
         canPop: !_p.isSaving,
         child: Dialog(
           backgroundColor: Colors.white,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -112,7 +116,7 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
                             ? 'Edit weekly-off pattern'
                             : 'New weekly-off pattern',
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 18,
                           color: AppColors.appColor,
                         ),
@@ -149,7 +153,7 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
         const Text(
           'Name',
           style: TextStyle(
-            fontFamily: 'Inter_SemiBold',
+            fontFamily: FontFamily.poppinsSemiBold,
             fontSize: 12,
             color: Color(0xFF1F2A30),
           ),
@@ -160,7 +164,9 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
           readOnly: _p.isSaving,
           style: _fieldStyle,
           textCapitalization: TextCapitalization.words,
-          decoration: _fieldDecoration().copyWith(hintText: 'Enter pattern name'),
+          decoration: _fieldDecoration().copyWith(
+            hintText: 'Enter pattern name',
+          ),
           validator: (v) =>
               (v ?? '').trim().isEmpty ? 'Name is required' : null,
         ),
@@ -194,7 +200,7 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
           title: const Text(
             'Default for people with no assignment',
             style: TextStyle(
-              fontFamily: 'Inter_Medium',
+              fontFamily: FontFamily.poppinsMedium,
               fontSize: 13,
               color: Color(0xFF1F2A30),
             ),
@@ -204,7 +210,7 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
         Text(
           describeRules(_p.formRules),
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 12,
             color: AppColors.textGrey,
           ),
@@ -227,7 +233,7 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
                 child: Text(
                   label,
                   style: const TextStyle(
-                    fontFamily: 'Inter_SemiBold',
+                    fontFamily: FontFamily.poppinsSemiBold,
                     fontSize: 13,
                     color: Color(0xFF1F2A30),
                   ),
@@ -242,7 +248,10 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
                     for (final m in OffMode.values)
                       DropdownMenuItem(
                         value: m,
-                        child: Text(m.label, style: _fieldStyle.copyWith(fontSize: 13)),
+                        child: Text(
+                          m.label,
+                          style: _fieldStyle.copyWith(fontSize: 13),
+                        ),
                       ),
                   ],
                   onChanged: _p.isSaving
@@ -258,7 +267,7 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
             const Text(
               'Only these weeks of the month',
               style: TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 fontSize: 11,
                 color: AppColors.textGrey,
               ),
@@ -298,7 +307,7 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
             child: Text(
               label,
               style: const TextStyle(
-                fontFamily: 'Inter_Medium',
+                fontFamily: FontFamily.poppinsMedium,
                 fontSize: 12,
                 color: Color(0xFF1F2A30),
               ),
@@ -316,8 +325,9 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed:
-                  _p.isSaving ? null : () => Navigator.pop(context, false),
+              onPressed: _p.isSaving
+                  ? null
+                  : () => Navigator.pop(context, false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.appColor,
                 side: const BorderSide(color: AppColors.appColor),
@@ -328,7 +338,10 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
               ),
               child: const Text(
                 'Cancel',
-                style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -338,8 +351,9 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.appColor,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                    AppColors.appColor.withValues(alpha: 0.6),
+                disabledBackgroundColor: AppColors.appColor.withValues(
+                  alpha: 0.6,
+                ),
                 elevation: 0,
                 minimumSize: const Size.fromHeight(46),
                 shape: RoundedRectangleBorder(
@@ -359,7 +373,7 @@ class _WeeklyOffFormDialogState extends State<WeeklyOffFormDialog> {
                   : const Text(
                       'Save',
                       style: TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         fontSize: 14,
                       ),
                     ),

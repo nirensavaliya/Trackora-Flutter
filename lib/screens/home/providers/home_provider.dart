@@ -59,9 +59,8 @@ class HomeProvider extends ChangeNotifier {
 
   bool get showPunchCard => isUser || isHr;
 
-  int get pendingLeaveCount => recentLeaves
-      .where((l) => l.status == LeaveRequestStatus.pending)
-      .length;
+  int get pendingLeaveCount =>
+      recentLeaves.where((l) => l.status == LeaveRequestStatus.pending).length;
 
   int get leaveLeftTotal {
     var total = 0;
@@ -116,12 +115,27 @@ class HomeProvider extends ChangeNotifier {
 
   String get todayDate {
     const days = [
-      'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-      'Friday', 'Saturday', 'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
     ];
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     final now = DateTime.now();
     return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
@@ -130,10 +144,7 @@ class HomeProvider extends ChangeNotifier {
   Map<String, String>? _authHeaders() {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   HomeProvider() {
@@ -394,8 +405,9 @@ class HomeProvider extends ChangeNotifier {
       final body = response.data;
       debugPrint('HOME EMPLOYEES: $body');
       if (body is Map) {
-        final parsed =
-            EmployeeResponse.fromJson(Map<String, dynamic>.from(body));
+        final parsed = EmployeeResponse.fromJson(
+          Map<String, dynamic>.from(body),
+        );
         employees = parsed.data ?? [];
         notifyListeners();
       }

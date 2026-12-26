@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/reference_model.dart';
 import 'package:trackora/screens/Setting/Provider/reference_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class ReferencesView extends StatefulWidget {
   const ReferencesView({super.key});
@@ -71,10 +71,16 @@ class _ReferencesViewState extends State<ReferencesView> {
     _filled = true;
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   void _toast(String message, {bool error = false}) {
     Fluttertoast.showToast(
@@ -133,8 +139,11 @@ class _ReferencesViewState extends State<ReferencesView> {
                     onPressed: _load,
                     child: Text(
                       'Try again',
-                      style: _text(14,
-                          weight: FontWeight.w700, color: AppColors.appColor),
+                      style: _text(
+                        14,
+                        weight: FontWeight.w700,
+                        color: AppColors.appColor,
+                      ),
                     ),
                   ),
                 ],
@@ -164,8 +173,7 @@ class _ReferencesViewState extends State<ReferencesView> {
                 ),
               ],
             ),
-          if (provider.isLoading || provider.isSaving)
-            const AppLoaderOverlay(),
+          if (provider.isLoading || provider.isSaving) const AppLoaderOverlay(),
         ],
       ),
     );
@@ -211,8 +219,11 @@ class _ReferencesViewState extends State<ReferencesView> {
                   ),
                   child: Text(
                     'Save',
-                    style: _text(15,
-                        weight: FontWeight.w800, color: Colors.white),
+                    style: _text(
+                      15,
+                      weight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -271,23 +282,34 @@ class _ReferencesViewState extends State<ReferencesView> {
             provider: provider,
           ),
           _field('Name', 'Enter name', controllers.name, provider),
-          _field('Mobile', 'Enter mobile number', controllers.mobile, provider,
-              keyboard: TextInputType.phone),
-          _field('Address', 'Enter address', controllers.address, provider,
-              keyboard: TextInputType.multiline, lines: 3),
+          _field(
+            'Mobile',
+            'Enter mobile number',
+            controllers.mobile,
+            provider,
+            keyboard: TextInputType.phone,
+          ),
+          _field(
+            'Address',
+            'Enter address',
+            controllers.address,
+            provider,
+            keyboard: TextInputType.multiline,
+            lines: 3,
+          ),
         ],
       ),
     );
   }
 
   Widget _field(
-      String label,
-      String hint,
-      TextEditingController controller,
-      ReferenceProvider provider, {
-        TextInputType? keyboard,
-        int lines = 1,
-      }) {
+    String label,
+    String hint,
+    TextEditingController controller,
+    ReferenceProvider provider, {
+    TextInputType? keyboard,
+    int lines = 1,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(

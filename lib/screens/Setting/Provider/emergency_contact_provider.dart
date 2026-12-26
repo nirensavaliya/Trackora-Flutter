@@ -18,10 +18,7 @@ class EmergencyContactProvider extends ChangeNotifier {
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   String _message(dynamic body, String fallback) {
@@ -117,10 +114,7 @@ class EmergencyContactProvider extends ChangeNotifier {
     try {
       final response = await ApiService().patchRequest(
         ApiConstants.emergencyContact,
-        data: {
-          'primary': primary.toJson(),
-          'secondary': secondary.toJson(),
-        },
+        data: {'primary': primary.toJson(), 'secondary': secondary.toJson()},
         headers: headers,
       );
       debugPrint('EMERGENCY SAVE STATUS: ${response.statusCode}');

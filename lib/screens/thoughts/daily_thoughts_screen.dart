@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 
 import '../../core/widgets/workforce_app_bar.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class ThoughtItem {
   const ThoughtItem({
@@ -91,7 +92,7 @@ class _DailyThoughtsScreenState extends State<DailyThoughtsScreen> {
               decoration: InputDecoration(
                 hintText: 'Search thought...',
                 hintStyle: const TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   color: AppColors.textGrey,
                   fontSize: 14,
                 ),
@@ -123,7 +124,9 @@ class _DailyThoughtsScreenState extends State<DailyThoughtsScreen> {
                   item: list[index],
                   onDelete: () {
                     setState(() {
-                      _thoughts.removeWhere((thought) => thought.id == list[index].id);
+                      _thoughts.removeWhere(
+                        (thought) => thought.id == list[index].id,
+                      );
                     });
                   },
                 );
@@ -159,7 +162,7 @@ class _ThoughtCard extends StatelessWidget {
             child: Text(
               '\u201C',
               style: TextStyle(
-                fontFamily: 'Inter_Bold',
+                fontFamily: FontFamily.poppinsBold,
                 fontSize: 72,
                 height: 1,
                 color: Color(0xFFE4EEEC),
@@ -185,7 +188,7 @@ class _ThoughtCard extends StatelessWidget {
                         Text(
                           item.text,
                           style: const TextStyle(
-                            fontFamily: 'Inter_Bold',
+                            fontFamily: FontFamily.poppinsBold,
                             color: Color(0xFF1E293B),
                             fontSize: 16,
                             height: 1.35,
@@ -200,7 +203,7 @@ class _ThoughtCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontFamily: 'Inter_Regular',
+                                  fontFamily: FontFamily.poppinsRegular,
                                   color: Color(0xFF94A3B8),
                                   fontSize: 12,
                                 ),
@@ -209,7 +212,9 @@ class _ThoughtCard extends StatelessWidget {
                             const SizedBox(width: 8),
                             Container(
                               height: 32,
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: const Color(0xFFE8FBF3),
@@ -230,7 +235,7 @@ class _ThoughtCard extends StatelessWidget {
                                   Text(
                                     item.active ? 'Active' : 'Inactive',
                                     style: const TextStyle(
-                                      fontFamily: 'Inter_Bold',
+                                      fontFamily: FontFamily.poppinsBold,
                                       color: Color(0xFF157A4A),
                                       fontSize: 12,
                                     ),
@@ -247,7 +252,9 @@ class _ThoughtCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                                 child: Container(
                                   height: 32,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
@@ -267,7 +274,7 @@ class _ThoughtCard extends StatelessWidget {
                                       Text(
                                         'Delete',
                                         style: TextStyle(
-                                          fontFamily: 'Inter_Bold',
+                                          fontFamily: FontFamily.poppinsBold,
                                           color: Color(0xFF334155),
                                           fontSize: 12,
                                         ),

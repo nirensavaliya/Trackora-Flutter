@@ -7,49 +7,50 @@ import 'package:trackora/core/widgets/app_loader.dart';
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/company_holiday_model.dart';
 import '../providers/company_holiday_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 const _fieldStyle = TextStyle(
-  fontFamily: 'Inter_Medium',
+  fontFamily: FontFamily.poppinsMedium,
   fontSize: 14,
   color: Color(0xFF1F2A30),
 );
 
 InputDecoration _fieldDecoration() => InputDecoration(
-      isDense: true,
-      filled: true,
-      fillColor: const Color(0xFFF5F8F7),
-      hintStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 13,
-        color: AppColors.textGrey,
-      ),
-      errorStyle: const TextStyle(
-        fontFamily: 'Inter_Regular',
-        fontSize: 12,
-        color: AppColors.danger,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.appColor),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-    );
+  isDense: true,
+  filled: true,
+  fillColor: const Color(0xFFF5F8F7),
+  hintStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 13,
+    color: AppColors.textGrey,
+  ),
+  errorStyle: const TextStyle(
+    fontFamily: FontFamily.poppinsRegular,
+    fontSize: 12,
+    color: AppColors.danger,
+  ),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Color(0xFFE2E8E6)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.appColor),
+  ),
+  errorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+);
 
 class CompanyHolidayView extends StatefulWidget {
   const CompanyHolidayView({super.key});
@@ -85,10 +86,8 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => HolidayFormDialog(
-        provider: provider,
-        isEdit: holiday != null,
-      ),
+      builder: (_) =>
+          HolidayFormDialog(provider: provider, isEdit: holiday != null),
     );
     if (saved == true) {
       _toast(holiday == null ? 'Holiday added' : 'Holiday updated');
@@ -105,7 +104,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
         title: const Text(
           'Delete holiday?',
           style: TextStyle(
-            fontFamily: 'Inter_Bold',
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 17,
             color: Color(0xFF1F2A30),
           ),
@@ -113,7 +112,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
         content: Text(
           '"${holiday.name}" (${holiday.date}) will be deleted.',
           style: const TextStyle(
-            fontFamily: 'Inter_Regular',
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 14,
             color: Color(0xFF1F2A30),
           ),
@@ -124,7 +123,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
             child: const Text(
               'Cancel',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.textGrey,
               ),
             ),
@@ -134,7 +133,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
             child: const Text(
               'Delete',
               style: TextStyle(
-                fontFamily: 'Inter_SemiBold',
+                fontFamily: FontFamily.poppinsSemiBold,
                 color: AppColors.danger,
               ),
             ),
@@ -158,9 +157,9 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
   }
 
   OutlineInputBorder _searchBorder(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: color),
-      );
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: color),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +181,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'Add holiday',
-          style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
         ),
       ),
       body: Stack(
@@ -205,7 +204,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
                           provider.error!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Inter_Medium',
+                            fontFamily: FontFamily.poppinsMedium,
                             fontSize: 13,
                             color: AppColors.danger,
                           ),
@@ -215,7 +214,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
                           child: const Text(
                             'Retry',
                             style: TextStyle(
-                              fontFamily: 'Inter_SemiBold',
+                              fontFamily: FontFamily.poppinsSemiBold,
                               color: AppColors.appColor,
                             ),
                           ),
@@ -227,7 +226,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
                             'No holidays found',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontFamily: 'Inter_Medium',
+                              fontFamily: FontFamily.poppinsMedium,
                               fontSize: 14,
                               color: AppColors.textGrey,
                             ),
@@ -253,9 +252,10 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
 
   Widget _filters(CompanyHolidayProvider provider) {
     final now = DateTime.now().year;
-    final years = {for (var y = now - 3; y <= now + 3; y++) y, provider.year}
-        .toList()
-      ..sort();
+    final years = {
+      for (var y = now - 3; y <= now + 3; y++) y,
+      provider.year,
+    }.toList()..sort();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(15, 15, 15, 8),
@@ -269,7 +269,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
             decoration: InputDecoration(
               hintText: 'Search holidays',
               hintStyle: const TextStyle(
-                fontFamily: 'Inter_Regular',
+                fontFamily: FontFamily.poppinsRegular,
                 fontSize: 14,
                 color: AppColors.textGrey,
               ),
@@ -357,7 +357,7 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
             'Optional holidays count only for employees who pick them '
             '(the yearly limit is in the Company tab).',
             style: TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 11,
               color: AppColors.textGrey,
             ),
@@ -368,16 +368,14 @@ class _CompanyHolidayViewState extends State<CompanyHolidayView> {
   }
 
   Widget _box(Widget dropdown) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: AppColors.textGrey.withValues(alpha: 0.20),
-          ),
-        ),
-        child: DropdownButtonHideUnderline(child: dropdown),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.textGrey.withValues(alpha: 0.20)),
+    ),
+    child: DropdownButtonHideUnderline(child: dropdown),
+  );
 }
 
 class _HolidayCard extends StatelessWidget {
@@ -399,8 +397,9 @@ class _HolidayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final date = DateTime.tryParse(holiday.date);
-    final color =
-        holiday.isOptional ? Colors.orange.shade800 : AppColors.appColor;
+    final color = holiday.isOptional
+        ? Colors.orange.shade800
+        : AppColors.appColor;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -424,7 +423,7 @@ class _HolidayCard extends StatelessWidget {
                 Text(
                   date == null ? '-' : '${date.day}',
                   style: TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 17,
                     color: color,
                   ),
@@ -432,7 +431,7 @@ class _HolidayCard extends StatelessWidget {
                 Text(
                   date == null ? '' : _months[date.month - 1],
                   style: TextStyle(
-                    fontFamily: 'Inter_Medium',
+                    fontFamily: FontFamily.poppinsMedium,
                     fontSize: 11,
                     color: color,
                   ),
@@ -448,7 +447,7 @@ class _HolidayCard extends StatelessWidget {
                 Text(
                   holiday.name,
                   style: const TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 14,
                     color: Color(0xFF1F2A30),
                   ),
@@ -458,7 +457,7 @@ class _HolidayCard extends StatelessWidget {
                       ? 'All branches'
                       : holiday.branchName ?? 'Branch',
                   style: const TextStyle(
-                    fontFamily: 'Inter_Regular',
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 12,
                     color: AppColors.textGrey,
                   ),
@@ -466,7 +465,7 @@ class _HolidayCard extends StatelessWidget {
                 Text(
                   holiday.isOptional ? 'Optional' : 'Fixed',
                   style: TextStyle(
-                    fontFamily: 'Inter_SemiBold',
+                    fontFamily: FontFamily.poppinsSemiBold,
                     fontSize: 11,
                     color: color,
                   ),
@@ -549,7 +548,10 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
         canPop: !_p.isSaving,
         child: Dialog(
           backgroundColor: Colors.white,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 24,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -565,7 +567,7 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
                       child: Text(
                         widget.isEdit ? 'Edit holiday' : 'Add holiday',
                         style: const TextStyle(
-                          fontFamily: 'Inter_Bold',
+                          fontFamily: FontFamily.poppinsBold,
                           fontSize: 18,
                           color: AppColors.appColor,
                         ),
@@ -615,9 +617,13 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
             child: Text(
               date == null ? 'Select date' : _p.apiDate(date),
               style: TextStyle(
-                fontFamily: date == null ? 'Inter_Regular' : 'Inter_Medium',
+                fontFamily: date == null
+                    ? FontFamily.poppinsRegular
+                    : FontFamily.poppinsMedium,
                 fontSize: 14,
-                color: date == null ? AppColors.textGrey : const Color(0xFF1F2A30),
+                color: date == null
+                    ? AppColors.textGrey
+                    : const Color(0xFF1F2A30),
               ),
             ),
           ),
@@ -629,7 +635,9 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
           readOnly: _p.isSaving,
           style: _fieldStyle,
           textCapitalization: TextCapitalization.words,
-          decoration: _fieldDecoration().copyWith(hintText: 'Enter holiday name'),
+          decoration: _fieldDecoration().copyWith(
+            hintText: 'Enter holiday name',
+          ),
           validator: (v) =>
               (v ?? '').trim().isEmpty ? 'Name is required' : null,
         ),
@@ -680,7 +688,7 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
           title: const Text(
             'Optional (employees pick it)',
             style: TextStyle(
-              fontFamily: 'Inter_Medium',
+              fontFamily: FontFamily.poppinsMedium,
               fontSize: 13,
               color: Color(0xFF1F2A30),
             ),
@@ -692,8 +700,9 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
           children: [
             Expanded(
               child: OutlinedButton(
-                onPressed:
-                    _p.isSaving ? null : () => Navigator.pop(context, false),
+                onPressed: _p.isSaving
+                    ? null
+                    : () => Navigator.pop(context, false),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.appColor,
                   side: const BorderSide(color: AppColors.appColor),
@@ -704,7 +713,10 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
                 ),
                 child: const Text(
                   'Cancel',
-                  style: TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 14),
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsSemiBold,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ),
@@ -714,8 +726,9 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.appColor,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      AppColors.appColor.withValues(alpha: 0.6),
+                  disabledBackgroundColor: AppColors.appColor.withValues(
+                    alpha: 0.6,
+                  ),
                   elevation: 0,
                   minimumSize: const Size.fromHeight(46),
                   shape: RoundedRectangleBorder(
@@ -735,7 +748,7 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
                     : const Text(
                         'Save',
                         style: TextStyle(
-                          fontFamily: 'Inter_SemiBold',
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 14,
                         ),
                       ),
@@ -748,14 +761,14 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
   }
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontFamily: 'Inter_SemiBold',
-            fontSize: 12,
-            color: Color(0xFF1F2A30),
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 5),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontFamily: FontFamily.poppinsSemiBold,
+        fontSize: 12,
+        color: Color(0xFF1F2A30),
+      ),
+    ),
+  );
 }

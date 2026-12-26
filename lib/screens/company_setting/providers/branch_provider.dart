@@ -10,9 +10,9 @@ import 'package:trackora/data/models/company_settings_model.dart';
 
 class BranchProvider extends ChangeNotifier {
   Map<String, String> get _headers => {
-        'Authorization':
-            'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
-      };
+    'Authorization':
+        'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
+  };
 
   static const int pageSize = 20;
   static const LatLng fallbackOffice = LatLng(21.1702, 72.8311);
@@ -110,7 +110,9 @@ class BranchProvider extends ChangeNotifier {
     );
     final body = response.data;
     final code = response.statusCode ?? 0;
-    if (code < 200 || code >= 300 || (body is Map && body['success'] == false)) {
+    if (code < 200 ||
+        code >= 300 ||
+        (body is Map && body['success'] == false)) {
       throw _ApiException(_serverMessage(body) ?? 'Something went wrong');
     }
     final data = body is Map ? body['data'] : null;
@@ -136,8 +138,7 @@ class BranchProvider extends ChangeNotifier {
 
   bool get hasPin => lat != null && lng != null;
 
-  LatLng get mapTarget =>
-      hasPin ? LatLng(lat!, lng!) : fallbackOffice;
+  LatLng get mapTarget => hasPin ? LatLng(lat!, lng!) : fallbackOffice;
 
   double? get radiusMeters {
     final value = double.tryParse(radiusController.text.trim());
@@ -295,7 +296,9 @@ class BranchProvider extends ChangeNotifier {
   Map<String, dynamic> _check(dynamic response) {
     final int code = response.statusCode ?? 0;
     final body = response.data;
-    if (code < 200 || code >= 300 || (body is Map && body['success'] == false)) {
+    if (code < 200 ||
+        code >= 300 ||
+        (body is Map && body['success'] == false)) {
       throw _ApiException(_serverMessage(body) ?? 'Something went wrong');
     }
     return body is Map ? Map<String, dynamic>.from(body) : {};
@@ -304,7 +307,8 @@ class BranchProvider extends ChangeNotifier {
   String? _serverMessage(dynamic body) {
     if (body is! Map) return null;
     final error = body['error'];
-    final message = body['message'] ?? (error is Map ? error['message'] : error);
+    final message =
+        body['message'] ?? (error is Map ? error['message'] : error);
     return message?.toString();
   }
 

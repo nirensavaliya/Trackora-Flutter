@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trackora/core/constants/app_colors.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class AppDialogShell extends StatelessWidget {
   const AppDialogShell({
@@ -37,8 +38,8 @@ class AppDialogShell extends StatelessWidget {
                       Expanded(
                         child: Text(
                           title,
-                          style: const TextStyle(
-                            fontFamily: 'Inter_Bold',
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsBold,
                             color: AppColors.appColor,
                             fontSize: 18,
                           ),
@@ -82,8 +83,8 @@ class AppDialogLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        fontFamily: 'Inter_Medium',
+      style: TextStyle(
+        fontFamily: FontFamily.poppinsMedium,
         color: AppColors.textDark,
         fontSize: 13,
       ),
@@ -144,9 +145,7 @@ class AppDialogActions extends StatelessWidget {
       children: [
         Expanded(
           child: OutlinedButton(
-            onPressed: busy
-                ? null
-                : (onCancel ?? () => Navigator.pop(context)),
+            onPressed: busy ? null : (onCancel ?? () => Navigator.pop(context)),
             style: OutlinedButton.styleFrom(
               foregroundColor: primaryColor,
               side: BorderSide(color: primaryColor),
@@ -157,7 +156,7 @@ class AppDialogActions extends StatelessWidget {
             ),
             child: Text(
               cancelLabel,
-              style: const TextStyle(fontFamily: 'Inter_SemiBold'),
+              style: TextStyle(fontFamily: FontFamily.poppinsSemiBold),
             ),
           ),
         ),
@@ -189,8 +188,11 @@ class AppDialogActions extends StatelessWidget {
                   )
                 : Text(
                     primaryLabel,
-                    style: const TextStyle(fontFamily: 'Inter_SemiBold',  fontSize: 14,
-                      height: 1.2,),
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
+                      fontSize: 14,
+                      height: 1.2,
+                    ),
                   ),
           ),
         ),
@@ -219,8 +221,8 @@ Future<bool?> showAppConfirmDialog({
           children: [
             Text(
               message,
-              style: const TextStyle(
-                fontFamily: 'Inter_Regular',
+              style: TextStyle(
+                fontFamily: FontFamily.poppinsRegular,
                 color: AppColors.textDark,
                 fontSize: 14,
               ),

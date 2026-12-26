@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/screens/attendance/attendance_screen.dart';
 import 'package:trackora/screens/thoughts/daily_thoughts_screen.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -22,7 +23,7 @@ class MoreScreen extends StatelessWidget {
               const Text(
                 'More',
                 style: TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   color: AppColors.appColor,
                   fontSize: 26,
                 ),
@@ -49,9 +50,7 @@ class MoreScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const AttendanceScreen(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const AttendanceScreen()),
                   );
                 },
               ),
@@ -105,7 +104,7 @@ class _MoreTile extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontFamily: 'Inter_SemiBold',
+                        fontFamily: FontFamily.poppinsSemiBold,
                         color: AppColors.textDark,
                         fontSize: 16,
                       ),
@@ -114,7 +113,7 @@ class _MoreTile extends StatelessWidget {
                     Text(
                       subtitle,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Regular',
+                        fontFamily: FontFamily.poppinsRegular,
                         color: AppColors.textGrey,
                         fontSize: 13,
                       ),

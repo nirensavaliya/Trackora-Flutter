@@ -8,6 +8,7 @@ import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/common_textfild.dart';
 import '../../core/widgets/app_loader.dart';
 import 'Provider/DealsProvider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class DealsScreen extends StatefulWidget {
   const DealsScreen({super.key});
@@ -75,7 +76,7 @@ class _DealsScreenState extends State<DealsScreen> {
                           provider.errorMessage!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Inter_Medium',
+                            fontFamily: FontFamily.poppinsMedium,
                             fontSize: 14,
                             color: Color(0xff64748B),
                           ),
@@ -94,7 +95,7 @@ class _DealsScreenState extends State<DealsScreen> {
                   child: Text(
                     'No deals found',
                     style: TextStyle(
-                      fontFamily: 'Inter_Medium',
+                      fontFamily: FontFamily.poppinsMedium,
                       fontSize: 14,
                       color: Color(0xff94A3B8),
                     ),
@@ -138,7 +139,7 @@ class _DealsScreenState extends State<DealsScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontFamily: 'Inter_Bold',
+                                      fontFamily: FontFamily.poppinsBold,
                                       fontSize: 14,
                                       color: Color(0xff202828),
                                     ),
@@ -159,7 +160,7 @@ class _DealsScreenState extends State<DealsScreen> {
                                   child: Text(
                                     deal.stage.replaceAll('_', ' '),
                                     style: TextStyle(
-                                      fontFamily: 'Inter_Medium',
+                                      fontFamily: FontFamily.poppinsMedium,
                                       fontSize: 10,
                                       color: AppColors.appColor,
                                     ),
@@ -192,7 +193,7 @@ class _DealsScreenState extends State<DealsScreen> {
                                   child: Text(
                                     deal.value.toString(),
                                     style: const TextStyle(
-                                      fontFamily: 'Inter_Bold',
+                                      fontFamily: FontFamily.poppinsBold,
                                       fontSize: 17,
                                       color: Color(0xff202828),
                                     ),
@@ -275,7 +276,7 @@ class _DealsScreenState extends State<DealsScreen> {
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        fontFamily: 'Inter_Regular',
+                                        fontFamily: FontFamily.poppinsRegular,
                                         fontSize: 12,
                                         height: 1.4,
                                         color: Color(0xff788580),
@@ -409,7 +410,7 @@ class _DealsScreenState extends State<DealsScreen> {
                                 child: Text(
                                   stage.replaceAll('_', ' '),
                                   style: const TextStyle(
-                                    fontFamily: 'Inter_Medium',
+                                    fontFamily: FontFamily.poppinsMedium,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -442,7 +443,7 @@ class _DealsScreenState extends State<DealsScreen> {
                                 child: Text(
                                   contact.name.toString(),
                                   style: const TextStyle(
-                                    fontFamily: 'Inter_Medium',
+                                    fontFamily: FontFamily.poppinsMedium,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -465,7 +466,7 @@ class _DealsScreenState extends State<DealsScreen> {
                                 child: Text(
                                   user.name.toString(),
                                   style: const TextStyle(
-                                    fontFamily: 'Inter_Medium',
+                                    fontFamily: FontFamily.poppinsMedium,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -569,7 +570,7 @@ class _DealsScreenState extends State<DealsScreen> {
           title: const Text(
             'Delete Deal?',
             style: TextStyle(
-              fontFamily: 'Inter_Bold',
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 17,
               color: Color(0xff202828),
             ),
@@ -577,7 +578,7 @@ class _DealsScreenState extends State<DealsScreen> {
           content: const Text(
             'Are you sure you want to delete this deal? This action cannot be undone.',
             style: TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 13,
               height: 1.5,
               color: Color(0xff64748B),
@@ -591,7 +592,7 @@ class _DealsScreenState extends State<DealsScreen> {
               child: const Text(
                 'Cancel',
                 style: TextStyle(
-                  fontFamily: 'Inter_Medium',
+                  fontFamily: FontFamily.poppinsMedium,
                   color: Color(0xff64748B),
                 ),
               ),
@@ -620,7 +621,7 @@ class _DealsScreenState extends State<DealsScreen> {
               child: const Text(
                 'Delete',
                 style: TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   color: Color(0xffEF4444),
                 ),
               ),
@@ -655,7 +656,7 @@ class _DealsScreenState extends State<DealsScreen> {
               Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   color: AppColors.textDark,
                   fontSize: 14,
                 ),
@@ -664,7 +665,7 @@ class _DealsScreenState extends State<DealsScreen> {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   color: AppColors.textGrey,
                   fontSize: 11,
                 ),
@@ -711,7 +712,7 @@ class _LeadDropdown<T> extends StatelessWidget {
           hint: Text(
             hintText,
             style: const TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 14,
               color: Color(0xff202828),
             ),

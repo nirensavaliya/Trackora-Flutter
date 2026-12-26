@@ -43,7 +43,8 @@ class SettingProvider extends ChangeNotifier {
     final permission = await requestCameraPermission();
 
     if (permission == CameraPermissionResult.permanentlyDenied) {
-      errorMessage = 'Camera permission permanently denied. Please enable it from settings.';
+      errorMessage =
+          'Camera permission permanently denied. Please enable it from settings.';
       notifyListeners();
       await openAppSettings();
       return;
@@ -127,12 +128,15 @@ class SettingProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await ApiService()
-          .getRequest(ApiConstants.myProfile, headers: _headers);
+      final response = await ApiService().getRequest(
+        ApiConstants.myProfile,
+        headers: _headers,
+      );
 
       if (response.statusCode == 200) {
         profile = BasicDetailsModel.fromJson(
-            Map<String, dynamic>.from(response.data['data']));
+          Map<String, dynamic>.from(response.data['data']),
+        );
         titleController.text = profile!.title ?? '';
         firstNameController.text = profile!.firstName ?? '';
         middleNameController.text = profile!.middleName ?? '';
@@ -144,7 +148,8 @@ class SettingProvider extends ChangeNotifier {
         mobileController.text = profile!.mobileNo ?? '';
         alternateMobileController.text = profile!.alternateMobileNo ?? '';
         punchCodeController.text = profile!.punchCode ?? '';
-        noticePeriodController.text = profile!.noticePeriodDays?.toString() ?? '';
+        noticePeriodController.text =
+            profile!.noticePeriodDays?.toString() ?? '';
         confirmationDateController.text = profile!.confirmationDate ?? '';
         designationController.text = profile!.designationName ?? '';
         reportingManagerController.text = profile!.reportingManagerName ?? '';
@@ -179,11 +184,11 @@ class SettingProvider extends ChangeNotifier {
     // Send only what the person changed.
     final body = <String, dynamic>{};
     void addIfChanged(
-        String apiName,
-        TextEditingController controller,
-        String? oldValue, {
-          bool keepEmpty = false,
-        }) {
+      String apiName,
+      TextEditingController controller,
+      String? oldValue, {
+      bool keepEmpty = false,
+    }) {
       final text = controller.text.trim();
       if (text == (oldValue ?? '').trim()) return;
       body[apiName] = text.isEmpty && !keepEmpty ? null : text;
@@ -191,18 +196,43 @@ class SettingProvider extends ChangeNotifier {
 
     addIfChanged('title', titleController, profile!.title);
     addIfChanged('first_name', firstNameController, profile!.firstName);
-    addIfChanged('middle_name', middleNameController, profile!.middleName, keepEmpty: true);
+    addIfChanged(
+      'middle_name',
+      middleNameController,
+      profile!.middleName,
+      keepEmpty: true,
+    );
     addIfChanged('last_name', lastNameController, profile!.lastName);
     addIfChanged('nick_name', nickNameController, profile!.nickName);
-    addIfChanged('gen_employee_full_name', fullNameController, profile!.genEmployeeFullName);
+    addIfChanged(
+      'gen_employee_full_name',
+      fullNameController,
+      profile!.genEmployeeFullName,
+    );
     addIfChanged('date_of_birth', dobController, profile!.dateOfBirth);
     addIfChanged('email', emailController, profile!.email);
     addIfChanged('mobile_no', mobileController, profile!.mobileNo);
-    addIfChanged('alternate_mobile_no', alternateMobileController, profile!.alternateMobileNo);
+    addIfChanged(
+      'alternate_mobile_no',
+      alternateMobileController,
+      profile!.alternateMobileNo,
+    );
     addIfChanged('punch_code', punchCodeController, profile!.punchCode);
-    addIfChanged('confirmation_date', confirmationDateController, profile!.confirmationDate);
-    addIfChanged('designation_name', designationController, profile!.designationName);
-    addIfChanged('reporting_manager_name', reportingManagerController, profile!.reportingManagerName);
+    addIfChanged(
+      'confirmation_date',
+      confirmationDateController,
+      profile!.confirmationDate,
+    );
+    addIfChanged(
+      'designation_name',
+      designationController,
+      profile!.designationName,
+    );
+    addIfChanged(
+      'reporting_manager_name',
+      reportingManagerController,
+      profile!.reportingManagerName,
+    );
     addIfChanged('work_type_name', workTypeController, profile!.workTypeName);
 
     final noticeDays = int.tryParse(noticePeriodController.text.trim());
@@ -263,8 +293,10 @@ class SettingProvider extends ChangeNotifier {
       isLoading = true;
       notifyListeners();
 
-      final response = await ApiService()
-          .getRequest(ApiConstants.tenants, headers: _headers);
+      final response = await ApiService().getRequest(
+        ApiConstants.tenants,
+        headers: _headers,
+      );
 
       if (response.statusCode == 200) {
         companyResponse = CompanyResponse.fromJson(response.data);
@@ -274,8 +306,7 @@ class SettingProvider extends ChangeNotifier {
           clientCodeController.text = data.clientCode ?? '';
           officeLatitudeController.text = data.officeLat?.toString() ?? '';
           officeLongitudeController.text = data.officeLng?.toString() ?? '';
-          geoFenceController.text =
-              data.geoFenceRadiusMeters?.toString() ?? '';
+          geoFenceController.text = data.geoFenceRadiusMeters?.toString() ?? '';
           lateAfterController.text = data.lateAfterMinutes?.toString() ?? '';
         }
       } else {
@@ -302,7 +333,7 @@ class SettingProvider extends ChangeNotifier {
         'officeLng': double.tryParse(officeLongitudeController.text.trim()),
         'geoFenceRadiusMeters': int.tryParse(geoFenceController.text.trim()),
         'lateAfterMinutes':
-        int.tryParse(lateAfterController.text.trim()) ?? 600,
+            int.tryParse(lateAfterController.text.trim()) ?? 600,
       };
       final response = await ApiService().patchRequest(
         ApiConstants.tenants,

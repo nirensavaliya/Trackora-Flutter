@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/address_model.dart';
 import 'package:trackora/screens/Setting/Provider/address_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class AddressView extends StatefulWidget {
   const AddressView({super.key});
@@ -85,10 +85,16 @@ class _AddressViewState extends State<AddressView> {
       ..email = _permanentEmail.text;
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   void _toast(String message, {bool error = false}) {
     Fluttertoast.showToast(
@@ -169,8 +175,7 @@ class _AddressViewState extends State<AddressView> {
               ),
             ],
           ),
-          if (provider.isLoading || provider.isSaving)
-            const AppLoaderOverlay(),
+          if (provider.isLoading || provider.isSaving) const AppLoaderOverlay(),
         ],
       ),
     );
@@ -216,8 +221,11 @@ class _AddressViewState extends State<AddressView> {
                   ),
                   child: Text(
                     'Save both addresses',
-                    style: _text(15,
-                        weight: FontWeight.w800, color: Colors.white),
+                    style: _text(
+                      15,
+                      weight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -266,8 +274,7 @@ class _AddressViewState extends State<AddressView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: _text(16, weight: FontWeight.w800)),
-                    Text(subtitle,
-                        style: _text(12, color: AppColors.muted)),
+                    Text(subtitle, style: _text(12, color: AppColors.muted)),
                   ],
                 ),
               ),
@@ -275,12 +282,28 @@ class _AddressViewState extends State<AddressView> {
           ),
           const Divider(height: 28, color: AppColors.border),
           _field('Full name', 'Enter full name', name, provider),
-          _field('Mobile number', 'Enter mobile number', mobile, provider,
-              keyboard: TextInputType.phone),
-          _field('Email', 'name@example.com', email, provider,
-              keyboard: TextInputType.emailAddress),
-          _field('Address', 'House no., street, area', address, provider,
-              keyboard: TextInputType.multiline, lines: 3),
+          _field(
+            'Mobile number',
+            'Enter mobile number',
+            mobile,
+            provider,
+            keyboard: TextInputType.phone,
+          ),
+          _field(
+            'Email',
+            'name@example.com',
+            email,
+            provider,
+            keyboard: TextInputType.emailAddress,
+          ),
+          _field(
+            'Address',
+            'House no., street, area',
+            address,
+            provider,
+            keyboard: TextInputType.multiline,
+            lines: 3,
+          ),
           _dropdown(
             label: 'Country',
             hint: 'Select country',
@@ -302,10 +325,10 @@ class _AddressViewState extends State<AddressView> {
             onChanged: block.countryId.isEmpty
                 ? null
                 : (value) {
-              if (value != null) {
-                provider.changeState(value, present: present);
-              }
-            },
+                    if (value != null) {
+                      provider.changeState(value, present: present);
+                    }
+                  },
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,24 +337,28 @@ class _AddressViewState extends State<AddressView> {
                 flex: 3,
                 child: _dropdown(
                   label: 'City',
-                  hint:
-                  block.stateId.isEmpty ? 'State first' : 'Select city',
+                  hint: block.stateId.isEmpty ? 'State first' : 'Select city',
                   value: block.cityId,
                   options: cities,
                   onChanged: block.stateId.isEmpty
                       ? null
                       : (value) {
-                    if (value != null) {
-                      provider.changeCity(value, present: present);
-                    }
-                  },
+                          if (value != null) {
+                            provider.changeCity(value, present: present);
+                          }
+                        },
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 flex: 2,
-                child: _field('PIN code', 'PIN code', pin, provider,
-                    keyboard: TextInputType.number),
+                child: _field(
+                  'PIN code',
+                  'PIN code',
+                  pin,
+                  provider,
+                  keyboard: TextInputType.number,
+                ),
               ),
             ],
           ),
@@ -341,13 +368,13 @@ class _AddressViewState extends State<AddressView> {
   }
 
   Widget _field(
-      String label,
-      String hint,
-      TextEditingController controller,
-      AddressProvider provider, {
-        TextInputType? keyboard,
-        int lines = 1,
-      }) {
+    String label,
+    String hint,
+    TextEditingController controller,
+    AddressProvider provider, {
+    TextInputType? keyboard,
+    int lines = 1,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -376,8 +403,7 @@ class _AddressViewState extends State<AddressView> {
     required List<LocationOption> options,
     required ValueChanged<String?>? onChanged,
   }) {
-    final selected =
-    options.any((option) => option.id == value) ? value : null;
+    final selected = options.any((option) => option.id == value) ? value : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(

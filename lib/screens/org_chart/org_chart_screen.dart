@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/org_chart_model.dart';
 import 'package:trackora/screens/org_chart/providers/org_chart_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class OrgChartScreen extends StatefulWidget {
   /// Login employee ki id, us card par "You" dikhega
@@ -44,10 +44,16 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
     super.dispose();
   }
 
-  TextStyle _text(double size,
-      {FontWeight weight = FontWeight.w500,
-        Color color = AppColors.title}) =>
-      GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = AppColors.title,
+  }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -81,23 +87,27 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
                   child: count == 0
                       ? _emptyState(provider)
                       : ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    itemCount: count,
-                    itemBuilder: (_, index) {
-                      if (searching) {
-                        final result = results[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _card(provider, result.key,
-                              manager: result.value, searching: true),
-                        );
-                      }
-                      return _treeRow(provider, rows[index]);
-                    },
-                  ),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                          itemCount: count,
+                          itemBuilder: (_, index) {
+                            if (searching) {
+                              final result = results[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _card(
+                                  provider,
+                                  result.key,
+                                  manager: result.value,
+                                  searching: true,
+                                ),
+                              );
+                            }
+                            return _treeRow(provider, rows[index]);
+                          },
+                        ),
                 ),
               ),
             ],
@@ -113,15 +123,17 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
       child: OutlinedButton.icon(
         onPressed: onTap,
         icon: Icon(icon, size: 17),
-        label: Text(label,
-            style: _text(12,
-                weight: FontWeight.w800, color: AppColors.appColor)),
+        label: Text(
+          label,
+          style: _text(12, weight: FontWeight.w800, color: AppColors.appColor),
+        ),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.appColor,
           backgroundColor: Colors.white,
           side: BorderSide(color: AppColors.border),
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12)),
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );
@@ -147,12 +159,12 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
               suffixIcon: provider.query.isEmpty
                   ? null
                   : IconButton(
-                icon: const Icon(Icons.close_rounded, size: 18),
-                onPressed: () {
-                  _searchController.clear();
-                  provider.search('');
-                },
-              ),
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        provider.search('');
+                      },
+                    ),
               isDense: true,
               filled: true,
               fillColor: Colors.white,
@@ -170,11 +182,17 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                action(Icons.unfold_more_rounded, 'Expand all',
-                    provider.expandAll),
+                action(
+                  Icons.unfold_more_rounded,
+                  'Expand all',
+                  provider.expandAll,
+                ),
                 const SizedBox(width: 10),
-                action(Icons.unfold_less_rounded, 'Collapse all',
-                    provider.collapseAll),
+                action(
+                  Icons.unfold_less_rounded,
+                  'Collapse all',
+                  provider.collapseAll,
+                ),
               ],
             ),
           ],
@@ -195,10 +213,7 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
             style: _text(13, color: AppColors.muted),
           ),
           if (provider.errorMessage != null)
-            TextButton(
-              onPressed: provider.load,
-              child: const Text('Retry'),
-            ),
+            TextButton(onPressed: provider.load, child: const Text('Retry')),
         ],
       ],
     );
@@ -218,8 +233,12 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
     );
   }
 
-  Widget _card(OrgChartProvider provider, OrgNode node,
-      {String? manager, bool searching = false}) {
+  Widget _card(
+    OrgChartProvider provider,
+    OrgNode node, {
+    String? manager,
+    bool searching = false,
+  }) {
     final isMe = node.id == widget.currentUserId;
     final canToggle = !searching && node.children.isNotEmpty;
     final expanded = provider.isExpanded(node.id);
@@ -246,48 +265,63 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
                     Row(
                       children: [
                         Flexible(
-                          child: Text(node.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _text(13, weight: FontWeight.w800)),
+                          child: Text(
+                            node.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _text(13, weight: FontWeight.w800),
+                          ),
                         ),
                         if (isMe) ...[
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 1),
+                              horizontal: 7,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.appColor,
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Text('You',
-                                style: _text(9,
-                                    weight: FontWeight.w800,
-                                    color: Colors.white)),
+                            child: Text(
+                              'You',
+                              style: _text(
+                                9,
+                                weight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ],
                       ],
                     ),
                     if (node.subtitle.isNotEmpty)
-                      Text(node.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _text(11, color: AppColors.muted)),
+                      Text(
+                        node.subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _text(11, color: AppColors.muted),
+                      ),
                     Text(
-                      [node.branch, node.employeeCode]
-                          .where((e) => e != null && e.isNotEmpty)
-                          .join(' · '),
+                      [
+                        node.branch,
+                        node.employeeCode,
+                      ].where((e) => e != null && e.isNotEmpty).join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: _text(10, color: AppColors.muted),
                     ),
                     if (manager != null)
-                      Text('Reports to $manager',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _text(10,
-                              weight: FontWeight.w700,
-                              color: AppColors.appColor)),
+                      Text(
+                        'Reports to $manager',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _text(
+                          10,
+                          weight: FontWeight.w700,
+                          color: AppColors.appColor,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -302,13 +336,20 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.group_outlined,
-                          size: 14, color: AppColors.appColor),
+                      Icon(
+                        Icons.group_outlined,
+                        size: 14,
+                        color: AppColors.appColor,
+                      ),
                       const SizedBox(width: 3),
-                      Text('${node.totalReports}',
-                          style: _text(11,
-                              weight: FontWeight.w800,
-                              color: AppColors.appColor)),
+                      Text(
+                        '${node.totalReports}',
+                        style: _text(
+                          11,
+                          weight: FontWeight.w800,
+                          color: AppColors.appColor,
+                        ),
+                      ),
                       Icon(
                         expanded
                             ? Icons.keyboard_arrow_up_rounded
@@ -328,13 +369,14 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
   }
 
   Widget _avatar(OrgNode node) {
-    final color =
-    _avatarColors[node.name.length % _avatarColors.length];
+    final color = _avatarColors[node.name.length % _avatarColors.length];
     final fallback = Container(
       color: color.withValues(alpha: 0.12),
       alignment: Alignment.center,
-      child: Text(node.initials,
-          style: _text(13, weight: FontWeight.w800, color: color)),
+      child: Text(
+        node.initials,
+        style: _text(13, weight: FontWeight.w800, color: color),
+      ),
     );
     final url = node.avatar;
 
@@ -345,8 +387,11 @@ class _OrgChartScreenState extends State<OrgChartScreen> {
         height: 40,
         child: url == null || url.isEmpty
             ? fallback
-            : Image.network(url,
-            fit: BoxFit.cover, errorBuilder: (_, __, ___) => fallback),
+            : Image.network(
+                url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => fallback,
+              ),
       ),
     );
   }
@@ -376,9 +421,15 @@ class _TreeLinePainter extends CustomPainter {
       final isOwn = i == guides.length - 1;
       if (isOwn) {
         canvas.drawLine(
-            Offset(x, 0), Offset(x, guides[i] ? size.height : elbow), paint);
+          Offset(x, 0),
+          Offset(x, guides[i] ? size.height : elbow),
+          paint,
+        );
         canvas.drawLine(
-            Offset(x, elbow), Offset((i + 1) * indent, elbow), paint);
+          Offset(x, elbow),
+          Offset((i + 1) * indent, elbow),
+          paint,
+        );
       } else if (guides[i]) {
         canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
       }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/app/routes.dart';
 import 'package:trackora/core/constants/app_colors.dart';
@@ -8,6 +7,7 @@ import 'package:trackora/core/widgets/app_loader.dart';
 
 import '../../../core/constants/app_images.dart';
 import '../providers/login_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -52,7 +52,7 @@ class LoginScreen extends StatelessWidget {
                             child: Text(
                               'or continue with',
                               style: TextStyle(
-                                fontFamily: 'Inter_Regular',
+                                fontFamily: FontFamily.interRegular,
                                 color: AppColors.textGrey,
                                 fontSize: 13,
                               ),
@@ -83,7 +83,7 @@ class LoginScreen extends StatelessWidget {
                               Text(
                                 'Sign in with Google',
                                 style: TextStyle(
-                                  fontFamily: 'Inter_SemiBold',
+                                  fontFamily: FontFamily.interSemiBold,
                                   fontSize: 15,
                                 ),
                               ),
@@ -127,7 +127,8 @@ class LoginScreen extends StatelessWidget {
           children: [
             Text(
               'Sign in',
-              style: GoogleFonts.manrope(
+              style: TextStyle(
+                fontFamily: FontFamily.poppinsBold,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: const Color(0xFF111827),
@@ -182,8 +183,8 @@ class LoginScreen extends StatelessWidget {
                 onPressed: login.isLoading
                     ? null
                     : () {
-                  Navigator.pushNamed(context, AppRoutes.forgotPassword);
-                },
+                        Navigator.pushNamed(context, AppRoutes.forgotPassword);
+                      },
                 style: TextButton.styleFrom(
                   foregroundColor: _teal,
                   padding: EdgeInsets.zero,
@@ -192,7 +193,8 @@ class LoginScreen extends StatelessWidget {
                 ),
                 child: Text(
                   'Forgot Password?',
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: _teal,
@@ -218,7 +220,8 @@ class LoginScreen extends StatelessWidget {
       children: [
         Text(
           'New company? ',
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 13,
             color: const Color(0xff6B7280),
           ),
@@ -229,7 +232,8 @@ class LoginScreen extends StatelessWidget {
           },
           child: Text(
             'Create an account',
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 13,
               fontWeight: FontWeight.w800,
               color: const Color(0xff1B6B63),
@@ -298,7 +302,8 @@ class _Header extends StatelessWidget {
                     const SizedBox(width: 12),
                     Text(
                       'TRACKORA',
-                      style: GoogleFonts.cinzel(
+                      style: TextStyle(
+                        fontFamily: FontFamily.cinzelDecorativeBold,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -309,7 +314,8 @@ class _Header extends StatelessWidget {
                 const SizedBox(height: 30),
                 Text(
                   'Welcome back',
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.6,
@@ -319,7 +325,8 @@ class _Header extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Sign in to continue to Trackora',
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 13,
                     color: Colors.white.withValues(alpha: 0.8),
                   ),
@@ -372,7 +379,8 @@ class _LoginButton extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: GoogleFonts.manrope(
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                   color: Colors.white,
@@ -395,10 +403,7 @@ class _LoginButton extends StatelessWidget {
 }
 
 class _RoleSelector extends StatelessWidget {
-  const _RoleSelector({
-    required this.selected,
-    required this.onSelected,
-  });
+  const _RoleSelector({required this.selected, required this.onSelected});
 
   final LoginRole selected;
   final ValueChanged<LoginRole> onSelected;
@@ -431,16 +436,16 @@ class _RoleSelector extends StatelessWidget {
             icon: Icons.groups_outlined,
             selected: selected == LoginRole.admin,
             onTap: () => onSelected(LoginRole.admin),
-            showDividerAfter: selected != LoginRole.admin &&
-                selected != LoginRole.hr,
+            showDividerAfter:
+                selected != LoginRole.admin && selected != LoginRole.hr,
           ),
           _RoleChip(
             label: 'HR',
             icon: Icons.groups_outlined,
             selected: selected == LoginRole.hr,
             onTap: () => onSelected(LoginRole.hr),
-            showDividerAfter: selected != LoginRole.hr &&
-                selected != LoginRole.user,
+            showDividerAfter:
+                selected != LoginRole.hr && selected != LoginRole.user,
           ),
           _RoleChip(
             label: 'User',
@@ -493,13 +498,13 @@ class _RoleChip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 boxShadow: selected
                     ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    offset: const Offset(0, 1),
-                    blurRadius: 2,
-                    spreadRadius: 0,
-                  ),
-                ]
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          offset: const Offset(0, 1),
+                          blurRadius: 2,
+                          spreadRadius: 0,
+                        ),
+                      ]
                     : null,
               ),
               alignment: Alignment.center,
@@ -517,10 +522,14 @@ class _RoleChip extends StatelessWidget {
                     child: Text(
                       label,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.interFor(
+                          selected ? FontWeight.w700 : FontWeight.w600,
+                        ),
                         fontSize: 12,
-                        fontWeight:
-                        selected ? FontWeight.w700 : FontWeight.w600,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
                         color: selected ? Colors.white : _unselectedFg,
                       ),
                     ),
@@ -533,10 +542,7 @@ class _RoleChip extends StatelessWidget {
                 right: 0,
                 top: 6,
                 bottom: 6,
-                child: Container(
-                  width: 1,
-                  color: const Color(0xFFE5E7EB),
-                ),
+                child: Container(width: 1, color: const Color(0xFFE5E7EB)),
               ),
           ],
         ),
@@ -573,7 +579,8 @@ class _LabeledField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 12,
             fontWeight: FontWeight.w800,
             color: Color(0xff374151),
@@ -587,14 +594,16 @@ class _LabeledField extends StatelessWidget {
           validator: validator,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           cursorColor: AppColors.appColor,
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 14,
             fontWeight: FontWeight.w400,
             color: Color(0xff1F2937),
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: GoogleFonts.manrope(
+            hintStyle: TextStyle(
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 13,
               fontWeight: FontWeight.w400,
               color: const Color(0xff9CA3AF),
@@ -613,7 +622,10 @@ class _LabeledField extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.appColor, width: 1.6),
+              borderSide: const BorderSide(
+                color: AppColors.appColor,
+                width: 1.6,
+              ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -621,7 +633,10 @@ class _LabeledField extends StatelessWidget {
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFD32F2F), width: 1.6),
+              borderSide: const BorderSide(
+                color: Color(0xFFD32F2F),
+                width: 1.6,
+              ),
             ),
           ),
         ),
@@ -629,4 +644,3 @@ class _LabeledField extends StatelessWidget {
     );
   }
 }
-

@@ -20,13 +20,21 @@ class EmployeeProvider extends ChangeNotifier {
 
   TextEditingController pfPercentController = TextEditingController(text: '12');
 
-  TextEditingController taxPercentController = TextEditingController(text: '10');
+  TextEditingController taxPercentController = TextEditingController(
+    text: '10',
+  );
 
-  TextEditingController employeeTaxAmountController = TextEditingController(text: '200');
+  TextEditingController employeeTaxAmountController = TextEditingController(
+    text: '200',
+  );
 
-  TextEditingController overtimeRateController = TextEditingController(text: '150');
+  TextEditingController overtimeRateController = TextEditingController(
+    text: '150',
+  );
 
-  TextEditingController bonusAmountController = TextEditingController(text: '2000');
+  TextEditingController bonusAmountController = TextEditingController(
+    text: '2000',
+  );
   bool obscurePassword = true;
   bool pfEnabled = false;
   bool taxEnabled = false;
@@ -44,39 +52,30 @@ class EmployeeProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await Future.wait([
-        getEmployees(),
-        getDepartment(),
-      ]);
+      await Future.wait([getEmployees(), getDepartment()]);
     } finally {
       isLoading = false;
       notifyListeners();
     }
   }
+
   Future<void> getEmployees() async {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.employees,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
-      debugPrint(
-        'EMPLOYEES STATUS = ${response.statusCode}',
-      );
+      debugPrint('EMPLOYEES STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'EMPLOYEES RESPONSE = ${response.data}',
-      );
+      debugPrint('EMPLOYEES RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        employeeResponse =
-            EmployeeResponse.fromJson(response.data);
+        employeeResponse = EmployeeResponse.fromJson(response.data);
 
         debugPrint(
           'EMPLOYEE COUNT = '
-              '${employeeResponse?.data?.length ?? 0}',
+          '${employeeResponse?.data?.length ?? 0}',
         );
       } else {
         employeeResponse = null;
@@ -108,49 +107,33 @@ class EmployeeProvider extends ChangeNotifier {
         'email': emailController.text.trim(),
         'password': passwordController.text,
         'role': selectedRole,
-        'employeeCode':
-        employeeCodeController.text.trim(),
+        'employeeCode': employeeCodeController.text.trim(),
 
         'departmentId': selectedDepartmentId,
 
         'joinDate': _formatDate(selectedDate),
 
-        'monthlySalary':
-        double.tryParse(salaryController.text) ?? 0,
+        'monthlySalary': double.tryParse(salaryController.text) ?? 0,
 
         'pfEnabled': pfEnabled,
-        'pfPercent':
-        double.tryParse(pfPercentController.text) ?? 0,
+        'pfPercent': double.tryParse(pfPercentController.text) ?? 0,
 
         'taxEnabled': taxEnabled,
-        'taxPercent':
-        double.tryParse(taxPercentController.text) ?? 0,
+        'taxPercent': double.tryParse(taxPercentController.text) ?? 0,
 
         'employeeTaxEnabled': employeeTaxEnabled,
         'employeeTaxAmount':
-        double.tryParse(
-          employeeTaxAmountController.text,
-        ) ??
-            0,
+            double.tryParse(employeeTaxAmountController.text) ?? 0,
 
         'overtimeEnabled': overtimeEnabled,
         'overtimeRatePerHour':
-        double.tryParse(
-          overtimeRateController.text,
-        ) ??
-            0,
+            double.tryParse(overtimeRateController.text) ?? 0,
 
         'bonusEnabled': bonusEnabled,
-        'bonusAmount':
-        double.tryParse(
-          bonusAmountController.text,
-        ) ??
-            0,
+        'bonusAmount': double.tryParse(bonusAmountController.text) ?? 0,
       };
 
-      debugPrint(
-        'CREATE EMPLOYEE BODY = $body',
-      );
+      debugPrint('CREATE EMPLOYEE BODY = $body');
 
       final response = await ApiService().postRequest(
         ApiConstants.employees,
@@ -164,12 +147,12 @@ class EmployeeProvider extends ChangeNotifier {
 
       debugPrint(
         'CREATE EMPLOYEE STATUS = '
-            '${response.statusCode}',
+        '${response.statusCode}',
       );
 
       debugPrint(
         'CREATE EMPLOYEE RESPONSE = '
-            '${response.data}',
+        '${response.data}',
       );
 
       if (response.statusCode == 201) {
@@ -182,15 +165,11 @@ class EmployeeProvider extends ChangeNotifier {
         return true;
       }
 
-      errorMessage =
-          response.data?['message'] ??
-              'Failed to create employee';
+      errorMessage = response.data?['message'] ?? 'Failed to create employee';
 
       return false;
     } catch (e) {
-      debugPrint(
-        'CREATE EMPLOYEE ERROR = $e',
-      );
+      debugPrint('CREATE EMPLOYEE ERROR = $e');
 
       errorMessage = e.toString();
 
@@ -205,16 +184,17 @@ class EmployeeProvider extends ChangeNotifier {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.department,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
       debugPrint('DEPARTMENT STATUS = ${response.statusCode}');
       debugPrint('DEPARTMENT RESPONSE = ${response.data}');
       if (response.statusCode == 200) {
         departmentResponse = DepartmentResponse.fromJson(response.data);
-        debugPrint('DEPARTMENT COUNT = ''${departmentResponse?.data?.length ?? 0}');
+        debugPrint(
+          'DEPARTMENT COUNT = '
+          '${departmentResponse?.data?.length ?? 0}',
+        );
       } else {
         departmentResponse = null;
       }
@@ -263,23 +243,23 @@ class EmployeeProvider extends ChangeNotifier {
         'taxEnabled': taxEnabled,
         'taxPercent': double.tryParse(taxPercentController.text) ?? 0,
         'employeeTaxEnabled': employeeTaxEnabled,
-        'employeeTaxAmount': double.tryParse(employeeTaxAmountController.text,) ?? 0,
+        'employeeTaxAmount':
+            double.tryParse(employeeTaxAmountController.text) ?? 0,
         'overtimeEnabled': overtimeEnabled,
-        'overtimeRatePerHour': double.tryParse(overtimeRateController.text,) ?? 0,
+        'overtimeRatePerHour':
+            double.tryParse(overtimeRateController.text) ?? 0,
         'bonusEnabled': bonusEnabled,
-        'bonusAmount': double.tryParse(bonusAmountController.text,) ?? 0,
+        'bonusAmount': double.tryParse(bonusAmountController.text) ?? 0,
       };
       debugPrint('UPDATE EMPLOYEE ID = $employeeId');
       debugPrint('UPDATE EMPLOYEE BODY = $body');
       final response = await ApiService().patchRequest(
         '${ApiConstants.employees}/$employeeId',
         data: body,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
-      debugPrint('UPDATE EMPLOYEE STATUS = ${response.statusCode}',);
-      debugPrint('UPDATE EMPLOYEE RESPONSE = ${response.data}',);
+      debugPrint('UPDATE EMPLOYEE STATUS = ${response.statusCode}');
+      debugPrint('UPDATE EMPLOYEE RESPONSE = ${response.data}');
       if (response.statusCode == 200) {
         errorMessage = null;
         clearForm();
@@ -314,13 +294,9 @@ class EmployeeProvider extends ChangeNotifier {
         },
       );
 
-      debugPrint(
-        'DEACTIVATE EMPLOYEE STATUS = ${response.statusCode}',
-      );
+      debugPrint('DEACTIVATE EMPLOYEE STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'DEACTIVATE EMPLOYEE RESPONSE = ${response.data}',
-      );
+      debugPrint('DEACTIVATE EMPLOYEE RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
         errorMessage = null;
@@ -332,14 +308,11 @@ class EmployeeProvider extends ChangeNotifier {
       }
 
       errorMessage =
-          response.data?['message'] ??
-              'Failed to deactivate employee';
+          response.data?['message'] ?? 'Failed to deactivate employee';
 
       return false;
     } catch (e) {
-      debugPrint(
-        'DEACTIVATE EMPLOYEE ERROR = $e',
-      );
+      debugPrint('DEACTIVATE EMPLOYEE ERROR = $e');
 
       errorMessage = e.toString();
 
@@ -349,6 +322,7 @@ class EmployeeProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   void fillEmployeeData(Employee employee) {
     final user = employee.user;
 
@@ -356,49 +330,37 @@ class EmployeeProvider extends ChangeNotifier {
     emailController.text = user?.email ?? '';
     passwordController.clear();
 
-    employeeCodeController.text =
-        employee.employeeCode ?? '';
+    employeeCodeController.text = employee.employeeCode ?? '';
 
-    salaryController.text =
-        (employee.monthlySalary ?? 0).toString();
+    salaryController.text = (employee.monthlySalary ?? 0).toString();
 
     selectedRole = user?.role ?? 'USER';
 
-    selectedDepartmentId =
-        employee.departmentId ?? '';
+    selectedDepartmentId = employee.departmentId ?? '';
 
-    selectedDepartmentName =
-        employee.department?.name ?? 'None';
+    selectedDepartmentName = employee.department?.name ?? 'None';
 
-    pfEnabled =
-        employee.pfEnabled ?? false;
+    pfEnabled = employee.pfEnabled ?? false;
 
-    taxEnabled =
-        employee.taxEnabled ?? false;
+    taxEnabled = employee.taxEnabled ?? false;
 
-    employeeTaxEnabled =
-        employee.employeeTaxEnabled ?? false;
+    employeeTaxEnabled = employee.employeeTaxEnabled ?? false;
 
-    overtimeEnabled =
-        employee.overtimeEnabled ?? false;
+    overtimeEnabled = employee.overtimeEnabled ?? false;
 
-    bonusEnabled =
-        employee.bonusEnabled ?? false;
+    bonusEnabled = employee.bonusEnabled ?? false;
 
-    pfPercentController.text =
-        (employee.pfPercent ?? 12).toString();
+    pfPercentController.text = (employee.pfPercent ?? 12).toString();
 
-    taxPercentController.text =
-        (employee.taxPercent ?? 10).toString();
+    taxPercentController.text = (employee.taxPercent ?? 10).toString();
 
-    employeeTaxAmountController.text =
-        (employee.employeeTaxAmount ?? 200).toString();
+    employeeTaxAmountController.text = (employee.employeeTaxAmount ?? 200)
+        .toString();
 
-    overtimeRateController.text =
-        (employee.overtimeRatePerHour ?? 150).toString();
+    overtimeRateController.text = (employee.overtimeRatePerHour ?? 150)
+        .toString();
 
-    bonusAmountController.text =
-        (employee.bonusAmount ?? 2000).toString();
+    bonusAmountController.text = (employee.bonusAmount ?? 2000).toString();
 
     if (employee.joinDate != null) {
       selectedDate = employee.joinDate!;
@@ -429,10 +391,7 @@ class EmployeeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setDepartment({
-    required String id,
-    required String name,
-  }) {
+  void setDepartment({required String id, required String name}) {
     selectedDepartmentId = id;
     selectedDepartmentName = name;
     notifyListeners();

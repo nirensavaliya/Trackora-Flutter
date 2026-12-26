@@ -35,10 +35,7 @@ class MyTeamProvider extends ChangeNotifier {
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
     if (token == null || token.isEmpty) return null;
-    return {
-      'Authorization': 'Bearer $token',
-      'accept': 'application/json',
-    };
+    return {'Authorization': 'Bearer $token', 'accept': 'application/json'};
   }
 
   String get today {
@@ -55,15 +52,15 @@ class MyTeamProvider extends ChangeNotifier {
   bool get hasMore => _paged.length < total;
 
   /// search / filter lage to poori team me dhundo
-  bool get isFiltering =>
-      query.trim().isNotEmpty || filter != TeamFilter.all;
+  bool get isFiltering => query.trim().isNotEmpty || filter != TeamFilter.all;
 
   List<MyTeamMember> get members {
     if (!isFiltering) return _paged;
     final text = query.trim().toLowerCase();
     final source = summaryReady ? _all : _paged;
     return source.where((m) {
-      final matches = text.isEmpty ||
+      final matches =
+          text.isEmpty ||
           '${m.name} ${m.employeeCode}'.toLowerCase().contains(text);
       return matches && _matchesFilter(m);
     }).toList();

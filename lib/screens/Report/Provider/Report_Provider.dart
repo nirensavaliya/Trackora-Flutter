@@ -57,8 +57,7 @@ class ReportProvider extends ChangeNotifier {
 
         if (employeeResponse?.data != null &&
             employeeResponse!.data!.isNotEmpty) {
-          selectedEmployeeId =
-              employeeResponse!.data!.first.id;
+          selectedEmployeeId = employeeResponse!.data!.first.id;
         }
       }
 
@@ -66,9 +65,7 @@ class ReportProvider extends ChangeNotifier {
     } catch (e) {
       errorMessage = e.toString();
 
-      debugPrint(
-        'REPORT INITIALIZE ERROR = $e',
-      );
+      debugPrint('REPORT INITIALIZE ERROR = $e');
     } finally {
       isLoading = false;
       notifyListeners();
@@ -81,57 +78,38 @@ class ReportProvider extends ChangeNotifier {
 
       final response = await ApiService().getRequest(
         ApiConstants.getEmployees,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
-      debugPrint(
-        'EMPLOYEE API STATUS = ${response.statusCode}',
-      );
+      debugPrint('EMPLOYEE API STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'EMPLOYEE API RESPONSE = ${response.data}',
-      );
+      debugPrint('EMPLOYEE API RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        employeeResponse = EmployeeResponse.fromJson(
-          response.data,
-        );
+        employeeResponse = EmployeeResponse.fromJson(response.data);
 
-        debugPrint(
-          'TOTAL EMPLOYEES = ${employeeResponse?.data?.length}',
-        );
+        debugPrint('TOTAL EMPLOYEES = ${employeeResponse?.data?.length}');
       } else {
-        errorMessage =
-            response.statusMessage ?? 'Unable to get employees';
+        errorMessage = response.statusMessage ?? 'Unable to get employees';
       }
     } catch (e) {
       errorMessage = e.toString();
 
-      debugPrint(
-        'GET EMPLOYEE ERROR = $e',
-      );
+      debugPrint('GET EMPLOYEE ERROR = $e');
     }
 
     notifyListeners();
   }
 
-
-  Future<void> selectEmployeeAndLoadReport(
-      String employeeId,
-      ) async {
+  Future<void> selectEmployeeAndLoadReport(String employeeId) async {
     selectedEmployeeId = employeeId;
 
-    debugPrint(
-      'SELECTED EMPLOYEE ID = $selectedEmployeeId',
-    );
+    debugPrint('SELECTED EMPLOYEE ID = $selectedEmployeeId');
 
     notifyListeners();
 
     await getReport();
   }
-
 
   Future<void> selectYear(int year) async {
     selectedYear = year;
@@ -166,66 +144,45 @@ class ReportProvider extends ChangeNotifier {
           'employeeId=${Uri.encodeComponent(selectedEmployeeId!)}',
         );
       }
-      queryParams.add(
-        'year=$selectedYear',
-      );
-      queryParams.add(
-        'month=$selectedMonth',
-      );
+      queryParams.add('year=$selectedYear');
+      queryParams.add('month=$selectedMonth');
 
       if (queryParams.isNotEmpty) {
         url = '$url?${queryParams.join('&')}';
       }
 
-      debugPrint(
-        'SALARY REPORT URL = $url',
-      );
+      debugPrint('SALARY REPORT URL = $url');
 
       final response = await ApiService().getRequest(
         url,
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       );
 
-      debugPrint(
-        'SALARY REPORT STATUS = ${response.statusCode}',
-      );
+      debugPrint('SALARY REPORT STATUS = ${response.statusCode}');
 
-      debugPrint(
-        'SALARY REPORT RESPONSE = ${response.data}',
-      );
+      debugPrint('SALARY REPORT RESPONSE = ${response.data}');
 
       if (response.statusCode == 200) {
-        salaryResponse = SalaryResponse.fromJson(
-          response.data,
-        );
+        salaryResponse = SalaryResponse.fromJson(response.data);
 
-        debugPrint(
-          'SALARY REPORT LOADED SUCCESSFULLY',
-        );
+        debugPrint('SALARY REPORT LOADED SUCCESSFULLY');
       } else {
         salaryResponse = null;
 
         errorMessage =
-            response.statusMessage ??
-                'Unable to fetch earning report';
+            response.statusMessage ?? 'Unable to fetch earning report';
       }
     } catch (e) {
       salaryResponse = null;
 
       errorMessage = e.toString();
 
-      debugPrint(
-        'GET REPORT ERROR = $e',
-      );
+      debugPrint('GET REPORT ERROR = $e');
     } finally {
       isLoading = false;
       notifyListeners();
     }
   }
-
-
 
   void clearSelectedEmployee() {
     selectedEmployeeId = null;

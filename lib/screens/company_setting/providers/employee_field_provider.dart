@@ -9,7 +9,7 @@ import '../../../data/models/employee_field_model.dart';
 class EmployeeFieldProvider extends ChangeNotifier {
   Map<String, String> get _headers => {
     'Authorization':
-    'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
+        'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
   };
 
   // TEXT, NUMBER confirmed; baaki backend se match karein
@@ -35,13 +35,17 @@ class EmployeeFieldProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final data = _data(await ApiService().getRequest(
-        '${ApiConstants.customFields}?entity=EMPLOYEE&all=1',
-        headers: _headers,
-      ));
+      final data = _data(
+        await ApiService().getRequest(
+          '${ApiConstants.customFields}?entity=EMPLOYEE&all=1',
+          headers: _headers,
+        ),
+      );
       items = (data as List)
-          .map((e) =>
-          CustomFieldModel.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) =>
+                CustomFieldModel.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList();
     } catch (e) {
       error = _message(e);
@@ -104,18 +108,27 @@ class EmployeeFieldProvider extends ChangeNotifier {
           .toList();
     }
 
-    return _submit(() => current == null
-        ? ApiService().postRequest(ApiConstants.customFields,
-        data: body, headers: _headers)
-        : ApiService().patchRequest(
-        '${ApiConstants.customFields}/${current.id}',
-        data: body,
-        headers: _headers));
+    return _submit(
+      () => current == null
+          ? ApiService().postRequest(
+              ApiConstants.customFields,
+              data: body,
+              headers: _headers,
+            )
+          : ApiService().patchRequest(
+              '${ApiConstants.customFields}/${current.id}',
+              data: body,
+              headers: _headers,
+            ),
+    );
   }
 
-  Future<String?> delete(CustomFieldModel f) => _submit(() => ApiService()
-      .deleteRequest('${ApiConstants.customFields}/${f.id}',
-      headers: _headers));
+  Future<String?> delete(CustomFieldModel f) => _submit(
+    () => ApiService().deleteRequest(
+      '${ApiConstants.customFields}/${f.id}',
+      headers: _headers,
+    ),
+  );
 
   Future<String?> _submit(Future<dynamic> Function() request) async {
     if (isSaving) return 'Please wait';
@@ -136,7 +149,9 @@ class EmployeeFieldProvider extends ChangeNotifier {
   dynamic _data(dynamic response) {
     final int code = response.statusCode ?? 0;
     final body = response.data;
-    if (code < 200 || code >= 300 || (body is Map && body['success'] == false)) {
+    if (code < 200 ||
+        code >= 300 ||
+        (body is Map && body['success'] == false)) {
       throw Exception(_serverMessage(body) ?? 'Something went wrong');
     }
     return body is Map ? body['data'] : null;

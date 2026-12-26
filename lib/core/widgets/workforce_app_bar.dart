@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:trackora/core/constants/app_colors.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
   const WorkforceAppBar({
@@ -11,6 +11,8 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actionLabel = '',
     this.showAction = true,
     this.decorated = true,
+    this.onDownload,
+    this.downloading = false,
   });
 
   final String title;
@@ -18,6 +20,8 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String actionLabel;
   final bool showAction;
   final bool decorated;
+  final VoidCallback? onDownload;
+  final bool downloading;
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
@@ -38,8 +42,7 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
       flexibleSpace: decorated ? const _TealAppBarBackground() : null,
       systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-        decorated ? Brightness.light : Brightness.dark,
+        statusBarIconBrightness: decorated ? Brightness.light : Brightness.dark,
         statusBarBrightness: decorated ? Brightness.dark : Brightness.light,
       ),
       leading: Padding(
@@ -54,8 +57,11 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
               child: SizedBox(
                 width: 40,
                 height: 40,
-                child: Icon(Icons.arrow_back_ios_new_rounded,
-                    size: 18, color: foreground),
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 18,
+                  color: foreground,
+                ),
               ),
             ),
           ),
@@ -69,7 +75,8 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 17,
               fontWeight: FontWeight.w800,
               color: foreground,
@@ -78,7 +85,8 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
           const SizedBox(height: 2),
           Text(
             'Trackora Workforce',
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: decorated
@@ -88,46 +96,84 @@ class WorkforceAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: showAction
+      actions: showAction || onDownload != null || downloading
           ? [
-        Center(
-          child: Opacity(
-            opacity: onTap == null ? 0.5 : 1,
-            child: GestureDetector(
-              onTap: onTap,
-              child: Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: decorated ? Colors.white : AppColors.appColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.add_rounded,
-                        size: 18,
-                        color: decorated
-                            ? AppColors.appColor
-                            : Colors.white),
-                    const SizedBox(width: 4),
-                    Text(
-                      actionLabel,
-                      style: GoogleFonts.manrope(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: decorated
-                            ? AppColors.appColor
-                            : Colors.white,
+              if (onDownload != null || downloading)
+                Padding(
+                  padding: EdgeInsets.only(right: showAction ? 8 : 16),
+                  child: Center(
+                    child: Material(
+                      color: foreground.withValues(
+                        alpha: decorated ? 0.16 : 0.06,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: downloading ? null : onDownload,
+                        child: SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: downloading
+                              ? Padding(
+                                  padding: const EdgeInsets.all(10),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: foreground,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.file_download_outlined,
+                                  size: 20,
+                                  color: foreground,
+                                ),
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 16),
-      ]
+              if (showAction) ...[
+                Center(
+                  child: Opacity(
+                    opacity: onTap == null ? 0.5 : 1,
+                    child: GestureDetector(
+                      onTap: onTap,
+                      child: Container(
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: decorated ? Colors.white : AppColors.appColor,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.add_rounded,
+                              size: 18,
+                              color: decorated
+                                  ? AppColors.appColor
+                                  : Colors.white,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              actionLabel,
+                              style: TextStyle(
+                                fontFamily: FontFamily.poppinsBold,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: decorated
+                                    ? AppColors.appColor
+                                    : Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+              ],
+            ]
           : null,
     );
   }

@@ -23,6 +23,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.trackora.app"
@@ -34,8 +40,14 @@ android {
         versionName = flutter.versionName
     }
 
-    androidResources {
-        noCompress += "tflite"
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+            excludes += [
+                    '**/libtensorflowlite_gpu_jni.so',
+                    '**/x86_64/**'
+            ]
+        }
     }
 
     signingConfigs {
@@ -66,4 +78,12 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+configurations.all {
+    exclude group: 'com.google.mlkit', module: 'face-detection'
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'
 }

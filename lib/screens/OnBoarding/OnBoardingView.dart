@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:trackora/app/routes.dart';
 import 'package:trackora/core/constants/app_images.dart';
 import 'package:trackora/core/storage/local_storage.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class OnBoardingView extends StatefulWidget {
   const OnBoardingView({super.key});
@@ -91,7 +91,8 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                       ),
                       child: Text(
                         'Skip',
-                        style: GoogleFonts.nunitoSans(
+                        style: TextStyle(
+                          fontFamily: FontFamily.poppinsSemiBold,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: _teal,
@@ -140,12 +141,8 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
                     child: _isLast
-                        ? Center(
-                            child: _GetStartedButton(onTap: nextPage),
-                          )
-                        : Center(
-                            child: _NextCircleButton(onTap: nextPage),
-                          ),
+                        ? Center(child: _GetStartedButton(onTap: nextPage))
+                        : Center(child: _NextCircleButton(onTap: nextPage)),
                   ),
                 ],
               ),
@@ -195,7 +192,8 @@ class _GetStartedButton extends StatelessWidget {
           children: [
             Text(
               'Get Started',
-              style: GoogleFonts.nunitoSans(
+              style: TextStyle(
+                fontFamily: FontFamily.poppinsBold,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -257,18 +255,14 @@ class _OnBoardingPage extends StatelessWidget {
           const Spacer(flex: 1),
           Expanded(
             flex: 10,
-            child: Center(
-              child: Image.asset(
-                data.image,
-                fit: BoxFit.contain,
-              ),
-            ),
+            child: Center(child: Image.asset(data.image, fit: BoxFit.contain)),
           ),
           const SizedBox(height: 28),
           Text(
             data.title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunitoSans(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 30,
               fontWeight: FontWeight.w800,
               height: 1.25,
@@ -280,7 +274,8 @@ class _OnBoardingPage extends StatelessWidget {
           Text(
             data.description,
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunitoSans(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 15,
               fontWeight: FontWeight.w400,
               height: 1.55,
@@ -312,10 +307,7 @@ class _NextCircleButton extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            CustomPaint(
-              size: const Size(72, 72),
-              painter: _ArcPainter(),
-            ),
+            CustomPaint(size: const Size(72, 72), painter: _ArcPainter()),
             Container(
               width: 56,
               height: 56,

@@ -9,7 +9,7 @@ import '../../../data/models/payroll_componet_model.dart';
 class SalaryComponentProvider extends ChangeNotifier {
   Map<String, String> get _headers => {
     'Authorization':
-    'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
+        'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
   };
 
   static const int pageSize = 20;
@@ -104,11 +104,16 @@ class SalaryComponentProvider extends ChangeNotifier {
       ),
     );
     final list = (data['items'] as List? ?? [])
-        .map((e) => PayRollComponentModel.fromJson(
-      Map<String, dynamic>.from(e as Map),
-    ))
+        .map(
+          (e) => PayRollComponentModel.fromJson(
+            Map<String, dynamic>.from(e as Map),
+          ),
+        )
         .toList();
-    return (items: list, total: (data['total'] as num?)?.toInt() ?? list.length);
+    return (
+      items: list,
+      total: (data['total'] as num?)?.toInt() ?? list.length,
+    );
   }
 
   // ───────────── Add / Edit form ─────────────
@@ -195,15 +200,15 @@ class SalaryComponentProvider extends ChangeNotifier {
 
       final response = editing == null
           ? await ApiService().postRequest(
-        ApiConstants.payrollComponents,
-        data: body,
-        headers: _headers,
-      )
+              ApiConstants.payrollComponents,
+              data: body,
+              headers: _headers,
+            )
           : await ApiService().patchRequest(
-        '${ApiConstants.payrollComponents}/${editing!.id}',
-        data: body,
-        headers: _headers,
-      );
+              '${ApiConstants.payrollComponents}/${editing!.id}',
+              data: body,
+              headers: _headers,
+            );
       _data(response);
       await load(keepPages: true);
       return null;
@@ -218,7 +223,9 @@ class SalaryComponentProvider extends ChangeNotifier {
   Map<String, dynamic> _data(dynamic response) {
     final int code = response.statusCode ?? 0;
     final body = response.data;
-    if (code < 200 || code >= 300 || (body is Map && body['success'] == false)) {
+    if (code < 200 ||
+        code >= 300 ||
+        (body is Map && body['success'] == false)) {
       throw _ApiException(_serverMessage(body) ?? 'Something went wrong');
     }
     final data = body is Map ? body['data'] : null;
@@ -231,7 +238,8 @@ class SalaryComponentProvider extends ChangeNotifier {
   String? _serverMessage(dynamic body) {
     if (body is! Map) return null;
     final error = body['error'];
-    final message = body['message'] ?? (error is Map ? error['message'] : error);
+    final message =
+        body['message'] ?? (error is Map ? error['message'] : error);
     return message?.toString();
   }
 

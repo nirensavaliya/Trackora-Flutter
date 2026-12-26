@@ -61,6 +61,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     return ['My Claims'];
   }
+
   Color get _primary => AppColors.appColor;
   Color get _border => AppColors.border;
 
@@ -69,7 +70,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       SnackBar(
         content: Text(
           message,
-          style: TextStyle(fontFamily: FontFamily.interMedium),
+          style: TextStyle(fontFamily: FontFamily.poppinsMedium),
         ),
         behavior: SnackBarBehavior.floating,
       ),
@@ -83,7 +84,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     FontWeight? weight,
   }) {
     return TextStyle(
-      fontFamily: font ?? FontFamily.interRegular,
+      fontFamily: font ?? FontFamily.poppinsRegular,
       fontSize: size,
       color: color ?? AppColors.textDark,
       fontWeight: weight,
@@ -138,7 +139,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 'Export Excel',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _textStyle(size: 12, font: FontFamily.interSemiBold),
+                style: _textStyle(size: 12, font: FontFamily.poppinsSemiBold),
               ),
       ),
     );
@@ -276,8 +277,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     size: 12,
                     color: selected ? _primary : AppColors.textGrey,
                     font: selected
-                        ? FontFamily.interSemiBold
-                        : FontFamily.interMedium,
+                        ? FontFamily.poppinsSemiBold
+                        : FontFamily.poppinsMedium,
                   ),
                 ),
               ),
@@ -311,7 +312,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   size: 18,
                   color: AppColors.textGrey,
                 ),
-                style: _textStyle(size: 12, font: FontFamily.interMedium),
+                style: _textStyle(size: 12, font: FontFamily.poppinsMedium),
                 items: statuses.map((status) {
                   return DropdownMenuItem(
                     value: status,
@@ -360,7 +361,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   style: _textStyle(
                     size: 12,
                     color: Colors.white,
-                    font: FontFamily.interSemiBold,
+                    font: FontFamily.poppinsSemiBold,
                   ),
                 ),
               ),
@@ -439,7 +440,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 decoration: appDialogFieldDecoration(),
                                 style: _textStyle(
                                   size: 12,
-                                  font: FontFamily.interMedium,
+                                  font: FontFamily.poppinsMedium,
                                 ),
                                 items: activeCategories.map((c) {
                                   return DropdownMenuItem(
@@ -519,7 +520,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                           overflow: TextOverflow.ellipsis,
                                           style: _textStyle(
                                             size: 11,
-                                            font: FontFamily.interMedium,
+                                            font: FontFamily.poppinsMedium,
                                           ),
                                         ),
                                       ),
@@ -571,7 +572,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         style: _textStyle(
                           size: 11,
                           color: AppColors.textGrey,
-                          font: FontFamily.interMedium,
+                          font: FontFamily.poppinsMedium,
                         ),
                       ),
                     ],
@@ -627,7 +628,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         style: _textStyle(
                           size: 12,
                           color: _primary,
-                          font: FontFamily.interSemiBold,
+                          font: FontFamily.poppinsSemiBold,
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
@@ -784,7 +785,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               style: _textStyle(
                 size: 11,
                 color: AppColors.textGrey,
-                font: FontFamily.interMedium,
+                font: FontFamily.poppinsMedium,
               ),
             ),
           ),
@@ -797,7 +798,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               style: _textStyle(
                 size: 11,
                 color: AppColors.textDark,
-                font: FontFamily.interSemiBold,
+                font: FontFamily.poppinsSemiBold,
               ),
             ),
           ),
@@ -841,7 +842,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: _textStyle(
                             size: 13,
-                            font: FontFamily.interSemiBold,
+                            font: FontFamily.poppinsSemiBold,
                           ),
                         ),
                         const SizedBox(height: 5),
@@ -931,7 +932,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             style: _textStyle(
                               size: 11,
                               color: AppColors.textGrey,
-                              font: FontFamily.interMedium,
+                              font: FontFamily.poppinsMedium,
                             ),
                           ),
                         ),
@@ -965,7 +966,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               style: _textStyle(
                                 size: 10,
                                 color: _primary,
-                                font: FontFamily.interSemiBold,
+                                font: FontFamily.poppinsSemiBold,
                               ),
                             ),
                           ),
@@ -1024,7 +1025,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           const SizedBox(height: 13),
           Text(
             'No expenses found',
-            style: _textStyle(size: 14, font: FontFamily.interSemiBold),
+            style: _textStyle(size: 14, font: FontFamily.poppinsSemiBold),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1053,7 +1054,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               style: _textStyle(
                 size: 11,
                 color: AppColors.textGrey,
-                font: FontFamily.interMedium,
+                font: FontFamily.poppinsMedium,
               ),
             ),
           ),
@@ -1066,7 +1067,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               style: _textStyle(
                 size: 11,
                 color: AppColors.textDark,
-                font: FontFamily.interSemiBold,
+                font: FontFamily.poppinsSemiBold,
               ),
             ),
           ),
@@ -1106,7 +1107,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: _textStyle(
                         size: 13,
-                        font: FontFamily.interSemiBold,
+                        font: FontFamily.poppinsSemiBold,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -1186,7 +1187,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         style: _textStyle(
                           size: 11,
                           color: AppColors.textGrey,
-                          font: FontFamily.interMedium,
+                          font: FontFamily.poppinsMedium,
                         ),
                       ),
                     ),
@@ -1218,7 +1219,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           style: _textStyle(
                             size: 10,
                             color: _primary,
-                            font: FontFamily.interSemiBold,
+                            font: FontFamily.poppinsSemiBold,
                           ),
                         ),
                       ),
@@ -1253,7 +1254,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             style: _textStyle(
                               size: 10,
                               color: _primary,
-                              font: FontFamily.interSemiBold,
+                              font: FontFamily.poppinsSemiBold,
                             ),
                           ),
                         ),
@@ -1278,7 +1279,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           style: _textStyle(
             size: 9,
             color: AppColors.textGrey,
-            font: FontFamily.interMedium,
+            font: FontFamily.poppinsMedium,
           ).copyWith(letterSpacing: 0.5),
         ),
         const SizedBox(height: 5),
@@ -1288,7 +1289,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           overflow: TextOverflow.ellipsis,
           style: _textStyle(
             size: isAmount ? 15 : 11,
-            font: FontFamily.interSemiBold,
+            font: FontFamily.poppinsSemiBold,
           ),
         ),
       ],
@@ -1345,7 +1346,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       style: _textStyle(
                         size: 10,
                         color: AppColors.textGrey,
-                        font: FontFamily.interMedium,
+                        font: FontFamily.poppinsMedium,
                       ),
                     ),
                   ),
@@ -1367,7 +1368,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       'Receipts',
                       style: _textStyle(
                         size: 12,
-                        font: FontFamily.interSemiBold,
+                        font: FontFamily.poppinsSemiBold,
                       ),
                     ),
                   ),
@@ -1443,7 +1444,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: _textStyle(
                                 size: 11,
-                                font: FontFamily.interMedium,
+                                font: FontFamily.poppinsMedium,
                               ),
                             ),
                           ),
@@ -1500,7 +1501,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         status.toUpperCase(),
         maxLines: 1,
         style: TextStyle(
-          fontFamily: FontFamily.interBold,
+          fontFamily: FontFamily.poppinsBold,
           fontSize: 9,
           color: foreground,
         ),
@@ -1536,7 +1537,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 style: _textStyle(
                   size: 12,
                   color: Colors.white,
-                  font: FontFamily.interSemiBold,
+                  font: FontFamily.poppinsSemiBold,
                 ),
               ),
             ),
@@ -1613,7 +1614,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             style: _textStyle(
                               size: 9,
                               color: AppColors.textGrey,
-                              font: FontFamily.interMedium,
+                              font: FontFamily.poppinsMedium,
                             ).copyWith(letterSpacing: 0.6),
                           ),
                           Text(
@@ -1622,7 +1623,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: _textStyle(
                               size: 13,
-                              font: FontFamily.interSemiBold,
+                              font: FontFamily.poppinsSemiBold,
                             ),
                           ),
                         ],
@@ -1654,7 +1655,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         style: _textStyle(
                           size: 11,
                           color: _primary,
-                          font: FontFamily.interSemiBold,
+                          font: FontFamily.poppinsSemiBold,
                         ),
                       ),
                     ),
@@ -1820,7 +1821,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             child: Text(
                               'Bill is compulsory',
                               style: TextStyle(
-                                fontFamily: 'Inter_Medium',
+                                fontFamily: FontFamily.poppinsMedium,
                                 fontSize: 13,
                                 color: AppColors.textDark,
                               ),
@@ -1858,7 +1859,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               child: Text(
                                 'Active',
                                 style: TextStyle(
-                                  fontFamily: 'Inter_Medium',
+                                  fontFamily: FontFamily.poppinsMedium,
                                   fontSize: 13,
                                   color: AppColors.textDark,
                                 ),
@@ -1983,7 +1984,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             style: _textStyle(
               size: 9,
               color: AppColors.textGrey,
-              font: FontFamily.interMedium,
+              font: FontFamily.poppinsMedium,
             ).copyWith(letterSpacing: 0.4),
           ),
         ),
@@ -1996,7 +1997,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _textStyle(size: 11, font: FontFamily.interSemiBold),
+                    style: _textStyle(size: 11, font: FontFamily.poppinsSemiBold),
                   )
                 : Container(
                     padding: const EdgeInsets.symmetric(
@@ -2016,7 +2017,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         color: isActive
                             ? const Color(0xFF16834A)
                             : const Color(0xFFBA3030),
-                        font: FontFamily.interSemiBold,
+                        font: FontFamily.poppinsSemiBold,
                       ),
                     ),
                   ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/storage/local_storage.dart';
@@ -11,6 +10,7 @@ import 'package:trackora/data/models/TaskData_Model.dart';
 import 'package:trackora/screens/CRM/Task/Provider/TaskProvider.dart';
 
 import '../../../core/widgets/workforce_app_bar.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 class TaskView extends StatelessWidget {
   const TaskView({super.key});
@@ -259,7 +259,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                 const Text(
                                   'Filter Assignee:',
                                   style: TextStyle(
-                                    fontFamily: 'Inter_Medium',
+                                    fontFamily: FontFamily.poppinsMedium,
                                     fontSize: 13,
                                     color: Color(0xFF64748B),
                                   ),
@@ -299,7 +299,8 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                               (label) => Text(
                                                 label,
                                                 style: const TextStyle(
-                                                  fontFamily: 'Inter_Medium',
+                                                  fontFamily:
+                                                      FontFamily.poppinsMedium,
                                                   fontSize: 13,
                                                   color: Color(0xFF334155),
                                                 ),
@@ -342,7 +343,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                               const Text(
                                 'Filter Bucket:',
                                 style: TextStyle(
-                                  fontFamily: 'Inter_Medium',
+                                  fontFamily: FontFamily.poppinsMedium,
                                   fontSize: 13,
                                   color: Color(0xFF64748B),
                                 ),
@@ -371,7 +372,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                       color: Color(0xFF64748B),
                                     ),
                                     style: const TextStyle(
-                                      fontFamily: 'Inter_Medium',
+                                      fontFamily: FontFamily.poppinsMedium,
                                       fontSize: 13,
                                       color: Color(0xFF334155),
                                     ),
@@ -409,7 +410,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                               const Text(
                                 'ASSIGNED TASKS',
                                 style: TextStyle(
-                                  fontFamily: 'Inter_SemiBold',
+                                  fontFamily: FontFamily.poppinsSemiBold,
                                   fontSize: 11,
                                   letterSpacing: 0.6,
                                   color: Color(0xFF94A3B8),
@@ -428,7 +429,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                 child: Text(
                                   '${filteredTasks.length} TASKS',
                                   style: const TextStyle(
-                                    fontFamily: 'Inter_SemiBold',
+                                    fontFamily: FontFamily.poppinsSemiBold,
                                     fontSize: 10,
                                     letterSpacing: 0.3,
                                     color: Color(0xFF1B9A6C),
@@ -507,7 +508,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                           Text(
                                             'Who has what',
                                             style: TextStyle(
-                                              fontFamily: 'Inter_Bold',
+                                              fontFamily: FontFamily.poppinsBold,
                                               fontSize: 16,
                                               color: Color(0xff202828),
                                             ),
@@ -518,7 +519,8 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                           Text(
                                             'Task distribution by person',
                                             style: TextStyle(
-                                              fontFamily: 'Inter_Regular',
+                                              fontFamily:
+                                                  FontFamily.poppinsRegular,
                                               fontSize: 11,
                                               color: Color(0xff7A8584),
                                             ),
@@ -588,7 +590,8 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                                               .toUpperCase()
                                                         : 'U',
                                                     style: TextStyle(
-                                                      fontFamily: 'Inter_Bold',
+                                                      fontFamily:
+                                                          FontFamily.poppinsBold,
                                                       fontSize: 14,
                                                       color: AppColors.appColor,
                                                     ),
@@ -609,8 +612,8 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       style: const TextStyle(
-                                                        fontFamily:
-                                                            'Inter_SemiBold',
+                                                        fontFamily: FontFamily
+                                                            .poppinsSemiBold,
                                                         fontSize: 14,
                                                         color: Color(
                                                           0xff202828,
@@ -623,8 +626,8 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                                     Text(
                                                       '${personTasks.length} task${personTasks.length == 1 ? '' : 's'} assigned',
                                                       style: const TextStyle(
-                                                        fontFamily:
-                                                            'Inter_Regular',
+                                                        fontFamily: FontFamily
+                                                            .poppinsRegular,
                                                         fontSize: 11,
                                                         color: Color(
                                                           0xff7A8584,
@@ -712,8 +715,8 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       style: const TextStyle(
-                                                        fontFamily:
-                                                            'Inter_Regular',
+                                                        fontFamily: FontFamily
+                                                            .poppinsRegular,
                                                         fontSize: 12,
                                                         height: 1.4,
                                                         color: Color(
@@ -743,7 +746,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                           child: Text(
                             'No tasks found',
                             style: TextStyle(
-                              fontFamily: 'Inter_Medium',
+                              fontFamily: FontFamily.poppinsMedium,
                               fontSize: 14,
                               color: AppColors.textGrey,
                             ),
@@ -852,7 +855,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                       child: Text(
                                         _personInitial(person.name),
                                         style: const TextStyle(
-                                          fontFamily: 'Inter_Bold',
+                                          fontFamily: FontFamily.poppinsBold,
                                           fontSize: 12,
                                           color: AppColors.appColor,
                                         ),
@@ -865,7 +868,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                       '${person.name ?? 'Unknown'} • ${person.role ?? ''}',
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        fontFamily: 'Inter_Medium',
+                                        fontFamily: FontFamily.poppinsMedium,
                                         fontSize: 14,
                                         color: Color(0xff202828),
                                       ),
@@ -934,7 +937,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                   Text(
                                     priority,
                                     style: const TextStyle(
-                                      fontFamily: 'Inter_Medium',
+                                      fontFamily: FontFamily.poppinsMedium,
                                       fontSize: 14,
                                       color: Color(0xff202828),
                                     ),
@@ -961,7 +964,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                               child: Text(
                                 'None',
                                 style: TextStyle(
-                                  fontFamily: 'Inter_Medium',
+                                  fontFamily: FontFamily.poppinsMedium,
                                   fontSize: 14,
                                   color: Color(0xff202828),
                                 ),
@@ -974,7 +977,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
                                   lead.title ?? 'Untitled lead',
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontFamily: 'Inter_Medium',
+                                    fontFamily: FontFamily.poppinsMedium,
                                     fontSize: 14,
                                     color: Color(0xff202828),
                                   ),
@@ -1062,7 +1065,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
               Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   color: AppColors.textDark,
                   fontSize: 14,
                 ),
@@ -1071,7 +1074,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontFamily: 'Inter_Regular',
+                  fontFamily: FontFamily.poppinsRegular,
                   color: AppColors.textGrey,
                   fontSize: 11,
                 ),
@@ -1142,7 +1145,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                       overflow: TextOverflow.ellipsis,
 //
 //                       style: const TextStyle(
-//                         fontFamily: 'Inter_SemiBold',
+//                         fontFamily: FontFamily.interSemiBold,
 //                         color: AppColors.textDark,
 //                         fontSize: 16,
 //                       ),
@@ -1157,7 +1160,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                       overflow: TextOverflow.ellipsis,
 //
 //                       style: const TextStyle(
-//                         fontFamily: 'Inter_Regular',
+//                         fontFamily: FontFamily.interRegular,
 //                         color: AppColors.textGrey,
 //                         fontSize: 12,
 //                       ),
@@ -1190,7 +1193,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                       child: const Text(
 //                         'Deactivated',
 //                         style: TextStyle(
-//                           fontFamily: 'Inter_Bold',
+//                           fontFamily: FontFamily.interBold,
 //                           fontSize: 10,
 //                           color: Colors.red,
 //                         ),
@@ -1242,7 +1245,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                       const Text(
 //                         '—',
 //                         style: TextStyle(
-//                           fontFamily: 'Inter_Regular',
+//                           fontFamily: FontFamily.interRegular,
 //                           color: AppColors.textGrey,
 //                           fontSize: 13,
 //                         ),
@@ -1314,7 +1317,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                   child: const Text(
 //                     'Payroll',
 //                     style: TextStyle(
-//                       fontFamily: 'Inter_SemiBold',
+//                       fontFamily: FontFamily.interSemiBold,
 //                       fontSize: 13,
 //                     ),
 //                   ),
@@ -1347,7 +1350,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                   child: const Text(
 //                     'Deactivate',
 //                     style: TextStyle(
-//                       fontFamily: 'Inter_SemiBold',
+//                       fontFamily: FontFamily.interSemiBold,
 //                       fontSize: 13,
 //                     ),
 //                   ),
@@ -1407,7 +1410,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //           title: const Text(
 //             'Deactivate employee?',
 //             style: TextStyle(
-//               fontFamily: 'Inter_Bold',
+//               fontFamily: FontFamily.interBold,
 //               fontSize: 18,
 //             ),
 //           ),
@@ -1415,7 +1418,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //             'Are you sure you want to deactivate '
 //                 '${employee.user?.name ?? 'this employee'}?',
 //             style: const TextStyle(
-//               fontFamily: 'Inter_Regular',
+//               fontFamily: FontFamily.interRegular,
 //               fontSize: 14,
 //             ),
 //           ),
@@ -1427,7 +1430,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //               child: const Text(
 //                 'Cancel',
 //                 style: TextStyle(
-//                   fontFamily: 'Inter_SemiBold',
+//                   fontFamily: FontFamily.interSemiBold,
 //                 ),
 //               ),
 //             ),
@@ -1446,7 +1449,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //               child: const Text(
 //                 'Deactivate',
 //                 style: TextStyle(
-//                   fontFamily: 'Inter_SemiBold',
+//                   fontFamily: FontFamily.interSemiBold,
 //                 ),
 //               ),
 //             ),
@@ -1545,7 +1548,7 @@ class TaskCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Inter_Bold',
+                        fontFamily: FontFamily.poppinsBold,
                         fontSize: 16,
                         color: Color(0xff0F172A),
                       ),
@@ -1558,7 +1561,7 @@ class TaskCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Inter_Regular',
+                          fontFamily: FontFamily.poppinsRegular,
                           fontSize: 12,
                           color: Color(0xFF94A3B8),
                         ),
@@ -1576,7 +1579,8 @@ class TaskCard extends StatelessWidget {
                 ),
                 child: Text(
                   (task.priority ?? '—').toUpperCase(),
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 10,
                     letterSpacing: 0.3,
                     color: priorityColor(task.priority),
@@ -1667,7 +1671,8 @@ class TaskCard extends StatelessWidget {
                     isDense: true,
                     hint: Text(
                       'Status: ${statusLabel(task.status)}',
-                      style: GoogleFonts.manrope(
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsRegular,
                         fontSize: 12,
                         letterSpacing: 0.4,
                         color: Color(0xff334155),
@@ -1682,7 +1687,8 @@ class TaskCard extends StatelessWidget {
                       return statusList.map((item) {
                         return Text(
                           'Status:   ${statusLabel(item)}',
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsRegular,
                             fontSize: 12,
                             color: Color(0xff334155),
                           ),
@@ -1694,7 +1700,8 @@ class TaskCard extends StatelessWidget {
                         value: item,
                         child: Text(
                           statusLabel(item),
-                          style: GoogleFonts.manrope(
+                          style: TextStyle(
+                            fontFamily: FontFamily.poppinsRegular,
                             fontSize: 12,
                             color: Color(0xff202828),
                           ),
@@ -1770,7 +1777,8 @@ class TaskCard extends StatelessWidget {
                 ),
                 child: Text(
                   'Delete',
-                  style: GoogleFonts.manrope(
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsRegular,
                     fontSize: 12,
                     color: Color(0xFFDC2626),
                   ),
@@ -1818,7 +1826,7 @@ class _TaskDropdown<T> extends StatelessWidget {
           hint: Text(
             hintText,
             style: const TextStyle(
-              fontFamily: 'Inter_Regular',
+              fontFamily: FontFamily.poppinsRegular,
               fontSize: 14,
               color: Color(0xff202828),
             ),
@@ -1866,7 +1874,7 @@ class _TaskDateField extends StatelessWidget {
               child: Text(
                 _formatDate(date),
                 style: const TextStyle(
-                  fontFamily: 'Inter_Medium',
+                  fontFamily: FontFamily.poppinsMedium,
                   fontSize: 14,
                   color: Color(0xff202828),
                 ),
@@ -1900,7 +1908,8 @@ class _TaskMeta extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 10,
             letterSpacing: 0.4,
             color: Color(0xFF94A3B8),
@@ -1911,7 +1920,8 @@ class _TaskMeta extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.manrope(
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsRegular,
             fontSize: 13,
             color: valueColor ?? const Color(0xff1E293B),
           ),
@@ -1956,7 +1966,8 @@ class SummaryCard extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsMedium,
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: Color(0xFF94A3B8),
@@ -1965,7 +1976,8 @@ class SummaryCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value,
-            style: GoogleFonts.manrope(
+            style: TextStyle(
+              fontFamily: FontFamily.poppinsBold,
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: accent,
@@ -2033,7 +2045,7 @@ class SummaryCard extends StatelessWidget {
 //                     overflow: TextOverflow.ellipsis,
 //
 //                     style: const TextStyle(
-//                       fontFamily: 'Inter_SemiBold',
+//                       fontFamily: FontFamily.interSemiBold,
 //                       fontSize: 13,
 //                       color: Color(0xff202828),
 //                     ),
@@ -2051,7 +2063,7 @@ class SummaryCard extends StatelessWidget {
 //                       overflow: TextOverflow.ellipsis,
 //
 //                       style: const TextStyle(
-//                         fontFamily: 'Inter_Regular',
+//                         fontFamily: FontFamily.interRegular,
 //                         fontSize: 11,
 //                         height: 1.3,
 //                         color: Color(0xff7A8584),
@@ -2076,7 +2088,7 @@ class SummaryCard extends StatelessWidget {
 //                 formatDate(task.dueDate),
 //
 //                 style: const TextStyle(
-//                   fontFamily: 'Inter_Regular',
+//                   fontFamily: FontFamily.interRegular,
 //                   fontSize: 13,
 //                   color: Color(0xff202828),
 //                 ),
@@ -2104,7 +2116,7 @@ class SummaryCard extends StatelessWidget {
 //                   task.priority ?? '—',
 //
 //                   style: TextStyle(
-//                     fontFamily: 'Inter_Bold',
+//                     fontFamily: FontFamily.interBold,
 //                     fontSize: 10,
 //                     color: priorityColor(task.priority),
 //                   ),
@@ -2144,7 +2156,7 @@ class SummaryCard extends StatelessWidget {
 //                       statusLabel(task.status),
 //
 //                       style: const TextStyle(
-//                         fontFamily: 'Inter_Regular',
+//                         fontFamily: FontFamily.interRegular,
 //                         fontSize: 13,
 //                       ),
 //                     ),
@@ -2164,7 +2176,7 @@ class SummaryCard extends StatelessWidget {
 //                           statusLabel(item),
 //
 //                           style: const TextStyle(
-//                             fontFamily: 'Inter_Regular',
+//                             fontFamily: FontFamily.interRegular,
 //                             fontSize: 13,
 //                           ),
 //                         ),
@@ -2219,7 +2231,7 @@ class WhoHeader extends StatelessWidget {
         child: Text(
           text,
           style: const TextStyle(
-            fontFamily: 'Inter_Bold',
+            fontFamily: FontFamily.poppinsBold,
             fontSize: 10,
             letterSpacing: .7,
             color: Color(0xff667372),
@@ -2267,7 +2279,7 @@ class _TaskCountCard extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 9,
                   letterSpacing: .5,
                   color: textColor,
@@ -2279,7 +2291,7 @@ class _TaskCountCard extends StatelessWidget {
               Text(
                 value.toString(),
                 style: TextStyle(
-                  fontFamily: 'Inter_Bold',
+                  fontFamily: FontFamily.poppinsBold,
                   fontSize: 17,
                   color: textColor,
                 ),
@@ -2322,7 +2334,7 @@ class PersonCell extends StatelessWidget {
                 child: Text(
                   initial,
                   style: TextStyle(
-                    fontFamily: 'Inter_Bold',
+                    fontFamily: FontFamily.poppinsBold,
                     fontSize: 11,
                     color: AppColors.appColor,
                   ),
@@ -2338,7 +2350,7 @@ class PersonCell extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Inter_SemiBold',
+                  fontFamily: FontFamily.poppinsSemiBold,
                   fontSize: 11,
                   color: Color(0xff202828),
                 ),

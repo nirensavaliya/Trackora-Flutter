@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/my_team_model.dart';
 import 'package:trackora/screens/my_team/providers/my_team_provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
 
 const _green = Color(0xFF137A55);
 const _red = Color(0xFFC2255C);
@@ -14,13 +14,30 @@ const _purple = Color(0xFF4C46B0);
 const _blue = Color(0xFF1C6FB5);
 const _grey = Color(0xFF7A8785);
 const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
-TextStyle _text(double size,
-    {FontWeight weight = FontWeight.w500, Color color = AppColors.title}) =>
-    GoogleFonts.manrope(fontSize: size, fontWeight: weight, color: color);
+TextStyle _text(
+  double size, {
+  FontWeight weight = FontWeight.w500,
+  Color color = AppColors.title,
+}) => TextStyle(
+  fontFamily: FontFamily.interFor(weight),
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+);
 
 /// Calendar cell aur status pill ka rang
 Color _statusColor(String? status) => switch (status) {
@@ -108,11 +125,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                 child: provider.errorMessage != null
                     ? _error(provider)
                     : NotificationListener<ScrollNotification>(
-                  onNotification: _onScroll,
-                  child: _tab == 0
-                      ? _teamTab(provider)
-                      : _calendarTab(provider),
-                ),
+                        onNotification: _onScroll,
+                        child: _tab == 0
+                            ? _teamTab(provider)
+                            : _calendarTab(provider),
+                      ),
               ),
             ],
           ),
@@ -133,10 +150,14 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
             color: _tab == index ? AppColors.appColor : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Text(label,
-              style: _text(12,
-                  weight: FontWeight.w800,
-                  color: _tab == index ? Colors.white : AppColors.muted)),
+          child: Text(
+            label,
+            style: _text(
+              12,
+              weight: FontWeight.w800,
+              color: _tab == index ? Colors.white : AppColors.muted,
+            ),
+          ),
         ),
       ),
     );
@@ -211,8 +232,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(provider.errorMessage!,
-            style: _text(13, color: AppColors.muted)),
+        Text(provider.errorMessage!, style: _text(13, color: AppColors.muted)),
         TextButton(onPressed: provider.load, child: const Text('Retry')),
       ],
     ),
@@ -270,8 +290,13 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     final current = provider.isCurrentMonth;
     String value(int count) => provider.summaryReady ? '$count' : '–';
 
-    Widget card(String label, int count, IconData icon, Color color,
-        TeamFilter filter) {
+    Widget card(
+      String label,
+      int count,
+      IconData icon,
+      Color color,
+      TeamFilter filter,
+    ) {
       final selected = provider.filter == filter;
       return Expanded(
         child: GestureDetector(
@@ -295,12 +320,16 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(value(count),
-                          style: _text(20, weight: FontWeight.w800)),
-                      Text(label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _text(11, color: AppColors.muted)),
+                      Text(
+                        value(count),
+                        style: _text(20, weight: FontWeight.w800),
+                      ),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _text(11, color: AppColors.muted),
+                      ),
                     ],
                   ),
                 ),
@@ -315,25 +344,45 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
 
     return Column(
       children: [
-        Row(children: [
-          card(current ? 'In today' : 'Present days',
+        Row(
+          children: [
+            card(
+              current ? 'In today' : 'Present days',
               current ? n(TeamFilter.inToday) : provider.monthPresent,
-              Icons.how_to_reg_outlined, _green, TeamFilter.inToday),
-          const SizedBox(width: 10),
-          card(current ? 'Late arrivals' : 'Late marks',
+              Icons.how_to_reg_outlined,
+              _green,
+              TeamFilter.inToday,
+            ),
+            const SizedBox(width: 10),
+            card(
+              current ? 'Late arrivals' : 'Late marks',
               current ? n(TeamFilter.late) : provider.monthLate,
-              Icons.schedule_rounded, _orange, TeamFilter.late),
-        ]),
+              Icons.schedule_rounded,
+              _orange,
+              TeamFilter.late,
+            ),
+          ],
+        ),
         const SizedBox(height: 10),
-        Row(children: [
-          card(current ? 'Not in yet' : 'Absent days',
+        Row(
+          children: [
+            card(
+              current ? 'Not in yet' : 'Absent days',
               current ? n(TeamFilter.notIn) : provider.monthAbsent,
-              Icons.login_rounded, _red, TeamFilter.notIn),
-          const SizedBox(width: 10),
-          card(current ? 'On leave' : 'Leave days',
+              Icons.login_rounded,
+              _red,
+              TeamFilter.notIn,
+            ),
+            const SizedBox(width: 10),
+            card(
+              current ? 'On leave' : 'Leave days',
               current ? n(TeamFilter.onLeave) : provider.monthLeave,
-              Icons.person_off_outlined, _purple, TeamFilter.onLeave),
-        ]),
+              Icons.person_off_outlined,
+              _purple,
+              TeamFilter.onLeave,
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -364,19 +413,26 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                       children: [
                         _avatar(member, 38),
                         const SizedBox(height: 4),
-                        Text(member.firstName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _text(10, color: AppColors.muted)),
+                        Text(
+                          member.firstName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _text(10, color: AppColors.muted),
+                        ),
                       ],
                     ),
                   ),
                 ),
               if (list.length > 5)
                 Flexible(
-                  child: Text('+${list.length - 5}',
-                      style: _text(12,
-                          weight: FontWeight.w800, color: AppColors.appColor)),
+                  child: Text(
+                    '+${list.length - 5}',
+                    style: _text(
+                      12,
+                      weight: FontWeight.w800,
+                      color: AppColors.appColor,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -396,8 +452,10 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(member.initials,
-          style: _text(12, weight: FontWeight.w800, color: color)),
+      child: Text(
+        member.initials,
+        style: _text(12, weight: FontWeight.w800, color: color),
+      ),
     );
   }
 
@@ -424,17 +482,24 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(member.name, style: _text(13, weight: FontWeight.w800)),
-                Text(member.department,
-                    style: _text(11, color: AppColors.muted)),
-                Text('${member.branch} · ${member.employeeCode}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _text(10, color: AppColors.muted)),
+                Text(
+                  member.department,
+                  style: _text(11, color: AppColors.muted),
+                ),
+                Text(
+                  '${member.branch} · ${member.employeeCode}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _text(10, color: AppColors.muted),
+                ),
                 if (!current)
                   Text(
                     'P ${member.present} · A ${member.absent} · L ${member.leave} · Late ${member.lateCount}',
-                    style: _text(10,
-                        weight: FontWeight.w700, color: AppColors.appColor),
+                    style: _text(
+                      10,
+                      weight: FontWeight.w700,
+                      color: AppColors.appColor,
+                    ),
                   ),
               ],
             ),
@@ -446,8 +511,10 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                 color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text(notIn ? 'Not in yet' : _statusLabel(day?.status),
-                  style: _text(10, weight: FontWeight.w800, color: color)),
+              child: Text(
+                notIn ? 'Not in yet' : _statusLabel(day?.status),
+                style: _text(10, weight: FontWeight.w800, color: color),
+              ),
             ),
         ],
       ),
@@ -512,9 +579,14 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                 width: _nameWidth,
                 child: Padding(
                   padding: const EdgeInsets.only(left: 12),
-                  child: Text('Employee',
-                      style: _text(11,
-                          weight: FontWeight.w800, color: AppColors.muted)),
+                  child: Text(
+                    'Employee',
+                    style: _text(
+                      11,
+                      weight: FontWeight.w800,
+                      color: AppColors.muted,
+                    ),
+                  ),
                 ),
               ),
               Expanded(
@@ -550,12 +622,16 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                               Container(
                                 height: _rowHeight,
                                 alignment: Alignment.centerLeft,
-                                padding:
-                                const EdgeInsets.only(left: 12, right: 4),
-                                child: Text(member.name,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: _text(11, weight: FontWeight.w700)),
+                                padding: const EdgeInsets.only(
+                                  left: 12,
+                                  right: 4,
+                                ),
+                                child: Text(
+                                  member.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: _text(11, weight: FontWeight.w700),
+                                ),
                               ),
                           ],
                         ),
@@ -598,12 +674,18 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1],
-              style: _text(10, color: AppColors.muted)),
-          Text('${day.day}',
-              style: _text(12,
-                  weight: FontWeight.w800,
-                  color: isToday ? AppColors.appColor : AppColors.title)),
+          Text(
+            ['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1],
+            style: _text(10, color: AppColors.muted),
+          ),
+          Text(
+            '${day.day}',
+            style: _text(
+              12,
+              weight: FontWeight.w800,
+              color: isToday ? AppColors.appColor : AppColors.title,
+            ),
+          ),
         ],
       ),
     );
@@ -633,8 +715,10 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                     : AppColors.border,
               ),
             ),
-            child: Text(marked ? day!.code : '',
-                style: _text(9, weight: FontWeight.w800, color: color)),
+            child: Text(
+              marked ? day!.code : '',
+              style: _text(9, weight: FontWeight.w800, color: color),
+            ),
           ),
         ),
       ),
@@ -656,18 +740,23 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(member.name, style: _text(16, weight: FontWeight.w800)),
-              Text('${date.day} ${_months[date.month - 1]} ${date.year}',
-                  style: _text(12, color: AppColors.muted)),
+              Text(
+                '${date.day} ${_months[date.month - 1]} ${date.year}',
+                style: _text(12, color: AppColors.muted),
+              ),
               const SizedBox(height: 12),
-              Text(_statusLabel(day.status),
-                  style: _text(14,
-                      weight: FontWeight.w800,
-                      color: _statusColor(day.status))),
+              Text(
+                _statusLabel(day.status),
+                style: _text(
+                  14,
+                  weight: FontWeight.w800,
+                  color: _statusColor(day.status),
+                ),
+              ),
               if (day.lateByMinutes > 0)
                 Text('Late by ${time(day.lateByMinutes)}', style: _text(12)),
               if (day.overtimeMinutes > 0)
-                Text('Overtime ${time(day.overtimeMinutes)}',
-                    style: _text(12)),
+                Text('Overtime ${time(day.overtimeMinutes)}', style: _text(12)),
             ],
           ),
         ),
