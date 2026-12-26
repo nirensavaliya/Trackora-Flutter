@@ -83,7 +83,7 @@ class LoginScreen extends StatelessWidget {
                               Text(
                                 'Sign in with Google',
                                 style: TextStyle(
-                                  fontFamily: FontFamily.interSemiBold,
+                                  fontFamily: FontFamily.poppinsSemiBold,
                                   fontSize: 15,
                                 ),
                               ),

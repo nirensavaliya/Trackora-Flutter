@@ -1,6 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/api_service.dart';
 import 'package:trackora/core/storage/local_storage.dart';
@@ -21,6 +26,9 @@ class AssetProvider extends ChangeNotifier {
   String? employeesError;
 
   bool _disposed = false;
+
+  bool isExporting = false;
+
 
   String get _token =>
       GetStorageData.readString(GetStorageData.token)?.toString() ?? '';
@@ -188,7 +196,68 @@ class AssetProvider extends ChangeNotifier {
     }
   }
 
-  // The screen can close before the request finishes.
+  // GET /assets?format=xlsx
+  // Returns a message to show, or null if the user cancels the save dialog.
+  Future<String?> exportAssets() async {
+    if (isExporting) return null;
+
+    isExporting = true;
+    notifyListeners();
+
+    try {
+      final response = await Dio().get<List<int>>(
+        '${ApiConstants.baseurl}${ApiConstants.assets}',
+        queryParameters: {'format': 'xlsx'},
+        options: Options(
+          headers: _authHeader,
+          responseType: ResponseType.bytes,
+          receiveTimeout: const Duration(seconds: 60),
+        ),
+      );
+
+      final bytes = response.data ?? <int>[];
+
+      // An .xlsx file is a zip, so it starts with "PK".
+      if (bytes.length < 2 || bytes[0] != 0x50 || bytes[1] != 0x4B) {
+        return 'The server did not return an Excel file.';
+      }
+
+      final date = DateFormat('yyyy-MM-dd_HHmmss').format(DateTime.now());
+      final fileName = 'assets_$date.xlsx';
+
+      if (Platform.isAndroid) {
+        await const MethodChannel('trackora/downloads').invokeMethod('save', {
+          'name': fileName,
+          'bytes': Uint8List.fromList(bytes),
+        });
+        return 'Saved to Downloads: $fileName';
+      }
+
+      final dir = await getApplicationDocumentsDirectory();
+      await File('${dir.path}/$fileName').writeAsBytes(bytes, flush: true);
+      return 'Saved to Files: $fileName';
+    } on DioException catch (e) {
+      return _bytesErrorMessage(e.response?.data) ?? 'Unable to export assets.';
+    } catch (e) {
+      debugPrint('Export Assets Error: $e');
+      return 'Unable to export assets.';
+    } finally {
+      isExporting = false;
+      notifyListeners();
+    }
+  }
+
+  // Error responses also arrive as bytes, so decode them to read the message.
+  String? _bytesErrorMessage(dynamic data) {
+    if (data is! List<int>) return null;
+    try {
+      final body = jsonDecode(utf8.decode(data));
+      return body is Map ? body['message']?.toString() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   void notifyListeners() {
     if (!_disposed) super.notifyListeners();

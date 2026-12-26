@@ -49,6 +49,16 @@ class ExitProvider extends ChangeNotifier {
   String? updatingTaskId;
   String? updateTaskError;
 
+  List<ExitReason> exitReasons = [];
+  bool isExitReasonsLoading = false;
+  String? exitReasonsError;
+
+  String? revertingEmployeeId;
+  String? revertExitError;
+
+  String? rejoiningEmployeeId;
+  String? rejoinError;
+
   String? fullFinalWarning;
   String? _fnfEmployeeId;
 
@@ -232,22 +242,121 @@ class ExitProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> startExit({
-    required String employeeId,
-    required DateTime lastWorkingDay,
-    required String reason,
-  }) async {
+  Future<void> fetchExitReasons() async {
+    isExitReasonsLoading = true;
+    exitReasonsError = null;
+    notifyListeners();
+
+    try {
+      final response = await ApiService().getRequest(
+        ApiConstants.exitReasons,
+        headers: _authHeader,
+      );
+
+      final body = response.data;
+
+      if (body['success'] == true) {
+        final data = body['data'];
+        final List<dynamic> items = data is List
+            ? data
+            : (data is Map ? data['items'] ?? [] : []);
+
+        exitReasons = items
+            .map((e) => ExitReason.fromJson(Map<String, dynamic>.from(e)))
+            .where((r) => r.id.isNotEmpty)
+            .toList();
+      } else {
+        exitReasonsError = body['message']?.toString();
+      }
+    } catch (e) {
+      exitReasonsError = 'Unable to load exit reasons.';
+      debugPrint('Exit Reasons Error: $e');
+    } finally {
+      isExitReasonsLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> revertExit(String employeeId) async {
+    if (revertingEmployeeId != null) return false; // one at a time
+
+    revertingEmployeeId = employeeId;
+    revertExitError = null;
+    notifyListeners();
+
+    try {
+      final response = await ApiService().postRequest(
+        ApiConstants.exitRevert(employeeId),
+        data: <String, dynamic>{},
+        headers: _authHeader,
+      );
+
+      final body = response.data;
+      if (body['success'] == true) {
+        await fetchExits(); // moves the card to its new tab
+        return true;
+      }
+
+      revertExitError = body['message']?.toString() ?? 'Unable to revert exit.';
+      return false;
+    } on DioException catch (e) {
+      final body = e.response?.data;
+      revertExitError = body is Map
+          ? body['message']?.toString()
+          : 'Unable to revert exit.';
+      return false;
+    } catch (e) {
+      revertExitError = e.toString().replaceFirst('Exception: ', '');
+      return false;
+    } finally {
+      revertingEmployeeId = null;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> rejoinEmployee(String employeeId) async {
+    if (rejoiningEmployeeId != null) return false; // one at a time
+
+    rejoiningEmployeeId = employeeId;
+    rejoinError = null;
+    notifyListeners();
+
+    try {
+      final response = await ApiService().postRequest(
+        ApiConstants.exitRejoin(employeeId),
+        data: <String, dynamic>{},
+        headers: _authHeader,
+      );
+
+      final body = response.data;
+      if (body['success'] == true) {
+        await fetchExits(); // moves the card to the Rejoined tab
+        return true;
+      }
+
+      rejoinError = body['message']?.toString() ?? 'Unable to rejoin employee.';
+      return false;
+    } on DioException catch (e) {
+      final body = e.response?.data;
+      rejoinError = body is Map
+          ? body['message']?.toString()
+          : 'Unable to rejoin employee.';
+      return false;
+    } catch (e) {
+      rejoinError = e.toString().replaceFirst('Exception: ', '');
+      return false;
+    } finally {
+      rejoiningEmployeeId = null;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> startExit(ExitStartModel model) async {
     isStartingExit = true;
     startExitError = null;
     notifyListeners();
 
     try {
-      final model = ExitStartModel(
-        employeeId: employeeId,
-        lastWorkingDay: lastWorkingDay,
-        reason: reason,
-      );
-
       debugPrint('Start Exit Payload: ${model.toJson()}');
 
       final response = await ApiService().postRequest(
@@ -256,18 +365,19 @@ class ExitProvider extends ChangeNotifier {
         headers: _authHeader,
       );
 
-      final responseData = response.data;
+      final body = response.data;
+      if (body['success'] == true) return true;
 
-      if (responseData['success'] == true) {
-        return true;
-      }
-
-      startExitError = responseData['message'] ?? 'Unable to start exit.';
-
+      startExitError = body['message']?.toString() ?? 'Unable to start exit.';
+      return false;
+    } on DioException catch (e) {
+      final body = e.response?.data;
+      startExitError = body is Map
+          ? body['message']?.toString()
+          : 'Unable to start exit.';
       return false;
     } catch (e) {
       startExitError = e.toString().replaceFirst('Exception: ', '');
-      debugPrint('Start Exit Error: $e');
       return false;
     } finally {
       isStartingExit = false;

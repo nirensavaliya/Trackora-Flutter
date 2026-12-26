@@ -1145,7 +1145,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                       overflow: TextOverflow.ellipsis,
 //
 //                       style: const TextStyle(
-//                         fontFamily: FontFamily.interSemiBold,
+//                         fontFamily: FontFamily.poppinsSemiBold,
 //                         color: AppColors.textDark,
 //                         fontSize: 16,
 //                       ),
@@ -1193,7 +1193,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                       child: const Text(
 //                         'Deactivated',
 //                         style: TextStyle(
-//                           fontFamily: FontFamily.interBold,
+//                           fontFamily: FontFamily.poppinsBold,
 //                           fontSize: 10,
 //                           color: Colors.red,
 //                         ),
@@ -1317,7 +1317,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                   child: const Text(
 //                     'Payroll',
 //                     style: TextStyle(
-//                       fontFamily: FontFamily.interSemiBold,
+//                       fontFamily: FontFamily.poppinsSemiBold,
 //                       fontSize: 13,
 //                     ),
 //                   ),
@@ -1350,7 +1350,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //                   child: const Text(
 //                     'Deactivate',
 //                     style: TextStyle(
-//                       fontFamily: FontFamily.interSemiBold,
+//                       fontFamily: FontFamily.poppinsSemiBold,
 //                       fontSize: 13,
 //                     ),
 //                   ),
@@ -1410,7 +1410,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //           title: const Text(
 //             'Deactivate employee?',
 //             style: TextStyle(
-//               fontFamily: FontFamily.interBold,
+//               fontFamily: FontFamily.poppinsBold,
 //               fontSize: 18,
 //             ),
 //           ),
@@ -1430,7 +1430,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //               child: const Text(
 //                 'Cancel',
 //                 style: TextStyle(
-//                   fontFamily: FontFamily.interSemiBold,
+//                   fontFamily: FontFamily.poppinsSemiBold,
 //                 ),
 //               ),
 //             ),
@@ -1449,7 +1449,7 @@ class _TaskViewContentState extends State<TaskViewContent> {
 //               child: const Text(
 //                 'Deactivate',
 //                 style: TextStyle(
-//                   fontFamily: FontFamily.interSemiBold,
+//                   fontFamily: FontFamily.poppinsSemiBold,
 //                 ),
 //               ),
 //             ),
@@ -2045,7 +2045,7 @@ class SummaryCard extends StatelessWidget {
 //                     overflow: TextOverflow.ellipsis,
 //
 //                     style: const TextStyle(
-//                       fontFamily: FontFamily.interSemiBold,
+//                       fontFamily: FontFamily.poppinsSemiBold,
 //                       fontSize: 13,
 //                       color: Color(0xff202828),
 //                     ),
@@ -2116,7 +2116,7 @@ class SummaryCard extends StatelessWidget {
 //                   task.priority ?? '—',
 //
 //                   style: TextStyle(
-//                     fontFamily: FontFamily.interBold,
+//                     fontFamily: FontFamily.poppinsBold,
 //                     fontSize: 10,
 //                     color: priorityColor(task.priority),
 //                   ),

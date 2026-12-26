@@ -9,6 +9,7 @@ import '../../core/widgets/app_loader.dart';
 import '../../core/widgets/common_textfild.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import '../../data/models/exit_model.dart';
+import '../../data/models/exit_start_model.dart';
 import '../../data/models/exit_task_model.dart';
 import '../../data/models/resignation_model.dart';
 import '../Employee/Provider/employee_provider.dart';
@@ -32,6 +33,17 @@ class _ExitsScreenState extends State<ExitsScreen>
   final Color textGrey = AppColors.textGrey;
 
   int _lastTabIndex = 0;
+
+  String _selectedState = 'IN_PROGRESS';
+
+  // Exit state filter: API value -> tab label
+  static const Map<String, String> _exitStates = {
+    'IN_REVIEW': 'In review',
+    'IN_PROGRESS': 'In progress',
+    'EXITED': 'Exited',
+    'REJOINED': 'Rejoined',
+    'REVERTED': 'Exit reverted',
+  };
 
   @override
   void initState() {
@@ -103,6 +115,102 @@ class _ExitsScreenState extends State<ExitsScreen>
         backgroundColor: primary,
         behavior: SnackBarBehavior.floating,
       ),
+    );
+  }
+
+  Future<void> _confirmRevertExit(ExitModel exit) async {
+    final provider = context.read<ExitProvider>();
+    if (provider.revertingEmployeeId != null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AppDialogShell(
+        title: 'Revert exit',
+        showClose: false,
+        maxWidth: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Revert the exit for ${exit.name}?',
+              style: TextStyle(
+                fontFamily: 'Inter_Regular',
+                fontSize: 13,
+                color: textDark,
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppDialogActions(
+              primaryLabel: 'Revert',
+              cancelLabel: 'Cancel',
+              busy: false,
+              onCancel: () => Navigator.pop(dialogContext, false),
+              onPrimary: () => Navigator.pop(dialogContext, true),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final success = await provider.revertExit(exit.employeeId);
+
+    if (!mounted) return;
+
+    _showMessage(
+      success
+          ? 'Exit reverted successfully.'
+          : (provider.revertExitError ?? 'Unable to revert exit.'),
+    );
+  }
+
+  Future<void> _confirmRejoin(ExitModel exit) async {
+    final provider = context.read<ExitProvider>();
+    if (provider.rejoiningEmployeeId != null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AppDialogShell(
+        title: 'Rejoin employee',
+        showClose: false,
+        maxWidth: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Rejoin ${exit.name}?',
+              style: TextStyle(
+                fontFamily: 'Inter_Regular',
+                fontSize: 13,
+                color: textDark,
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppDialogActions(
+              primaryLabel: 'Rejoin',
+              cancelLabel: 'Cancel',
+              busy: false,
+              onCancel: () => Navigator.pop(dialogContext, false),
+              onPrimary: () => Navigator.pop(dialogContext, true),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final success = await provider.rejoinEmployee(exit.employeeId);
+
+    if (!mounted) return;
+
+    _showMessage(
+      success
+          ? 'Employee rejoined successfully.'
+          : (provider.rejoinError ?? 'Unable to rejoin employee.'),
     );
   }
 
@@ -239,10 +347,7 @@ class _ExitsScreenState extends State<ExitsScreen>
         indicatorWeight: 3,
         labelColor: primary,
         unselectedLabelColor: textGrey,
-        labelStyle: const TextStyle(
-          fontFamily: FontFamily.poppinsSemiBold,
-          fontSize: 12,
-        ),
+        labelStyle: const TextStyle(fontFamily: 'Inter_SemiBold', fontSize: 12),
         unselectedLabelStyle: const TextStyle(
           fontFamily: FontFamily.poppinsMedium,
           fontSize: 12,
@@ -256,7 +361,64 @@ class _ExitsScreenState extends State<ExitsScreen>
       ),
     );
   }
+  Widget _buildStateFilter(List<ExitModel> exits) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: _exitStates.entries.map((entry) {
+          final selected = entry.key == _selectedState;
+          final count = exits.where((e) => e.state == entry.key).length;
 
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _selectedState = entry.key),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: selected ? primary : Colors.transparent,
+                    width: 3,
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    entry.value,
+                    style: TextStyle(
+                      fontFamily: 'Inter_SemiBold',
+                      fontSize: 12,
+                      color: selected ? primary : textGrey,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE6F0FA),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$count',
+                      style: const TextStyle(
+                        fontFamily: 'Inter_Bold',
+                        fontSize: 10,
+                        color: Color(0xFF1F5F99),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
   // Exit List
   Widget _buildExitList() {
     return Consumer<ExitProvider>(
@@ -270,8 +432,6 @@ class _ExitsScreenState extends State<ExitsScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.error_outline_rounded, size: 35, color: textGrey),
-                const SizedBox(height: 10),
                 Text(
                   provider.errorMessage!,
                   textAlign: TextAlign.center,
@@ -281,32 +441,18 @@ class _ExitsScreenState extends State<ExitsScreen>
                     color: textGrey,
                   ),
                 ),
-                const SizedBox(height: 12),
-                GestureDetector(
-                  onTap: provider.fetchExits,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: primary,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Text(
-                      'Retry',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontFamily: FontFamily.poppinsSemiBold,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
+                TextButton(
+                  onPressed: provider.fetchExits,
+                  child: Text('Retry', style: TextStyle(color: primary)),
                 ),
               ],
             ),
           );
         }
+
+        final filtered = provider.exits
+            .where((e) => e.state == _selectedState)
+            .toList();
 
         return RefreshIndicator(
           color: primary,
@@ -317,38 +463,18 @@ class _ExitsScreenState extends State<ExitsScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
+                _buildCardButton(
+                  'Add exit request ',
+                  filled: true,
+                  icon: Icons.add,
                   onTap: _showStartExitDialog,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.add_rounded, color: Colors.white, size: 17),
-                        SizedBox(width: 6),
-                        Text(
-                          'Start an exit',
-                          style: TextStyle(
-                            fontFamily: FontFamily.poppinsSemiBold,
-                            fontSize: 13,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
+                const SizedBox(height: 12),
 
-                const SizedBox(height: 16),
+                _buildStateFilter(provider.exits),
+                const SizedBox(height: 14),
 
-                if (provider.exits.isEmpty)
+                if (filtered.isEmpty)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(25),
@@ -357,30 +483,21 @@ class _ExitsScreenState extends State<ExitsScreen>
                       borderRadius: BorderRadius.circular(15),
                       border: Border.all(color: border),
                     ),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.people_outline_rounded,
-                          size: 38,
-                          color: textGrey,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          'No exit records found',
-                          style: TextStyle(
-                            fontFamily: FontFamily.poppinsSemiBold,
-                            fontSize: 13,
-                            color: textDark,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      'No ${_exitStates[_selectedState]!.toLowerCase()} records',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Inter_SemiBold',
+                        fontSize: 13,
+                        color: textDark,
+                      ),
                     ),
                   )
                 else
-                  ...provider.exits.map(
-                    (exit) => Padding(
+                  ...filtered.asMap().entries.map(
+                        (entry) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _buildEmployeeCard(exit),
+                      child: _buildEmployeeCard(entry.value, entry.key + 1),
                     ),
                   ),
               ],
@@ -392,12 +509,7 @@ class _ExitsScreenState extends State<ExitsScreen>
   }
 
   // Employee Card
-  Widget _buildEmployeeCard(ExitModel exit) {
-    final completedTasks = (exit.tasksTotal - exit.tasksOpen).clamp(
-      0,
-      exit.tasksTotal,
-    );
-
+  Widget _buildEmployeeCard(ExitModel exit, int serialNo) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -415,105 +527,99 @@ class _ExitsScreenState extends State<ExitsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      exit.name,
-                      style: TextStyle(
-                        fontFamily: FontFamily.poppinsSemiBold,
-                        fontSize: 13,
-                        color: textDark,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${exit.employeeCode} · ${exit.designation}',
-                      style: TextStyle(
-                        fontFamily: FontFamily.poppinsRegular,
-                        fontSize: 10,
-                        color: textGrey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              GestureDetector(
-                onTap: () => _showExitDetailsDialog(exit),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: primary,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: const Text(
-                    'Open',
-                    style: TextStyle(
-                      fontFamily: FontFamily.poppinsSemiBold,
-                      fontSize: 12,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            '$serialNo. ${exit.name}',
+            style: TextStyle(
+              fontFamily: 'Inter_SemiBold',
+              fontSize: 13,
+              color: textDark,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            _orDash(exit.designation),
+            style: TextStyle(
+              fontFamily: 'Inter_Regular',
+              fontSize: 10,
+              color: textGrey,
+            ),
           ),
 
           const SizedBox(height: 10),
           Divider(color: border, height: 1),
           const SizedBox(height: 10),
 
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _buildInfo(
-                  Icons.calendar_today_outlined,
-                  'Last day',
-                  _formatExitDate(exit.lastWorkingDay),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildInfo(
-                  Icons.checklist_rounded,
-                  'Checklist',
-                  '$completedTasks/${exit.tasksTotal} done',
-                ),
-              ),
-            ],
+          _buildInfoRow(
+            _buildInfo(
+              Icons.badge_outlined,
+              'Employee code',
+              _orDash(exit.employeeCode),
+            ),
+            _buildInfo(
+              Icons.fingerprint_rounded,
+              'Punch code',
+              _orDash(exit.punchCode),
+            ),
           ),
+          const SizedBox(height: 14),
 
+          _buildInfoRow(
+            _buildInfo(
+              Icons.logout_rounded,
+              'Exit type & reason',
+              _titleCase(exit.exitType),
+              subtitle: _orDash(exit.reason),
+            ),
+            _buildInfo(
+              Icons.person_outline_rounded,
+              'Requested by & remark',
+              _orDash(exit.requestedBy),
+              subtitle: exit.remark,
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          _buildInfoRow(
+            _buildInfo(
+              Icons.event_note_outlined,
+              'Notice date',
+              _formatExitDate(exit.noticeDate),
+            ),
+            _buildInfo(
+              Icons.calendar_today_outlined,
+              'Last working date',
+              _formatExitDate(exit.lastWorkingDay),
+            ),
+          ),
           const SizedBox(height: 14),
 
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Expanded(
-                child: _buildInfo(
-                  Icons.account_balance_wallet_outlined,
-                  'Full & final',
-                  exit.fnfNet == null
-                      ? (exit.fnfStatus ?? '-')
-                      : exit.fnfNet!.toStringAsFixed(2),
+              if (exit.state == 'IN_PROGRESS' || exit.state == 'EXITED')
+                _buildCardButton(
+                  'Open',
+                  filled: true,
+                  onTap: () => _showExitDetailsDialog(exit),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildInfo(
-                  Icons.info_outline_rounded,
-                  'Status',
-                  exit.status,
-                  isStatus: true,
+              if (exit.state == 'IN_PROGRESS') ...[
+                const SizedBox(width: 8),
+                _buildCardButton(
+                  context.read<ExitProvider>().revertingEmployeeId == exit.employeeId
+                      ? 'Reverting...'
+                      : 'Revert exit',
+                  onTap: () => _confirmRevertExit(exit),
                 ),
-              ),
+              ],
+              if (exit.state == 'EXITED') ...[
+                const SizedBox(width: 8),
+                _buildCardButton(
+                  context.read<ExitProvider>().rejoiningEmployeeId == exit.employeeId
+                      ? 'Rejoining...'
+                      : 'Rejoin',
+                  onTap: () => _confirmRejoin(exit),
+                ),
+              ],
             ],
           ),
         ],
@@ -521,25 +627,64 @@ class _ExitsScreenState extends State<ExitsScreen>
     );
   }
 
-  // Employee Status Badge
-  Widget _buildStatus(String status) {
-    final isNotice = status == 'NOTICE_PERIOD';
+  String _orDash(String? value) {
+    final text = value?.trim() ?? '';
+    return text.isEmpty ? '-' : text;
+  }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: isNotice ? const Color(0xFFFFF3DF) : const Color(0xFFE8F5F2),
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(
-          color: isNotice ? const Color(0xFFF3D9A9) : const Color(0xFFB9DED4),
+  // RESIGNATION -> Resignation
+  String _titleCase(String value) {
+    if (value.isEmpty) return '-';
+    final text = value.replaceAll('_', ' ').toLowerCase();
+    return '${text[0].toUpperCase()}${text.substring(1)}';
+  }
+
+  Widget _buildInfoRow(Widget left, Widget right) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 10),
+        Expanded(child: right),
+      ],
+    );
+  }
+
+  Widget _buildCardButton(
+      String title, {
+        required VoidCallback onTap,
+        bool filled = false,
+        IconData? icon,
+      }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: filled ? primary : Colors.white,
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(color: filled ? primary : border),
         ),
-      ),
-      child: Text(
-        status.replaceAll('_', ' '),
-        style: TextStyle(
-          fontFamily: FontFamily.poppinsBold,
-          fontSize: 9,
-          color: isNotice ? const Color(0xFFAD7019) : primary,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 14,
+                color: filled ? Colors.white : textDark,
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              title,
+              style: TextStyle(
+                fontFamily: 'Inter_SemiBold',
+                fontSize: 12,
+                color: filled ? Colors.white : textDark,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -547,11 +692,11 @@ class _ExitsScreenState extends State<ExitsScreen>
 
   // Employee Information
   Widget _buildInfo(
-    IconData icon,
-    String label,
-    String value, {
-    bool isStatus = false,
-  }) {
+      IconData icon,
+      String label,
+      String value, {
+        String? subtitle,
+      }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -573,23 +718,31 @@ class _ExitsScreenState extends State<ExitsScreen>
           ],
         ),
         const SizedBox(height: 5),
-        if (isStatus)
-          _buildStatus(value)
-        else
+        Text(
+          value,
+          style: TextStyle(
+            fontFamily: 'Inter_SemiBold',
+            fontSize: 12,
+            color: textDark,
+          ),
+        ),
+        if (subtitle != null && subtitle.trim().isNotEmpty) ...[
+          const SizedBox(height: 2),
           Text(
-            value,
+            subtitle,
             style: TextStyle(
-              fontFamily: FontFamily.poppinsSemiBold,
-              fontSize: 12,
-              color: textDark,
+              fontFamily: 'Inter_Regular',
+              fontSize: 10,
+              color: textGrey,
             ),
           ),
+        ],
       ],
     );
   }
 
-  // Resignations
 
+  // Resignations
   Widget _buildResignations() {
     return Consumer<ExitProvider>(
       builder: (context, provider, child) {
@@ -650,20 +803,6 @@ class _ExitsScreenState extends State<ExitsScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Approve or reject a resignation from Approvals. '
-                  'After approval you can shorten (early release) '
-                  'or extend the last day here.',
-                  style: TextStyle(
-                    fontFamily: FontFamily.poppinsRegular,
-                    fontSize: 12,
-                    color: textDark,
-                    height: 1.5,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
                 if (provider.resignations.isEmpty)
                   Container(
                     width: double.infinity,
@@ -1089,7 +1228,10 @@ class _ExitsScreenState extends State<ExitsScreen>
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: AppLoader(size: 65, rippleCount: 3),
+                    child: AppLoader(
+                      size: 65,
+                      rippleCount: 3,
+                    ),
                   ),
                 )
               else if (provider.exitTasksError != null) ...[
@@ -1100,20 +1242,20 @@ class _ExitsScreenState extends State<ExitsScreen>
                 ),
               ] else if (provider.exitTasks.isEmpty)
                 const Text('No checklist tasks found')
-              else ...[
-                if (provider.updateTaskError != null)
-                  Text(provider.updateTaskError!),
-                ...provider.exitTasks.map(
-                  (t) => _buildTaskCard(t, provider, exit.employeeId),
-                ),
-              ],
+              else
+                ...[
+                  if (provider.updateTaskError != null)
+                    Text(provider.updateTaskError!),
+                  ...provider.exitTasks.map(
+                        (t) => _buildTaskCard(t, provider, exit.employeeId),
+                  ),
+                ],
             ],
           ),
         ),
       ),
     );
   }
-
   Widget _buildWarning(String message) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
@@ -1135,12 +1277,11 @@ class _ExitsScreenState extends State<ExitsScreen>
       ),
     );
   }
-
   Widget _buildTaskCard(
-    ExitTaskModel task,
-    ExitProvider provider,
-    String employeeId,
-  ) {
+      ExitTaskModel task,
+      ExitProvider provider,
+      String employeeId,
+      ) {
     final isDone = task.status == 'DONE';
     final isWaived = task.status == 'WAIVED';
 
@@ -1206,24 +1347,23 @@ class _ExitsScreenState extends State<ExitsScreen>
               else if (isDone || isWaived)
                 _taskButton('Reopen', onTap: () => update('OPEN'))
               else ...[
-                _taskButton('Done', onTap: () => update('DONE')),
-                const SizedBox(width: 7),
-                _taskButton('Waive', onTap: () => update('WAIVED')),
-              ],
+                  _taskButton('Done', onTap: () => update('DONE')),
+                  const SizedBox(width: 7),
+                  _taskButton('Waive', onTap: () => update('WAIVED')),
+                ],
             ],
           ),
         ],
       ),
     );
   }
-
   Widget _buildTaskStatus(bool isDone, {bool isWaived = false}) {
     final Color bgColor;
     final Color textColor;
     final String label;
 
     if (isWaived) {
-      bgColor = const Color(0xFFFFEEEE); // light red background
+      bgColor = const Color(0xFFFFEEEE);   // light red background
       textColor = const Color(0xFFC44444); // red text
       label = 'WAIVED';
     } else if (isDone) {
@@ -1237,7 +1377,10 @@ class _ExitsScreenState extends State<ExitsScreen>
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: 5,
+      ),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
@@ -1252,8 +1395,10 @@ class _ExitsScreenState extends State<ExitsScreen>
       ),
     );
   }
-
-  Widget _taskButton(String title, {required VoidCallback onTap}) {
+  Widget _taskButton(
+    String title, {
+    required VoidCallback onTap,
+  }) {
     final isReopen = title == 'Reopen';
     final isWaive = title == 'Waive';
 
@@ -1323,15 +1468,30 @@ class _StartExitDialog extends StatefulWidget {
 }
 
 class _StartExitDialogState extends State<_StartExitDialog> {
-  final _reasonController = TextEditingController();
+  static const Map<String, String> _exitTypes = {
+    'RESIGNATION': 'Resignation',
+    'TERMINATION': 'Termination',
+  };
+
+  final _remarkController = TextEditingController();
   final _dateController = TextEditingController();
 
   String? _employeeId;
+  String _exitType = 'RESIGNATION';
+  String? _reasonId;
   DateTime? _date;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<ExitProvider>().fetchExitReasons();
+    });
+  }
+
+  @override
   void dispose() {
-    _reasonController.dispose();
+    _remarkController.dispose();
     _dateController.dispose();
     super.dispose();
   }
@@ -1355,35 +1515,42 @@ class _StartExitDialogState extends State<_StartExitDialog> {
     setState(() {
       _date = picked;
       _dateController.text =
-          '${picked.day.toString().padLeft(2, '0')}/'
+      '${picked.day.toString().padLeft(2, '0')}/'
           '${picked.month.toString().padLeft(2, '0')}/'
           '${picked.year}';
     });
   }
 
   Future<void> _submit() async {
-    final reason = _reasonController.text.trim();
+    final provider = context.read<ExitProvider>();
+    final remark = _remarkController.text.trim();
+    final selected = provider.exitReasons
+        .where((r) => r.id == _reasonId)
+        .firstOrNull;
 
     if (_employeeId == null) {
       widget.onMessage('Please select an employee.');
+      return;
+    }
+    if (selected == null || selected.exitType != _exitType) {
+      widget.onMessage('Please select an exit reason.');
       return;
     }
     if (_date == null) {
       widget.onMessage('Please select last working day.');
       return;
     }
-    if (reason.isEmpty) {
-      widget.onMessage('Please enter a reason.');
-      return;
-    }
-
     FocusScope.of(context).unfocus();
-    final provider = context.read<ExitProvider>();
 
     final success = await provider.startExit(
-      employeeId: _employeeId!,
-      lastWorkingDay: _date!,
-      reason: reason,
+      ExitStartModel(
+        employeeId: _employeeId!,
+        lastWorkingDay: _date!,
+        reason: selected.name,
+        exitType: _exitType,
+        exitReasonId: selected.id,
+        remark: remark,
+      ),
     );
 
     if (!mounted) return;
@@ -1395,68 +1562,165 @@ class _StartExitDialogState extends State<_StartExitDialog> {
     }
   }
 
+  Widget _dropdown({
+    Key? key,
+    required String? value,
+    required List<DropdownMenuItem<String>> items,
+    required ValueChanged<String?>? onChanged,
+    String hint = 'Select',
+  }) {
+    return DropdownButtonFormField<String>(
+      key: key,
+      initialValue: value,
+      isExpanded: true,
+      hint: Text(
+        hint,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontFamily: 'Inter_Regular', fontSize: 14),
+      ),
+      icon: Icon(
+        Icons.keyboard_arrow_down_rounded,
+        color: AppColors.textGrey,
+      ),
+      items: items,
+      onChanged: onChanged,
+      decoration: appDialogFieldDecoration(),
+    );
+  }
+
+  DropdownMenuItem<String> _item(String value, String label) {
+    return DropdownMenuItem<String>(
+      value: value,
+      child: Text(
+        label,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: 'Inter_Regular',
+          fontSize: 14,
+          color: AppColors.textDark,
+        ),
+      ),
+    );
+  }
+
+  Widget _labelled(String label, Widget child) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [AppDialogLabel(label), const SizedBox(height: 8), child],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final busy = context.watch<ExitProvider>().isStartingExit;
+    final provider = context.watch<ExitProvider>();
+    final busy = provider.isStartingExit;
+    final reasons = provider.exitReasons
+        .where((r) => r.exitType == _exitType)
+        .toList();
 
     return PopScope(
       canPop: !busy,
       child: AppDialogShell(
-        title: 'Start an exit',
+        title: 'Add exit request',
         showClose: false,
         maxWidth: 540,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AppDialogLabel('Employee'),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _employeeId,
-              isExpanded: true,
-              hint: const Text(
-                'Select',
-                style: TextStyle(
-                  fontFamily: FontFamily.poppinsRegular,
-                  fontSize: 14,
+            _labelled(
+              'Employee',
+              _dropdown(
+                value: _employeeId,
+                items: widget.items,
+                onChanged: busy
+                    ? null
+                    : (v) => setState(() => _employeeId = v),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _labelled(
+                    'Exit type',
+                    _dropdown(
+                      value: _exitType,
+                      items: _exitTypes.entries
+                          .map((e) => _item(e.key, e.value))
+                          .toList(),
+                      onChanged: busy
+                          ? null
+                          : (v) {
+                        if (v == null || v == _exitType) return;
+                        setState(() {
+                          _exitType = v;
+                          _reasonId = null; // belongs to the old type
+                        });
+                      },
+                    ),
+                  ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _labelled(
+                    'Exit reason',
+                    _dropdown(
+                      // A new key clears the shown value when the type changes
+                      key: ValueKey(_exitType),
+                      value: reasons.any((r) => r.id == _reasonId)
+                          ? _reasonId
+                          : null,
+                      hint: provider.isExitReasonsLoading
+                          ? 'Loading...'
+                          : 'Select',
+                      items: reasons
+                          .map((r) => _item(r.id, r.name))
+                          .toList(),
+                      onChanged: busy
+                          ? null
+                          : (v) => setState(() => _reasonId = v),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (provider.exitReasonsError != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                provider.exitReasonsError!,
+                style: const TextStyle(fontSize: 11, color: Colors.red),
               ),
-              icon: Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: AppColors.textGrey,
+            ],
+            const SizedBox(height: 16),
+            _labelled(
+              'Last working day',
+              CommonTextField(
+                controller: _dateController,
+                hintText: 'dd/mm/yyyy',
+                readOnly: true,
+                showCursor: false,
+                onTap: busy ? null : _pickDate,
+                suffix: Icon(
+                  Icons.calendar_today_outlined,
+                  size: 17,
+                  color: AppColors.textDark,
+                ),
+                fontSize: 14,
+                borderRadius: 12,
               ),
-              items: widget.items,
-              onChanged: busy
-                  ? null
-                  : (value) => setState(() => _employeeId = value),
-              decoration: appDialogFieldDecoration(),
             ),
             const SizedBox(height: 16),
-            const AppDialogLabel('Last working day'),
-            const SizedBox(height: 8),
-            CommonTextField(
-              controller: _dateController,
-              hintText: 'dd/mm/yyyy',
-              readOnly: true,
-              showCursor: false,
-              onTap: busy ? null : _pickDate,
-              suffix: Icon(
-                Icons.calendar_today_outlined,
-                size: 17,
-                color: AppColors.textDark,
+            _labelled(
+              'Remark',
+              CommonTextField(
+                controller: _remarkController,
+                hintText: 'Enter remark',
+                readOnly: busy,
+                fontSize: 14,
+                borderRadius: 12,
               ),
-              fontSize: 14,
-              borderRadius: 12,
-            ),
-            const SizedBox(height: 16),
-            const AppDialogLabel('Reason'),
-            const SizedBox(height: 8),
-            CommonTextField(
-              controller: _reasonController,
-              hintText: 'Enter reason',
-              readOnly: busy,
-              fontSize: 14,
-              borderRadius: 12,
             ),
             const SizedBox(height: 16),
             AppDialogActions(

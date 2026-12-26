@@ -72,6 +72,12 @@ class ApiConstants {
   static const String announcementsList = '/dashboard/announcement/list';
   static const String expenses = "/expenses";
   static const String expenseCategories = "/expenses/categories";
+  static const String expenseMyLimits = "/expenses/my-limits";
+  static const String expenseItems = "/expenses/items";
+  static const String expenseItemsClaim = "/expenses/items/claim";
+  static const String expenseAdvances = "/expenses/advances";
+  static String expenseItemById(String id) => "$expenseItems/$id";
+  static String expenseAdvanceCancel(String id) => "$expenseAdvances/$id/cancel";
 
   static const String attendanceCalendar = '/attendance/calendar';
   static const String optionalHolidaysMine = '/holidays/optional/mine';
@@ -99,6 +105,9 @@ class ApiConstants {
   static const String exitResignations = '/exit/resignations';
   static const String exitSettings = '/exit/settings';
   static const String startExit = '/exit/start';
+  static const String exitReasons = '/exit/reasons';
+  static String exitRevert(String employeeId) => '/exit/$employeeId/revert';
+  static String exitRejoin(String employeeId) => '/exit/$employeeId/rejoin';
   static const String designations = '/designations';
   static const String grades = '/grades';
   static const String weeklyOffPatterns = '/weekly-off-patterns';

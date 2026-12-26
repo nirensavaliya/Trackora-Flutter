@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:trackora/data/models/asset_model.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/common_textfild.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import '../../data/models/asset_assign_request.dart';
@@ -18,7 +19,8 @@ class AssetsScreen extends StatefulWidget {
   State<AssetsScreen> createState() => _AssetsScreenState();
 }
 
-class _AssetsScreenState extends State<AssetsScreen> {
+class _AssetsScreenState extends State<AssetsScreen>
+    with SingleTickerProviderStateMixin {
   static const Color primary = Color(0xFF287C70);
   static const Color background = Color(0xFFF0F8F6);
   static const Color borderColor = Color(0xFFDCE8E4);
@@ -34,11 +36,26 @@ class _AssetsScreenState extends State<AssetsScreen> {
 
   final TextEditingController _searchController = TextEditingController();
   String? selectedStatus; // null means All
+  String selectedSection = 'Assets';
+
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 6, vsync: this);
+  }
 
   @override
   void dispose() {
+    _tabController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _export() async {
+    final message = await context.read<AssetProvider>().exportAssets();
+    if (message != null) _pending(message);
   }
 
   Future<void> _openForm([AssetModel? asset]) async {
@@ -124,7 +141,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              _toolbar(),
+              _toolbar(provider),
               const SizedBox(height: 14),
               ..._content(provider),
             ],
@@ -168,14 +185,86 @@ class _AssetsScreenState extends State<AssetsScreen> {
     return data.map(_assetCard).toList();
   }
 
-  Widget _toolbar() {
+  Widget _sectionTabs() {
+    return Container(
+      height: 50,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: TabBar(
+        controller: _tabController,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+
+        indicatorColor: primary,
+        indicatorWeight: 3,
+        indicatorSize: TabBarIndicatorSize.label,
+        dividerColor: Colors.transparent,
+        labelColor: primary,
+        unselectedLabelColor: const Color(0xFF4F5956),
+        labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        tabs: const [
+          Tab(text: 'Assets'),
+          Tab(text: 'Maintenance'),
+          Tab(text: 'Incidents'),
+          Tab(text: 'Disposals'),
+          Tab(text: 'Vendors'),
+          Tab(text: 'Categories'),
+        ],
+      ),
+    );
+  }
+
+  Widget _toolbar(AssetProvider provider) {
     return Column(
       children: [
-        CommonTextField(
-          controller: _searchController,
-          hintText: 'Search tag, name, serial',
-          prefix: const Icon(Icons.search, color: textGrey, size: 20),
-          onChanged: (_) => setState(() {}),
+        _sectionTabs(),
+        const SizedBox(height: 12),
+
+        // Search + Add Asset
+        Row(
+          children: [
+            Expanded(
+              child: CommonTextField(
+                controller: _searchController,
+                hintText: 'Search tag, name, serial',
+                prefix: const Icon(Icons.search, color: textGrey, size: 20),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            const SizedBox(width: 5),
+            Material(
+              color: primary,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                onTap: _openForm,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'Add Assets',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
         Row(
@@ -187,7 +276,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: borderColor),
                 ),
                 child: DropdownButtonHideUnderline(
@@ -206,29 +295,66 @@ class _AssetsScreenState extends State<AssetsScreen> {
                         ),
                       ),
                     ],
-                    onChanged: (value) =>
-                        setState(() => selectedStatus = value),
+                    onChanged: (value) {
+                      setState(() => selectedStatus = value);
+                    },
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 5),
             Expanded(
               flex: 2,
-              child: SizedBox(
-                height: 46,
-                child: OutlinedButton.icon(
-                  onPressed: () =>
-                      _pending('Excel export is not connected yet'),
-                  icon: const Icon(Icons.file_download_outlined, size: 18),
-                  label: const Text('Export Excel'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.appColor,
-                    side: BorderSide(color: borderColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  onTap: provider.isExporting ? null : _export,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: borderColor),
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (provider.isExporting)
+                          const SizedBox(
+                            height: 17,
+                            width: 17,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.appColor,
+                            ),
+                          )
+                        else
+                          const Icon(
+                            Icons.file_download_outlined,
+                            size: 19,
+                            color: AppColors.appColor,
+                          ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            provider.isExporting
+                                ? 'Exporting...'
+                                : 'Export Excel',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.appColor,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -262,6 +388,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 7,
         children: [
           // Header
           Padding(
@@ -269,8 +396,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
             child: Row(
               children: [
                 Container(
-                  height: 40,
-                  width: 40,
+                  height: 38,
+                  width: 38,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -285,7 +412,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                   child: Icon(
                     Icons.inventory_2_rounded,
                     color: primary,
-                    size: 20,
+                    size: 19,
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -304,7 +431,6 @@ class _AssetsScreenState extends State<AssetsScreen> {
                           color: textDark,
                         ),
                       ),
-                      const SizedBox(height: 3),
                       Row(
                         children: [
                           _assetMetaLabel('TAG', asset.tag),
@@ -325,11 +451,11 @@ class _AssetsScreenState extends State<AssetsScreen> {
           // Details section
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 14),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F9F9),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderColor.withValues(alpha: 0.6)),
+              border: Border.all(color: borderColor.withValues(alpha: 0.2)),
             ),
             child: Row(
               children: [
@@ -412,7 +538,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                     onTap: () => _openIssue(asset),
                     filled: false,
                   ),
-                  const SizedBox(width: 7),
+                  const SizedBox(width: 5),
                 ],
 
                 if (asset.status == 'ISSUED') ...[
@@ -422,7 +548,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                     onTap: () => _openTakeBack(asset),
                     filled: true,
                   ),
-                  const SizedBox(width: 7),
+                  const SizedBox(width: 5),
                 ],
 
                 _assetActionButton(
@@ -527,6 +653,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
     );
   }
 
+
   Widget _assetActionButton({
     required String label,
     required IconData icon,
@@ -549,11 +676,11 @@ class _AssetsScreenState extends State<AssetsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, size: 13, color: filled ? Colors.white : textDark),
-              const SizedBox(width: 5),
+              const SizedBox(width: 3),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: filled ? Colors.white : textDark,
                 ),
@@ -575,10 +702,8 @@ class AssetFormDialog extends StatefulWidget {
   @override
   State<AssetFormDialog> createState() => _AssetFormDialogState();
 }
-
 class _AssetFormDialogState extends State<AssetFormDialog> {
   static const Color primary = Color(0xFF087F70);
-  static const Color primaryDark = Color(0xFF155F55);
   static const Color textDark = Color(0xFF26332F);
   static const Color textGrey = Color(0xFF65736E);
   static const Color borderColor = Color(0xFFDCE5E1);
@@ -629,94 +754,83 @@ class _AssetFormDialogState extends State<AssetFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isEdit ? 'Edit asset' : 'Add asset',
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF172522),
-                  ),
+    return AppDialogShell(
+      title: isEdit ? 'Edit Asset' : 'Add Asset',
+      maxWidth: 560,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _fieldRow(
+              _dialogField('Tag', tagController, 'Enter asset tag'),
+              _dialogField('Type', typeController, 'Enter asset type'),
+            ),
+            const SizedBox(height: 17),
+
+            _fieldRow(
+              _dialogField('Name', nameController, 'Enter asset name'),
+              _dialogField('Serial', serialController, 'Enter serial number'),
+            ),
+            const SizedBox(height: 17),
+
+            _fieldRow(
+              _dialogField(
+                'Cost (₹)',
+                costController,
+                'Enter cost',
+                number: true,
+              ),
+              _dateField(),
+            ),
+
+            if (isEdit) ...[const SizedBox(height: 17), _statusField()],
+
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF5F3),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFFFDAD4)),
                 ),
-                const SizedBox(height: 20),
-                _fieldRow(
-                  _dialogField('Tag', tagController, 'Enter asset tag'),
-                  _dialogField('Type', typeController, 'Enter asset type'),
-                ),
-                const SizedBox(height: 17),
-                _fieldRow(
-                  _dialogField('Name', nameController, 'Enter asset name'),
-                  _dialogField(
-                    'Serial',
-                    serialController,
-                    'Enter serial number',
-                  ),
-                ),
-                const SizedBox(height: 17),
-                _fieldRow(
-                  _dialogField(
-                    'Cost (₹)',
-                    costController,
-                    'Enter cost',
-                    number: true,
-                  ),
-                  _dateField(),
-                ),
-                if (isEdit) ...[const SizedBox(height: 17), _statusField()],
-                if (_error != null) ...[
-                  Text(
-                    _error!,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 20),
-                Row(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: primaryDark,
-                        side: const BorderSide(color: borderColor),
-                      ),
-                      child: const Text('Cancel'),
+                    const Icon(
+                      Icons.error_outline,
+                      color: Colors.redAccent,
+                      size: 17,
                     ),
-                    const SizedBox(width: 10),
-                    ElevatedButton(
-                      onPressed: _saving ? null : _save,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primary,
-                        foregroundColor: Colors.white,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.redAccent,
+                          fontFamily: 'Inter_Medium',
+                        ),
                       ),
-                      child: _saving
-                          ? const SizedBox(
-                              height: 16,
-                              width: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(isEdit ? 'Save' : 'Add Asset'),
                     ),
                   ],
                 ),
-              ],
+              ),
+            ],
+
+            const SizedBox(height: 22),
+
+            AppDialogActions(
+              cancelLabel: 'Cancel',
+              primaryLabel: isEdit ? 'Save Changes' : 'Add Asset',
+              busy: _saving,
+              onCancel: () => Navigator.pop(context),
+              onPrimary: _save,
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -991,10 +1105,7 @@ class IssueAssetDialog extends StatefulWidget {
   @override
   State<IssueAssetDialog> createState() => _IssueAssetDialogState();
 }
-
 class _IssueAssetDialogState extends State<IssueAssetDialog> {
-  static const Color primary = Color(0xFF087F70);
-  static const Color primaryDark = Color(0xFF155F55);
   static const Color textDark = Color(0xFF172522);
   static const Color borderColor = Color(0xFFDCE5E1);
 
@@ -1075,16 +1186,14 @@ class _IssueAssetDialogState extends State<IssueAssetDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF3D4945),
-          ),
-        ),
+        AppDialogLabel(label),
         const SizedBox(height: 8),
-        Container(height: 46, decoration: _box, child: child),
+        Container(
+          height: 46,
+          decoration: _box,
+          alignment: Alignment.center,
+          child: child,
+        ),
       ],
     );
   }
@@ -1117,8 +1226,16 @@ class _IssueAssetDialogState extends State<IssueAssetDialog> {
                 isExpanded: true,
                 menuMaxHeight: 320,
                 hint: Text(
-                  provider.isEmployeesLoading ? 'Loading...' : 'Select',
-                  style: const TextStyle(fontSize: 13, color: textDark),
+                  provider.isEmployeesLoading
+                      ? 'Loading employees...'
+                      : provider.employees.isEmpty
+                      ? 'No employees found'
+                      : 'Select employee',
+                  style: const TextStyle(
+                    fontFamily: 'Inter_Regular',
+                    fontSize: 13,
+                    color: textDark,
+                  ),
                 ),
                 icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 style: const TextStyle(fontSize: 13, color: textDark),
@@ -1150,149 +1267,124 @@ class _IssueAssetDialogState extends State<IssueAssetDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(11),
-    );
-
-    return Dialog(
-      backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+    return AppDialogShell(
+      title: 'Issue Asset',
+      maxWidth: 560,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _employeeField(),
+          const SizedBox(height: 10),
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Issue ${widget.asset.tag}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: textDark,
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF9E8),
-                    borderRadius: BorderRadius.circular(9),
-                    border: const Border(
-                      left: BorderSide(color: Color(0xFFE6AD32), width: 4),
+              Expanded(
+                child: _field(
+                  'Issued on',
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: _saving ? null : _selectDate,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 13),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              DateFormat('dd/MM/yyyy').format(_issuedAt),
+                              style: const TextStyle(
+                                fontFamily: 'Inter_Regular',
+                                fontSize: 13,
+                                color: textDark,
+                              ),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            size: 16,
+                            color: AppColors.textGrey,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: Text(
-                    _error!,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: _field(
+                  'Condition',
+                  TextField(
+                    controller: _conditionController,
+                    enabled: !_saving,
                     style: const TextStyle(
-                      color: Color(0xFF8A5A12),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      height: 1.4,
+                      fontFamily: 'Inter_Regular',
+                      fontSize: 13,
+                      color: textDark,
+                    ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 13,
+                      ),
                     ),
                   ),
                 ),
-              ],
-              const SizedBox(height: 18),
-              _employeeField(),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _field(
-                      'Issued on',
-                      InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: _saving ? null : _selectDate,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 13),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  DateFormat('dd/MM/yyyy').format(_issuedAt),
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: textDark,
-                                  ),
-                                ),
-                              ),
-                              const Icon(
-                                Icons.calendar_today_outlined,
-                                size: 16,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _field(
-                      'Condition',
-                      TextField(
-                        controller: _conditionController,
-                        enabled: !_saving,
-                        style: const TextStyle(fontSize: 13, color: textDark),
-                        decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 13,
-                            vertical: 13,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  OutlinedButton(
-                    onPressed: _saving ? null : () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: primaryDark,
-                      side: const BorderSide(color: borderColor),
-                      shape: shape,
-                    ),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 10),
-                  ElevatedButton(
-                    onPressed: _saving ? null : _issue,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primary,
-                      foregroundColor: Colors.white,
-                      shape: shape,
-                    ),
-                    child: _saving
-                        ? const SizedBox(
-                            height: 16,
-                            width: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Issue'),
-                  ),
-                ],
               ),
             ],
           ),
-        ),
+
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF5F3),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: const Color(0xFFFFDAD4),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: Colors.redAccent,
+                    size: 17,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(
+                        fontFamily: 'Inter_Medium',
+                        fontSize: 12,
+                        color: Colors.redAccent,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 22),
+
+          AppDialogActions(
+            cancelLabel: 'Cancel',
+            primaryLabel: 'Issue Asset',
+            busy: _saving,
+            onCancel: () => Navigator.pop(context),
+            onPrimary: _issue,
+          ),
+        ],
       ),
     );
   }
@@ -1313,10 +1405,7 @@ class TakeBackDialog extends StatefulWidget {
   @override
   State<TakeBackDialog> createState() => _TakeBackDialogState();
 }
-
 class _TakeBackDialogState extends State<TakeBackDialog> {
-  static const Color primary = Color(0xFF087F70);
-  static const Color primaryDark = Color(0xFF155F55);
   static const Color textDark = Color(0xFF172522);
   static const Color borderColor = Color(0xFFDCE5E1);
 
@@ -1388,14 +1477,7 @@ class _TakeBackDialogState extends State<TakeBackDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF3D4945),
-          ),
-        ),
+        AppDialogLabel(label),
         const SizedBox(height: 8),
         Container(
           height: 46,
@@ -1403,6 +1485,7 @@ class _TakeBackDialogState extends State<TakeBackDialog> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: borderColor),
+            color: const Color(0xFFF5F8F7),
           ),
           child: child,
         ),
@@ -1445,127 +1528,149 @@ class _TakeBackDialogState extends State<TakeBackDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(11),
-    );
-
-    return Dialog(
-      backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Take back ${widget.asset.tag} from '
-                '${widget.asset.holderName ?? 'employee'}',
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: textDark,
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  _error!,
-                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
-                ),
-              ],
-              const SizedBox(height: 18),
-              _row(
-                _field(
-                  'Returned on',
-                  InkWell(
-                    onTap: _saving ? null : _selectDate,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 13),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              DateFormat('dd/MM/yyyy').format(_returnedAt),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: textDark,
-                              ),
-                            ),
+    return AppDialogShell(
+      title: 'Take Back Asset',
+      maxWidth: 560,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Returned date and condition
+          _row(
+            _field(
+              'Returned on',
+              InkWell(
+                onTap: _saving ? null : _selectDate,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          DateFormat('dd/MM/yyyy').format(_returnedAt),
+                          style: const TextStyle(
+                            fontFamily: 'Inter_Regular',
+                            fontSize: 13,
+                            color: textDark,
                           ),
-                          const Icon(Icons.calendar_today_outlined, size: 16),
-                        ],
+                        ),
                       ),
-                    ),
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 16,
+                        color: textDark,
+                      ),
+                    ],
                   ),
                 ),
-                _field('Condition', _textInput(_conditionController)),
               ),
-              const SizedBox(height: 16),
-              _row(
-                _field(
-                  'Goes to',
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 13),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _status,
-                        isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                        style: const TextStyle(fontSize: 13, color: textDark),
-                        items: const ['IN_STOCK', 'REPAIR', 'RETIRED']
-                            .map(
-                              (s) => DropdownMenuItem(value: s, child: Text(s)),
-                            )
-                            .toList(),
-                        onChanged: _saving
-                            ? null
-                            : (value) => setState(() => _status = value!),
-                      ),
+            ),
+            _field(
+              'Condition',
+              _textInput(_conditionController),
+            ),
+          ),
+
+          const SizedBox(height: 17),
+
+          // Status and recovery amount
+          _row(
+            _field(
+              'Goes to',
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 13),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _status,
+                    isExpanded: true,
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: textDark,
                     ),
+                    style: const TextStyle(
+                      fontFamily: 'Inter_Regular',
+                      fontSize: 13,
+                      color: textDark,
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'IN_STOCK',
+                        child: Text('In Stock'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'REPAIR',
+                        child: Text('In Repair'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'RETIRED',
+                        child: Text('Retired'),
+                      ),
+                    ],
+                    onChanged: _saving
+                        ? null
+                        : (value) {
+                      if (value != null) {
+                        setState(() => _status = value);
+                      }
+                    },
                   ),
                 ),
-                _field(
-                  'Recover from employee (₹, if damaged)',
-                  _textInput(_recoveryController, number: true),
+              ),
+            ),
+            _field(
+              'Recover from employee (₹, if damaged)',
+              _textInput(_recoveryController, number: true),
+            ),
+          ),
+
+          // Error message
+          if (_error != null) ...[
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF5F3),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: const Color(0xFFFFDAD4),
                 ),
               ),
-              const SizedBox(height: 18),
-              Row(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  OutlinedButton(
-                    onPressed: _saving ? null : () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: primaryDark,
-                      side: const BorderSide(color: borderColor),
-                      shape: shape,
-                    ),
-                    child: const Text('Cancel'),
+                  const Icon(
+                    Icons.error_outline,
+                    color: Colors.redAccent,
+                    size: 17,
                   ),
-                  const SizedBox(width: 10),
-                  ElevatedButton(
-                    onPressed: _saving ? null : _takeBack,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primary,
-                      foregroundColor: Colors.white,
-                      shape: shape,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(
+                        fontFamily: 'Inter_Medium',
+                        fontSize: 12,
+                        color: Colors.redAccent,
+                      ),
                     ),
-                    child: _saving
-                        ? const SizedBox(
-                            height: 16,
-                            width: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Take back'),
                   ),
                 ],
               ),
-            ],
+            ),
+          ],
+
+          const SizedBox(height: 22),
+
+          // Actions
+          AppDialogActions(
+            cancelLabel: 'Cancel',
+            primaryLabel: 'Take Back',
+            busy: _saving,
+            onCancel: () => Navigator.pop(context),
+            onPrimary: _takeBack,
           ),
-        ),
+        ],
       ),
     );
   }

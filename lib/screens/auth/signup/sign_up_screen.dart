@@ -49,7 +49,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       //     'Create Account',
       //     textAlign: TextAlign.center,
       //     style: TextStyle(
-      //       fontFamily: FontFamily.interBold,
+      //       fontFamily: FontFamily.poppinsBold,
       //       color: AppColors.textDark,
       //       fontSize: 25,
       //       height: 1.2,

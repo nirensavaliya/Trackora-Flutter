@@ -19,7 +19,7 @@ TextStyle _inter(double size, {Color color = _kInk}) => TextStyle(
   color: color,
 );
 
-TextStyle _interBold(double size, {Color color = _kInk}) =>
+TextStyle _poppinsBold(double size, {Color color = _kInk}) =>
     TextStyle(fontFamily: FontFamily.poppinsBold, fontSize: size, color: color);
 
 final _inr = NumberFormat.decimalPattern('en_IN'); // 2,11,583
@@ -180,7 +180,7 @@ class _ReportList extends StatelessWidget {
             children: [
               Text(
                 items.length == 1 ? '1 record' : '${items.length} records',
-                style: _interBold(13),
+                style: _poppinsBold(13),
               ),
               const Spacer(),
               if (data.usesRange)
@@ -275,7 +275,7 @@ class _ReportRow extends StatelessWidget {
                   ),
                   child: Text(
                     title.isEmpty ? '?' : title[0].toUpperCase(),
-                    style: _interBold(15, color: color),
+                    style: _poppinsBold(15, color: color),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -285,7 +285,7 @@ class _ReportRow extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _interBold(isTotal ? 14 : 14.5),
+                  style: _poppinsBold(isTotal ? 14 : 14.5),
                 ),
               ),
             ],
@@ -357,7 +357,7 @@ class _Metric extends StatelessWidget {
           value,
           maxLines: maxLines,
           overflow: TextOverflow.ellipsis,
-          style: _interBold(bold ? 14 : 13.5, color: valueColor ?? _kInk),
+          style: _poppinsBold(bold ? 14 : 13.5, color: valueColor ?? _kInk),
         ),
       ],
     );

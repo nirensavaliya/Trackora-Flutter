@@ -6,7 +6,6 @@ import 'package:trackora/core/constants/App_Font.dart';
 import 'package:trackora/screens/expenses/provider/expense_provider.dart';
 import 'package:trackora/screens/expenses/receipt_viewer_screen.dart';
 
-import '../../core/storage/local_storage.dart';
 import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_loader.dart';
 import '../../core/widgets/common_textfild.dart';
@@ -30,10 +29,13 @@ class ExpensesScreen extends StatefulWidget {
   State<ExpensesScreen> createState() => _ExpensesScreenState();
 }
 
-class _ExpensesScreenState extends State<ExpensesScreen> {
+class _ExpensesScreenState extends State<ExpensesScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  final TextEditingController _searchController = TextEditingController();
   int selectedTab = 0;
+  final Set<String> _selectedIds = {}; // Expenses ticked for claiming.
   String selectedStatus = 'All statuses';
-
   final List<String> statuses = [
     'All statuses',
     'Pending',
@@ -43,24 +45,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     'Cancelled',
   ];
 
-  String userType = '';
-
-  bool get isAdmin => userType == 'ADMIN';
-  bool get isHr => userType == 'HR';
-  bool get isUser => userType == 'USER';
-
-  // Available tabs according to role
-  List<String> get availableTabs {
-    if (isAdmin) {
-      return ['My Claims', 'All Claims', 'Categories'];
-    }
-
-    if (isHr) {
-      return ['My Claims', 'All Claims'];
-    }
-
-    return ['My Claims'];
-  }
+  List<String> get availableTabs => [
+    'My expenses',
+    'Expense claims',
+    'Advance requests',
+  ];
 
   Color get _primary => AppColors.appColor;
   Color get _border => AppColors.border;
@@ -107,6 +96,148 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
+  Future<void> _cancelAdvance(String id) async {
+    final provider = context.read<ExpenseProvider>();
+
+    // Ignore repeat taps while this advance is already cancelling.
+    if (provider.cancellingAdvanceIds.contains(id)) return;
+
+    final error = await provider.cancelAdvance(id);
+    if (!mounted) return;
+
+    _showMessage(error ?? 'Advance request cancelled');
+  }
+
+  Future<void> _deleteExpense(ExpenseItemModel item) async {
+    final provider = context.read<ExpenseProvider>();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete expense?'),
+        content: Text('"${item.title}" will be removed.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final success = await provider.deleteExpense(item.itemId);
+    if (!mounted) return;
+
+    _showMessage(
+      success
+          ? 'Expense deleted'
+          : provider.claimActionError ?? 'Failed to delete expense',
+    );
+  }
+
+  bool _canClaim(ExpenseModel e) =>
+      e is ExpenseItemModel && e.claimId.isEmpty && e.claimNumber.isEmpty;
+
+  List<String> _unclaimedIds(ExpenseProvider provider) => provider.myClaims
+      .whereType<ExpenseItemModel>()
+      .where(_canClaim)
+      .map((e) => e.itemId)
+      .toList();
+
+  // Ticked ids that are still unclaimed.
+  List<String> _selection(ExpenseProvider provider) =>
+      _unclaimedIds(provider).where(_selectedIds.contains).toList();
+
+  Future<void> _claimSelected() async {
+    final provider = context.read<ExpenseProvider>();
+    final success = await provider.claimExpenses(_selection(provider));
+    if (!mounted) return;
+
+    if (success) setState(_selectedIds.clear);
+    _showMessage(
+      success
+          ? 'Claim submitted for approval'
+          : provider.claimActionError ?? 'Failed to claim expenses',
+    );
+  }
+
+  Widget _buildSelectAll(ExpenseProvider provider) {
+    final ids = _unclaimedIds(provider);
+    if (ids.isEmpty) return const SizedBox.shrink();
+
+    final selectedIds = _selection(provider);
+    final count = selectedIds.length;
+
+    final selectedAmount = provider.myClaims
+        .where(
+          (claim) =>
+              claim is ExpenseItemModel && selectedIds.contains(claim.itemId),
+        )
+        .fold<double>(0, (total, claim) => total + claim.amount);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Checkbox(
+            value: count == ids.length
+                ? true
+                : count == 0
+                ? false
+                : null,
+            tristate: true,
+            activeColor: _primary,
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            onChanged: (_) {
+              setState(() {
+                if (count == ids.length) {
+                  _selectedIds.clear();
+                } else {
+                  _selectedIds.addAll(ids);
+                }
+              });
+            },
+          ),
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                if (count == ids.length) {
+                  _selectedIds.clear();
+                } else {
+                  _selectedIds.addAll(ids);
+                }
+              });
+            },
+            child: Text(
+              'Select all',
+              style: _textStyle(
+                size: 12,
+                color: AppColors.textDark,
+                font: FontFamily.poppinsMedium,
+              ),
+            ),
+          ),
+          const Spacer(),
+          if (count > 0)
+            Text(
+              '$count selected · ${_formatRupees(selectedAmount)}',
+              style: _textStyle(
+                size: 12,
+                color: AppColors.textGrey,
+                font: FontFamily.poppinsSemiBold,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _exportClaims() async {
     final message = await context.read<ExpenseProvider>().exportClaims(
       mine: selectedTab == 0,
@@ -145,28 +276,44 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-
-    userType = (GetStorageData.readString(GetStorageData.userType) ?? '')
-        .toString()
-        .trim()
-        .toUpperCase();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      // Fetch claims
-      _loadClaims();
-      // Fetch categories for ALL roles.
-      // USER and HR need categories for New Claim.
-      context.read<ExpenseProvider>().fetchCategories();
-    });
+  // Status dropdown and export, shown on "Expense claims".
+  Widget _buildClaimFilters() {
+    return Row(
+      spacing: 8,
+      children: [
+        Expanded(
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: AppColors.cardWhite,
+              border: Border.all(color: _border),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: selectedStatus,
+                isExpanded: true,
+                style: _textStyle(size: 12, font: FontFamily.poppinsMedium),
+                items: statuses.map((status) {
+                  return DropdownMenuItem(value: status, child: Text(status));
+                }).toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => selectedStatus = value);
+                  }
+                },
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: _buildExportButton()),
+      ],
+    );
   }
 
   Future<void> _loadClaims() async {
-    if (!mounted || (isAdmin && selectedTab == 2)) return;
+    if (!mounted || selectedTab == 2) return;
 
     await context.read<ExpenseProvider>().fetchClaims(mine: selectedTab == 0);
   }
@@ -174,14 +321,119 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   List<ExpenseModel> get filteredClaims {
     final provider = context.read<ExpenseProvider>();
     final claims = selectedTab == 0 ? provider.myClaims : provider.allClaims;
-    if (selectedStatus == 'All statuses') return claims;
-    return claims
-        .where(
-          (e) =>
-              provider.statusOf(e).toLowerCase() ==
-              selectedStatus.toLowerCase(),
-        )
+
+    final query = _searchController.text.trim().toLowerCase();
+
+    return claims.where((e) {
+      // Status filter
+      final matchesStatus =
+          selectedStatus == 'All statuses' ||
+          provider.statusOf(e).toLowerCase() == selectedStatus.toLowerCase();
+
+      if (!matchesStatus) return false;
+
+      // Search filter
+      if (query.isEmpty) return true;
+
+      final item = e is ExpenseItemModel ? e : null;
+
+      final searchableText = [
+        e.id,
+        e.category,
+        e.date,
+        e.status,
+        e.paidVia,
+        provider.claimNumberOf(e),
+        if (item != null) ...[
+          item.title,
+          item.merchant,
+          item.billNumber,
+          provider.itemText(item.itemId, 'costCenter'),
+          provider.itemText(item.itemId, 'remark'),
+        ],
+      ].join(' ').toLowerCase();
+
+      return searchableText.contains(query);
+    }).toList();
+  }
+
+  // Add expense, or Edit expense when an item is passed.
+  void showAddExpenseDialog(
+    BuildContext context,
+    ExpenseProvider provider,
+    ValueChanged<String> showMessage, {
+    ExpenseItemModel? item,
+  }) {
+    final categories = provider.categories
+        .where((c) => c.isActive || c.id == item?.categoryId)
         .toList();
+
+    if (categories.isEmpty) {
+      provider.fetchCategories(); // Retry for the next tap.
+      showMessage('No active expense categories available');
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _AddExpenseDialog(
+        provider: provider,
+        categories: categories,
+        showMessage: showMessage,
+        item: item,
+      ),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(
+      length: availableTabs.length,
+      vsync: this,
+      initialIndex: 0,
+    );
+
+    _tabController.addListener(_onTabChanged);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = context.read<ExpenseProvider>();
+
+      _loadClaims();
+      provider.fetchCategories();
+      provider.fetchMyAdvances(refresh: true);
+    });
+  }
+
+  void _onTabChanged() {
+    if (_tabController.indexIsChanging) return;
+
+    final newIndex = _tabController.index;
+
+    if (selectedTab != newIndex) {
+      setState(() {
+        selectedTab = newIndex;
+        selectedStatus = 'All statuses';
+        _selectedIds.clear();
+      });
+
+      if (newIndex == 2) {
+        // Load Advance requests from API.
+        context.read<ExpenseProvider>().fetchMyAdvances(refresh: true);
+      } else if (newIndex == 0 || newIndex == 1) {
+        // Load My expenses or Expense claims.
+        _loadClaims();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -190,10 +442,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     final isLoading =
         provider.isExporting ||
-        (isAdmin && provider.isCategoryLoading) ||
         provider.mine.isLoading ||
-        ((isAdmin || isHr) && provider.team.isLoading) ||
-        provider.cancellingIds.isNotEmpty;
+        provider.team.isLoading ||
+        provider.cancellingIds.isNotEmpty ||
+        provider.deletingIds.isNotEmpty ||
+        provider.isClaiming ||
+        provider.cancellingAdvanceIds.isNotEmpty ||
+        provider.myAdvancesState.isLoading;
 
     return Stack(
       fit: StackFit.expand,
@@ -207,20 +462,35 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           ),
           body: SafeArea(
             top: false,
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(15, 16, 15, 25),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(15, 12, 15, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildTabs(),
-                  const SizedBox(height: 18),
-                  if (isAdmin && selectedTab == 2) ...[
-                    _buildCategories(provider),
+                  const SizedBox(height: 10),
+                  if (selectedTab == 2) ...[
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: AskAdvanceButton(showMessage: _showMessage),
+                    ),
+                    const SizedBox(height: 10),
+                    Consumer<ExpenseProvider>(
+                      builder: (context, provider, child) {
+                        return _buildAdvanceRequests(provider);
+                      },
+                    ),
                   ] else ...[
-                    _buildActions(),
-                    const SizedBox(height: 12),
-                    _buildClaimsSection(provider),
+                    const SizedBox(height: 10),
+                    selectedTab == 0 ? _buildActions() : _buildClaimFilters(),
+                    const SizedBox(height: 10),
+                    // Scrollable claims
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: _buildClaimsSection(provider),
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -233,504 +503,147 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
+  // Indian Rupee Formatting
+  String _formatRupees(double amount) {
+    return '₹${amount.toStringAsFixed(0).replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => ',')}';
+  }
+
   // Tabs
   Widget _buildTabs() {
     final tabs = availableTabs;
 
     return Container(
-      height: 52,
+      height: 48,
       decoration: BoxDecoration(
         color: AppColors.cardWhite,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _border),
       ),
-      child: Row(
-        children: List.generate(tabs.length, (index) {
-          final selected = selectedTab == index;
-
-          return Expanded(
-            child: InkWell(
-              onTap: () {
-                setState(() {
-                  selectedTab = index;
-                  selectedStatus = 'All statuses';
-                });
-
-                _loadClaims();
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: selected ? _primary : Colors.transparent,
-                      width: 3,
-                    ),
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  tabs[index],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _textStyle(
-                    size: 12,
-                    color: selected ? _primary : AppColors.textGrey,
-                    font: selected
-                        ? FontFamily.poppinsSemiBold
-                        : FontFamily.poppinsMedium,
-                  ),
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: TabBar(
+          controller: _tabController,
+          isScrollable: false,
+          dividerColor: Colors.transparent,
+          indicatorSize: TabBarIndicatorSize.label,
+          indicatorWeight: 3,
+          indicatorColor: _primary,
+          indicatorPadding: const EdgeInsets.symmetric(horizontal: 12),
+          splashFactory: NoSplash.splashFactory,
+          overlayColor: WidgetStateProperty.all(Colors.transparent),
+          labelColor: _primary,
+          unselectedLabelColor: AppColors.textGrey,
+          labelStyle: _textStyle(size: 12, font: FontFamily.poppinsSemiBold),
+          unselectedLabelStyle: _textStyle(
+            size: 12,
+            font: FontFamily.poppinsMedium,
+          ),
+          labelPadding: const EdgeInsets.symmetric(horizontal: 5),
+          tabs: tabs.map((tab) {
+            return Tab(
+              child: Text(
+                tab,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
               ),
-            ),
-          );
-        }),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
 
   // Actions and filters
   Widget _buildActions() {
+    final count = _selection(context.read<ExpenseProvider>()).length;
+
     return Row(
+      spacing: 5,
       children: [
         Expanded(
           flex: 5,
-          child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 9),
-            decoration: BoxDecoration(
-              color: AppColors.cardWhite,
-              border: Border.all(color: _border),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: selectedStatus,
-                isExpanded: true,
-                icon: Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 18,
-                  color: AppColors.textGrey,
+          child: CommonTextField(
+            controller: _searchController,
+            hintText: 'Search title, merchant or category',
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        Expanded(
+          flex: 2,
+          child: SizedBox(
+            height: 42,
+            child: OutlinedButton(
+              // Enabled once an expense is ticked.
+              onPressed: count == 0 ? null : _claimSelected,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _primary,
+                side: BorderSide(color: _border),
+                backgroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
                 ),
-                style: _textStyle(size: 12, font: FontFamily.poppinsMedium),
-                items: statuses.map((status) {
-                  return DropdownMenuItem(
-                    value: status,
-                    child: Text(
-                      status,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => selectedStatus = value);
-                  }
-                },
+              ),
+              child: Text(
+                count == 0 ? 'Claim' : 'Claim ($count)',
+                maxLines: 1,
+                style: _textStyle(
+                  size: 12,
+                  color: count == 0
+                      ? _primary.withValues(alpha: 0.5)
+                      : _primary,
+                  font: FontFamily.poppinsSemiBold,
+                ),
               ),
             ),
           ),
         ),
-
-        const SizedBox(width: 10),
-
-        Expanded(flex: 4, child: _buildExportButton()),
-
-        if (selectedTab == 0) ...[
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 3,
-            child: SizedBox(
-              height: 44,
-              child: ElevatedButton(
-                onPressed: widget.onNewClaim ?? _showNewClaimDialog,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _primary,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 7),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(11),
-                  ),
+        Expanded(
+          flex: 3,
+          child: SizedBox(
+            height: 42,
+            child: ElevatedButton(
+              onPressed:
+                  widget.onNewClaim ??
+                  () {
+                    showAddExpenseDialog(
+                      context,
+                      context.read<ExpenseProvider>(),
+                      _showMessage,
+                    );
+                  },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
                 ),
-                child: Text(
-                  'New Claim',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _textStyle(
-                    size: 12,
-                    color: Colors.white,
-                    font: FontFamily.poppinsSemiBold,
-                  ),
+              ),
+              child: Text(
+                'Add expense',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _textStyle(
+                  size: 12,
+                  color: Colors.white,
+                  font: FontFamily.poppinsSemiBold,
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ],
     );
-  }
-
-  // New Expense Claim Dialog
-
-  void _showNewClaimDialog() {
-    final amountController = TextEditingController();
-    final descriptionController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    // Get provider from ExpensesScreen context
-    final provider = context.read<ExpenseProvider>();
-
-    final activeCategories = provider.categories
-        .where((c) => c.isActive)
-        .toList();
-
-    if (activeCategories.isEmpty) {
-      _showMessage('No active expense categories available');
-      amountController.dispose();
-      descriptionController.dispose();
-      return;
-    }
-
-    String selectedCategoryId = activeCategories.first.id;
-    DateTime selectedDate = DateTime.now();
-    PlatformFile? attachedBill;
-    bool isSubmitting = false;
-
-    String formatDate(DateTime date) {
-      return '${date.day.toString().padLeft(2, '0')}/'
-          '${date.month.toString().padLeft(2, '0')}/'
-          '${date.year}';
-    }
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final category = activeCategories.firstWhere(
-              (c) => c.id == selectedCategoryId,
-            );
-
-            final billRequired = category.needsReceipt;
-
-            return AppDialogShell(
-              title: 'New expense claim',
-              child: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Category and Date
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const AppDialogLabel('Category'),
-                              const SizedBox(height: 8),
-                              DropdownButtonFormField<String>(
-                                initialValue: selectedCategoryId,
-                                isExpanded: true,
-                                decoration: appDialogFieldDecoration(),
-                                style: _textStyle(
-                                  size: 12,
-                                  font: FontFamily.poppinsMedium,
-                                ),
-                                items: activeCategories.map((c) {
-                                  return DropdownMenuItem(
-                                    value: c.id,
-                                    child: Text(
-                                      c.name,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  );
-                                }).toList(),
-                                onChanged: (value) {
-                                  if (value != null) {
-                                    setDialogState(() {
-                                      selectedCategoryId = value;
-                                      attachedBill = null;
-                                    });
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const AppDialogLabel('Date'),
-                              const SizedBox(height: 8),
-                              InkWell(
-                                onTap: () async {
-                                  final picked = await showDatePicker(
-                                    context: dialogContext,
-                                    initialDate: selectedDate,
-                                    firstDate: DateTime(2020),
-                                    lastDate: DateTime.now(),
-                                    builder: (context, child) {
-                                      return Theme(
-                                        data: Theme.of(context).copyWith(
-                                          colorScheme: ColorScheme.light(
-                                            primary: _primary,
-                                            onPrimary: Colors.white,
-                                            surface: Colors.white,
-                                            onSurface: AppColors.textDark,
-                                          ),
-                                        ),
-                                        child: child!,
-                                      );
-                                    },
-                                  );
-
-                                  if (picked != null) {
-                                    setDialogState(() {
-                                      selectedDate = picked;
-                                    });
-                                  }
-                                },
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  height: 48,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF5F8F7),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: const Color(0xFFE2E8E6),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          formatDate(selectedDate),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: _textStyle(
-                                            size: 11,
-                                            font: FontFamily.poppinsMedium,
-                                          ),
-                                        ),
-                                      ),
-                                      const Icon(
-                                        Icons.calendar_today_outlined,
-                                        size: 15,
-                                        color: AppColors.textGrey,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Amount
-                    const AppDialogLabel('Amount (₹)'),
-                    const SizedBox(height: 8),
-
-                    CommonTextField(
-                      controller: amountController,
-                      hintText: 'Enter amount',
-                      fontSize: 13,
-                      textInputType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      textInputAction: TextInputAction.next,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Enter amount';
-                        }
-                        final amount = double.tryParse(value.trim());
-                        if (amount == null || amount <= 0) {
-                          return 'Enter a valid amount';
-                        }
-                        return null;
-                      },
-                    ),
-                    // Monthly category limit
-                    if (category.monthlyLimit != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        'Monthly limit for ${category.name}: ${category.limitText}',
-                        style: _textStyle(
-                          size: 11,
-                          color: AppColors.textGrey,
-                          font: FontFamily.poppinsMedium,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-
-                    // Description
-                    const AppDialogLabel('What was it for?'),
-                    const SizedBox(height: 8),
-
-                    CommonTextField(
-                      controller: descriptionController,
-                      hintText: 'Describe your expense...',
-                      fontSize: 13,
-                      maxLine: 3,
-                      textCapitalization: TextCapitalization.sentences,
-                      textInputAction: TextInputAction.newline,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Enter expense description';
-                        }
-                        return null;
-                      },
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Attach Bill
-                    const AppDialogLabel('Supporting document'),
-                    const SizedBox(height: 8),
-
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        if (isSubmitting) return;
-
-                        final file = await FilePicker.pickFile(
-                          type: FileType.custom,
-                          allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
-                        );
-
-                        if (file != null && dialogContext.mounted) {
-                          setDialogState(() => attachedBill = file);
-                        }
-                      },
-                      icon: Icon(
-                        Icons.attach_file_rounded,
-                        size: 17,
-                        color: _primary,
-                      ),
-                      label: Text(
-                        attachedBill?.name ?? 'Attach bill (photo or PDF)',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _textStyle(
-                          size: 12,
-                          color: _primary,
-                          font: FontFamily.poppinsSemiBold,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _primary,
-                        side: BorderSide(color: _border),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 7),
-
-                    Text(
-                      billRequired
-                          ? 'A bill is required for this category.'
-                          : 'Bill attachment is optional.',
-                      style: _textStyle(size: 11, color: AppColors.textGrey),
-                    ),
-
-                    const SizedBox(height: 22),
-
-                    // Shared Actions
-                    AppDialogActions(
-                      cancelLabel: 'Cancel',
-                      primaryLabel: isSubmitting
-                          ? 'Submitting...'
-                          : 'Submit claim',
-                      onCancel: () {
-                        if (!isSubmitting) {
-                          Navigator.pop(dialogContext);
-                        }
-                      },
-                      onPrimary: () async {
-                        if (isSubmitting || !formKey.currentState!.validate()) {
-                          return;
-                        }
-
-                        if (billRequired && attachedBill == null) {
-                          _showMessage('Please attach the required bill');
-                          return;
-                        }
-
-                        setDialogState(() => isSubmitting = true);
-
-                        // Use the provider declared outside StatefulBuilder
-                        final success = await provider.addClaim(
-                          categoryId: selectedCategoryId,
-                          date: selectedDate,
-                          amount: double.parse(amountController.text.trim()),
-                          description: descriptionController.text,
-                          bill: attachedBill,
-                        );
-
-                        if (!mounted || !dialogContext.mounted) return;
-
-                        if (success) {
-                          debugPrint('Expense claim submitted successfully');
-
-                          Navigator.pop(dialogContext);
-                          _showMessage('Expense claim submitted successfully');
-                        } else {
-                          setDialogState(() => isSubmitting = false);
-
-                          debugPrint(
-                            'Expense claim error: '
-                            '${provider.claimActionError}',
-                          );
-
-                          _showMessage(
-                            provider.claimActionError ?? 'Failed to add claim',
-                          );
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    ).then((_) {
-      // Wait for the close animation before disposing.
-      Future.delayed(const Duration(milliseconds: 400), () {
-        amountController.dispose();
-        descriptionController.dispose();
-      });
-    });
   }
 
   Widget _buildClaimsSection(ExpenseProvider provider) {
     final mine = selectedTab == 0;
     final state = mine ? provider.mine : provider.team;
 
-    if (state.isLoading && state.items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
     if (state.error != null && state.items.isEmpty) {
       return Center(
         child: TextButton(
@@ -742,15 +655,22 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     return Column(
       children: [
-        if (state.isLoading) const LinearProgressIndicator(),
         if (state.error != null)
           TextButton(
             onPressed: _loadClaims,
             child: Text('${state.error}\nTap to retry'),
           ),
-        mine ? _buildClaimsList() : _buildAllClaimsTable(),
+        if (mine) _buildSelectAll(provider),
+        _buildClaimsList(),
         if (state.isLoadingMore)
-          const CircularProgressIndicator()
+          const Padding(
+            padding: EdgeInsets.all(10),
+            child: AppLoader(
+              size: 45,
+              color: AppColors.appColor,
+              rippleCount: 3,
+            ),
+          )
         else if (state.moreError != null)
           TextButton(
             onPressed: () => provider.loadMore(mine: mine),
@@ -765,329 +685,165 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
-  // All Claims - Combined Card UI
-  Widget _buildAllClaimsTable() {
-    final claims = filteredClaims;
-
-    if (claims.isEmpty) {
-      return _buildEmptyClaims();
-    }
-
-    Widget detailRow(IconData icon, String label, String value) {
-      return Row(
-        children: [
-          Icon(icon, size: 15, color: AppColors.textGrey),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 65,
-            child: Text(
-              label,
-              style: _textStyle(
-                size: 11,
-                color: AppColors.textGrey,
-                font: FontFamily.poppinsMedium,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: _textStyle(
-                size: 11,
-                color: AppColors.textDark,
-                font: FontFamily.poppinsSemiBold,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    return Column(
-      children: claims.map((claim) {
-        return Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppColors.cardWhite,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _border.withValues(alpha: 0.8)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.025),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          claim.employeeName.isEmpty
-                              ? claim.category
-                              : claim.employeeName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _textStyle(
-                            size: 13,
-                            font: FontFamily.poppinsSemiBold,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_today_rounded,
-                              size: 11,
-                              color: AppColors.textGrey,
-                            ),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                claim.date,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: _textStyle(
-                                  size: 10,
-                                  color: AppColors.textGrey,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildStatus(context.read<ExpenseProvider>().statusOf(claim)),
-                ],
-              ),
-
-              const SizedBox(height: 13),
-
-              // Details Section
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 11,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF6F9F8),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: const Color(0xFFEAF0EE)),
-                ),
-                child: Column(
-                  children: [
-                    detailRow(
-                      Icons.category_outlined,
-                      'Category',
-                      claim.category,
-                    ),
-                    const SizedBox(height: 11),
-                    detailRow(
-                      Icons.currency_rupee_rounded,
-                      'Amount',
-                      '₹${claim.amount.toStringAsFixed(0)}',
-                    ),
-                    const SizedBox(height: 11),
-                    detailRow(
-                      Icons.account_balance_wallet_outlined,
-                      'Paid Via',
-                      claim.paidVia.isEmpty ? '—' : claim.paidVia,
-                    ),
-
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: Divider(
-                        height: 1,
-                        thickness: 0.7,
-                        color: Color(0xFFE5ECE9),
-                      ),
-                    ),
-
-                    // View Details
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.description_outlined,
-                          size: 15,
-                          color: AppColors.textGrey,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Expense Details',
-                            style: _textStyle(
-                              size: 11,
-                              color: AppColors.textGrey,
-                              font: FontFamily.poppinsMedium,
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          height: 30,
-                          child: OutlinedButton(
-                            onPressed: () {
-                              if (widget.onView != null) {
-                                widget.onView!(claim);
-                              } else {
-                                _showClaimDetails(claim);
-                              }
-                            },
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: _primary,
-                              backgroundColor: Colors.white,
-                              side: BorderSide(
-                                color: _primary.withValues(alpha: 0.22),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                              minimumSize: const Size(58, 30),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: Text(
-                              'View',
-                              style: _textStyle(
-                                size: 10,
-                                color: _primary,
-                                font: FontFamily.poppinsSemiBold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  // Claims List - My Claims
+  // Claims List - both tabs
   Widget _buildClaimsList() {
     final claims = filteredClaims;
 
     if (claims.isEmpty) {
-      return _buildEmptyClaims();
+      return Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 588),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(
+          vertical: 38,
+          horizontal: 20,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.cardWhite,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _border),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.receipt_long_outlined,
+              color: _primary,
+              size: 35,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'No expenses found',
+              style: _textStyle(
+                size: 14,
+                font: FontFamily.poppinsSemiBold,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              'Your expenses and claims will appear here.',
+              textAlign: TextAlign.center,
+              style: _textStyle(
+                size: 11,
+                color: AppColors.textGrey,
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
     return Column(
-      children: claims.map((claim) {
+      children: claims.asMap().entries.map((entry) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _buildClaimCard(claim),
+          child: _buildClaimCard(entry.value, entry.key + 1),
         );
       }).toList(),
     );
   }
 
-  // Empty Claims
-  Widget _buildEmptyClaims() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 38, horizontal: 20),
-      decoration: BoxDecoration(
-        color: AppColors.cardWhite,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _border),
-      ),
-      child: Column(
-        children: [
-          Container(
-            height: 58,
-            width: 58,
-            decoration: BoxDecoration(
-              color: _primary.withValues(alpha: 0.08),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.receipt_long_outlined, color: _primary, size: 28),
-          ),
-          const SizedBox(height: 13),
-          Text(
-            'No expenses found',
-            style: _textStyle(size: 14, font: FontFamily.poppinsSemiBold),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Your expense claims will appear here.',
-            textAlign: TextAlign.center,
-            style: _textStyle(size: 11, color: AppColors.textGrey),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildClaimCard(ExpenseModel claim, int number) {
+    final provider = context.read<ExpenseProvider>();
+    final status = provider.statusOf(claim);
+    final isMine = selectedTab == 0;
+    // Only "My expenses" rows are items. Claim rows are plain claims.
+    final ExpenseItemModel? item = claim is ExpenseItemModel ? claim : null;
+    final canCancel = status.toLowerCase().contains('pending');
 
-  // Individual Claim Card - My Claims
-  Widget _buildClaimCard(ExpenseModel claim) {
-    final status = context.read<ExpenseProvider>().statusOf(claim);
+    final claimNumber = isMine
+        ? item?.claimNumber ?? ''
+        : provider.claimNumberOf(claim);
 
-    Widget detailRow(IconData icon, String label, String value) {
-      return Row(
+    // An expense without a claim can still be edited or deleted.
+    final isClaimed =
+        item != null && (item.claimId.isNotEmpty || claimNumber.isNotEmpty);
+
+    final heading = isMine ? '#$number  EXPENSE TITLE' : 'CLAIM';
+    final rawTitle = isMine ? item?.title ?? '' : claimNumber;
+    final title = rawTitle.isEmpty ? '—' : rawTitle;
+
+    Widget label(String text) {
+      return Text(
+        text,
+        style: _textStyle(
+          size: 11,
+          color: AppColors.textGrey,
+          font: FontFamily.poppinsMedium,
+        ),
+      );
+    }
+
+    Widget detail(String name, String value) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 15, color: AppColors.textGrey),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 65,
-            child: Text(
-              label,
-              style: _textStyle(
-                size: 11,
-                color: AppColors.textGrey,
-                font: FontFamily.poppinsMedium,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: _textStyle(
-                size: 11,
-                color: AppColors.textDark,
-                font: FontFamily.poppinsSemiBold,
-              ),
+          label(name),
+          const SizedBox(height: 3),
+          Text(
+            value.trim().isEmpty ? '—' : value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _textStyle(
+              size: 12,
+              color: AppColors.textDark,
+              font: FontFamily.poppinsSemiBold,
             ),
           ),
         ],
       );
     }
 
+    Widget detailRow(Widget left, Widget right) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: left),
+          const SizedBox(width: 12),
+          Expanded(child: right),
+        ],
+      );
+    }
+
+    Widget actionButton(String label, Color color, VoidCallback onPressed) {
+      return SizedBox(
+        height: 30,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: color,
+            backgroundColor: Colors.white,
+            side: BorderSide(color: color.withValues(alpha: 0.3)),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            minimumSize: const Size(58, 30),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: Text(
+            label,
+            style: _textStyle(
+              size: 11,
+              color: color,
+              font: FontFamily.poppinsSemiBold,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: AppColors.cardWhite,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _border.withValues(alpha: 0.8)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            blurRadius: 7,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -1095,175 +851,180 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      claim.category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _textStyle(
-                        size: 13,
-                        font: FontFamily.poppinsSemiBold,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_today_rounded,
-                          size: 11,
-                          color: AppColors.textGrey,
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            claim.date,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _textStyle(
-                              size: 10,
-                              color: AppColors.textGrey,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              _buildStatus(status),
-            ],
-          ),
-
-          const SizedBox(height: 13),
-
-          // Details section
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF6F9F8),
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: const Color(0xFFEAF0EE)),
-            ),
-            child: Column(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
+            child: Row(
               children: [
-                detailRow(
-                  Icons.currency_rupee_rounded,
-                  'Amount',
-                  '₹${claim.amount.toStringAsFixed(0)}',
-                ),
-                const SizedBox(height: 11),
-                detailRow(
-                  Icons.account_balance_wallet_outlined,
-                  'Paid Via',
-                  claim.paidVia.isEmpty ? '—' : claim.paidVia,
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  child: Divider(
-                    height: 1,
-                    thickness: 0.7,
-                    color: Color(0xFFE5ECE9),
-                  ),
-                ),
-
-                // View action
-                Row(
-                  children: [
-                    Icon(
-                      Icons.description_outlined,
-                      size: 15,
-                      color: AppColors.textGrey,
+                // Tick box for expenses that are not claimed yet.
+                if (isMine && item != null && !isClaimed) ...[
+                  SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: Checkbox(
+                      value: _selectedIds.contains(item.itemId),
+                      activeColor: _primary,
+                      onChanged: (checked) => setState(() {
+                        if (checked == true) {
+                          _selectedIds.add(item.itemId);
+                        } else {
+                          _selectedIds.remove(item.itemId);
+                        }
+                      }),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Expense Details',
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        heading,
                         style: _textStyle(
-                          size: 11,
+                          size: 10,
                           color: AppColors.textGrey,
                           font: FontFamily.poppinsMedium,
-                        ),
+                        ).copyWith(letterSpacing: 0.4),
                       ),
-                    ),
-                    SizedBox(
-                      height: 30,
-                      child: OutlinedButton(
-                        onPressed: () {
-                          if (widget.onView != null) {
-                            widget.onView!(claim);
-                          } else {
-                            _showClaimDetails(claim);
-                          }
-                        },
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _primary,
-                          backgroundColor: Colors.white,
-                          side: BorderSide(
-                            color: _primary.withValues(alpha: 0.22),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          minimumSize: const Size(58, 30),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: Text(
-                          'View',
-                          style: _textStyle(
-                            size: 10,
-                            color: _primary,
-                            font: FontFamily.poppinsSemiBold,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (status.toLowerCase() == 'pending') ...[
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        height: 30,
-                        child: OutlinedButton(
-                          onPressed:
-                              context
-                                  .read<ExpenseProvider>()
-                                  .cancellingIds
-                                  .contains(claim.id)
-                              ? null
-                              : () => _cancelClaim(claim),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: _primary,
-                            backgroundColor: Colors.white,
-                            side: BorderSide(
-                              color: _primary.withValues(alpha: 0.22),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            minimumSize: const Size(58, 30),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: Text(
-                            'Cancel',
-                            style: _textStyle(
-                              size: 10,
-                              color: _primary,
-                              font: FontFamily.poppinsSemiBold,
-                            ),
-                          ),
-                        ),
+                      const SizedBox(height: 3),
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _textStyle(size: 14, font: FontFamily.poppinsBold),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'AMOUNT',
+                      style: _textStyle(
+                        size: 10,
+                        color: AppColors.textGrey,
+                        font: FontFamily.poppinsMedium,
+                      ).copyWith(letterSpacing: 0.4),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _formatRupees(claim.amount),
+                      style: _textStyle(
+                        size: 17,
+                        color: _primary,
+                        font: FontFamily.poppinsBold,
+                      ),
+                    ),
                   ],
                 ),
               ],
             ),
+          ),
+
+          Divider(height: 1, color: _border),
+
+          // Details
+          Padding(
+            padding: const EdgeInsets.fromLTRB(13, 10, 13, 11),
+            child: Column(
+              children: isMine
+                  ? [
+                      detailRow(
+                        detail('Category', claim.category),
+                        detail('Date', claim.date),
+                      ),
+                      const SizedBox(height: 10),
+                      detailRow(
+                        detail('Merchant', item?.merchant ?? ''),
+                        detail('Bill number', item?.billNumber ?? ''),
+                      ),
+                    ]
+                  : [
+                      detailRow(
+                        detail('Date', claim.date),
+                        detail('Category', claim.category),
+                      ),
+                      const SizedBox(height: 10),
+                      detailRow(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            label('Status'),
+                            const SizedBox(height: 3),
+                            _buildStatus(status),
+                          ],
+                        ),
+                        detail('Paid via', claim.paidVia),
+                      ),
+                    ],
+            ),
+          ),
+
+          Divider(height: 1, color: _border),
+
+          // My expenses: claim number and status, or Edit and Delete.
+          // Expense claims: View and Cancel.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(13, 9, 13, 10),
+            child: isMine
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          isClaimed ? 'Claim  $claimNumber' : 'Not claimed',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _textStyle(
+                            size: 12,
+                            color: isClaimed ? null : AppColors.textGrey,
+                            font: isClaimed
+                                ? FontFamily.poppinsBold
+                                : FontFamily.poppinsMedium,
+                          ),
+                        ),
+                      ),
+                      if (isClaimed)
+                        _buildStatus(status)
+                      else if (item != null) ...[
+                        actionButton('Edit', _primary, () {
+                          showAddExpenseDialog(
+                            context,
+                            provider,
+                            _showMessage,
+                            item: item,
+                          );
+                        }),
+                        const SizedBox(width: 8),
+                        actionButton(
+                          'Delete',
+                          const Color(0xFFBA3030),
+                          () => _deleteExpense(item),
+                        ),
+                      ],
+                    ],
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      actionButton('View', _primary, () {
+                        if (widget.onView != null) {
+                          widget.onView!(claim);
+                        } else {
+                          _showClaimDetails(claim);
+                        }
+                      }),
+                      if (canCancel) ...[
+                        const SizedBox(width: 8),
+                        actionButton(
+                          'Cancel',
+                          const Color(0xFFBA3030),
+                          () => _cancelClaim(claim),
+                        ),
+                      ],
+                    ],
+                  ),
           ),
         ],
       ),
@@ -1468,10 +1229,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   // Status Badge
   Widget _buildStatus(String status) {
     final normalized = status.toLowerCase();
-
     Color foreground;
     Color background;
-
     switch (normalized) {
       case 'approved':
         foreground = const Color(0xFF16834A);
@@ -1490,7 +1249,6 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         foreground = const Color(0xFFB7791F);
         background = const Color(0xFFFFF5DF);
     }
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
@@ -1509,521 +1267,1006 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
-  // Categories
-  Widget _buildCategories(ExpenseProvider provider) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Add Category Button
-        Align(
-          alignment: Alignment.centerLeft,
-          child: SizedBox(
-            height: 42,
-            child: ElevatedButton(
-              onPressed: () {
-                _showCategoryDialog();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 17),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: Text(
-                'Add Category',
-                style: _textStyle(
-                  size: 12,
-                  color: Colors.white,
-                  font: FontFamily.poppinsSemiBold,
-                ),
-              ),
-            ),
+  Widget _buildAdvanceRequests(ExpenseProvider provider) {
+    final state = provider.myAdvancesState;
+    final advances = provider.myAdvances;
+
+    String dateText(DateTime? date) {
+      if (date == null) return '-';
+      return '${date.day.toString().padLeft(2, '0')}/'
+          '${date.month.toString().padLeft(2, '0')}/'
+          '${date.year}';
+    }
+
+    String money(double amount) => _formatRupees(amount);
+
+    Widget statusBadge(String status) {
+      final normalized = status.toUpperCase();
+
+      final Color bg = normalized == 'APPROVED'
+          ? const Color(0xFFE5F5EC)
+          : normalized == 'REJECTED' || normalized == 'CANCELLED'
+          ? const Color(0xFFFCE8E8)
+          : normalized == 'PAID'
+          ? const Color(0xFFE5F0FC)
+          : const Color(0xFFFFF2DE);
+
+      final Color fg = normalized == 'APPROVED'
+          ? const Color(0xFF16834A)
+          : normalized == 'REJECTED' || normalized == 'CANCELLED'
+          ? const Color(0xFFBA3030)
+          : normalized == 'PAID'
+          ? const Color(0xFF2466A5)
+          : const Color(0xFFB7791F);
+
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          status.isEmpty ? 'PENDING' : status.toUpperCase(),
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsBold,
+            fontSize: 9,
+            color: fg,
           ),
         ),
+      );
+    }
 
-        const SizedBox(height: 16),
-
-        // Loading (first time only)
-        if (provider.isCategoryLoading && provider.categories.isEmpty) ...[
-          const LinearProgressIndicator(),
-          const SizedBox(height: 12),
-        ],
-
-        // Error
-        if (provider.categoryError != null)
-          Center(
-            child: TextButton(
-              onPressed: provider.fetchCategories,
-              child: Text(
-                '${provider.categoryError}\nTap to retry',
-                textAlign: TextAlign.center,
+    Widget detail(String label, String value, {bool highlight = false}) {
+      return Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: _textStyle(
+                size: 10,
+                color: AppColors.textGrey,
+                font: FontFamily.poppinsMedium,
               ),
             ),
-          ),
-
-        // Empty
-        if (!provider.isCategoryLoading &&
-            provider.categoryError == null &&
-            provider.categories.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 30),
-              child: Text(
-                'No categories found',
-                style: _textStyle(size: 13, color: AppColors.textGrey),
+            const SizedBox(height: 5),
+            Text(
+              value.isEmpty ? '-' : value,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: _textStyle(
+                size: highlight ? 15 : 12,
+                color: highlight ? _primary : AppColors.textDark,
+                font: FontFamily.poppinsSemiBold,
               ),
             ),
-          ),
+          ],
+        ),
+      );
+    }
 
-        // Category Cards
-        ...provider.categories.map((category) {
-          final isActive = category.isActive;
-          final billNeeded = category.needsReceipt;
+    Widget advanceCard(dynamic advance) {
+      final canCancel = advance.status.toUpperCase() == 'PENDING';
 
-          return Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 11),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.cardWhite,
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: _border),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.025),
-                  blurRadius: 9,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+      final number = advance.advanceNumber.isEmpty
+          ? 'ADV-${advance.id}'
+          : advance.advanceNumber;
+
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: AppColors.cardWhite,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _border),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.025),
+              blurRadius: 7,
+              offset: const Offset(0, 2),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Category Name and Edit
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'CATEGORY',
-                            style: _textStyle(
-                              size: 9,
-                              color: AppColors.textGrey,
-                              font: FontFamily.poppinsMedium,
-                            ).copyWith(letterSpacing: 0.6),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(13, 12, 13, 11),
+              child: Row(
+                children: [
+                  Container(
+                    height: 38,
+                    width: 38,
+                    decoration: BoxDecoration(
+                      color: _primary.withValues(alpha: 0.09),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: _primary,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          number,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _textStyle(
+                            size: 13,
+                            font: FontFamily.poppinsBold,
                           ),
-                          Text(
-                            category.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _textStyle(
-                              size: 13,
-                              font: FontFamily.poppinsSemiBold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    OutlinedButton(
-                      onPressed: () {
-                        _showCategoryDialog(category: category);
-                      },
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _primary,
-                        backgroundColor: Colors.white,
-                        side: BorderSide(
-                          color: _primary.withValues(alpha: 0.20),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 7,
-                        ),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        'Edit',
-                        style: _textStyle(
-                          size: 11,
-                          color: _primary,
-                          font: FontFamily.poppinsSemiBold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 9),
-
-                Divider(height: 1, thickness: 0.8, color: _border),
-
-                const SizedBox(height: 9),
-
-                // Category Information
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _categoryInfo('MONTHLY LIMIT', category.limitText),
-                    ),
-                    Expanded(
-                      child: _categoryInfo(
-                        'BILL NEEDED',
-                        billNeeded ? 'Yes' : 'No',
-                      ),
-                    ),
-                    Expanded(
-                      child: _categoryInfo(
-                        'ACTIVE',
-                        isActive ? 'Yes' : 'No',
-                        isActive: isActive,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
-    );
-  }
-
-  // Add / Edit Category Dialog
-  void _showCategoryDialog({ExpenseCategoryModel? category}) {
-    final isEdit = category != null;
-
-    final nameController = TextEditingController(text: category?.name ?? '');
-
-    // Convert formatted limit into an editable number.
-    final existingLimit =
-        category?.limitText.replaceAll(RegExp(r'[^0-9.]'), '') ?? '';
-
-    final limitController = TextEditingController(text: existingLimit);
-
-    final formKey = GlobalKey<FormState>();
-
-    bool billCompulsory = category?.needsReceipt ?? true;
-    bool isActive = category?.isActive ?? true;
-    bool isSaving = false;
-
-    final provider = context.read<ExpenseProvider>();
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AppDialogShell(
-              title: isEdit ? 'Edit category' : 'Add category',
-              child: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Category name
-                    const AppDialogLabel('Category name'),
-                    const SizedBox(height: 8),
-
-                    CommonTextField(
-                      controller: nameController,
-                      hintText: 'Enter category name',
-                      fontSize: 13,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.next,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Enter category name';
-                        }
-
-                        final exists = provider.categories.any(
-                          (c) =>
-                              c.id != category?.id &&
-                              c.name.trim().toLowerCase() ==
-                                  value.trim().toLowerCase(),
-                        );
-
-                        // The list updates while saving, so skip it then.
-                        return exists && !isSaving
-                            ? 'Category already exists'
-                            : null;
-                      },
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Monthly limit
-                    const AppDialogLabel(
-                      'Monthly limit per employee (₹, optional)',
-                    ),
-                    const SizedBox(height: 8),
-
-                    CommonTextField(
-                      controller: limitController,
-                      hintText: 'No limit',
-                      fontSize: 13,
-                      textInputType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      textInputAction: TextInputAction.done,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return null;
-                        }
-
-                        final amount = double.tryParse(value.trim());
-
-                        if (amount == null || amount <= 0) {
-                          return 'Enter a valid limit';
-                        }
-
-                        return null;
-                      },
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    // Bill compulsory
-                    InkWell(
-                      onTap: isSaving
-                          ? null
-                          : () {
-                              setDialogState(() {
-                                billCompulsory = !billCompulsory;
-                              });
-                            },
-                      borderRadius: BorderRadius.circular(8),
-                      child: Row(
-                        children: [
-                          Checkbox(
-                            value: billCompulsory,
-                            activeColor: _primary,
-                            onChanged: isSaving
-                                ? null
-                                : (value) {
-                                    setDialogState(() {
-                                      billCompulsory = value ?? false;
-                                    });
-                                  },
-                          ),
-                          const Expanded(
-                            child: Text(
-                              'Bill is compulsory',
-                              style: TextStyle(
-                                fontFamily: FontFamily.poppinsMedium,
-                                fontSize: 13,
-                                color: AppColors.textDark,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Active status - Edit only
-                    if (isEdit)
-                      InkWell(
-                        onTap: isSaving
-                            ? null
-                            : () {
-                                setDialogState(() {
-                                  isActive = !isActive;
-                                });
-                              },
-                        borderRadius: BorderRadius.circular(8),
-                        child: Row(
+                        const SizedBox(height: 4),
+                        Row(
                           children: [
-                            Checkbox(
-                              value: isActive,
-                              activeColor: _primary,
-                              onChanged: isSaving
-                                  ? null
-                                  : (value) {
-                                      setDialogState(() {
-                                        isActive = value ?? false;
-                                      });
-                                    },
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 11,
+                              color: AppColors.textGrey,
                             ),
-                            const Expanded(
-                              child: Text(
-                                'Active',
-                                style: TextStyle(
-                                  fontFamily: FontFamily.poppinsMedium,
-                                  fontSize: 13,
-                                  color: AppColors.textDark,
-                                ),
+                            const SizedBox(width: 5),
+                            Text(
+                              dateText(advance.createdAt),
+                              style: _textStyle(
+                                size: 10,
+                                color: AppColors.textGrey,
                               ),
                             ),
                           ],
                         ),
+                      ],
+                    ),
+                  ),
+                  statusBadge(advance.status),
+                ],
+              ),
+            ),
+
+            Divider(height: 1, color: _border),
+
+            // Amount details
+            Padding(
+              padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
+              child: Row(
+                children: [
+                  detail(
+                    'REQUESTED AMOUNT',
+                    money(advance.amount),
+                    highlight: true,
+                  ),
+                  const SizedBox(width: 12),
+                  detail('LEFT TO SETTLE', money(advance.balance)),
+                ],
+              ),
+            ),
+
+            // Purpose
+            Padding(
+              padding: const EdgeInsets.fromLTRB(13, 0, 13, 12),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF6F9F8),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'PURPOSE',
+                      style: _textStyle(
+                        size: 9,
+                        color: AppColors.textGrey,
+                        font: FontFamily.poppinsSemiBold,
                       ),
-
-                    const SizedBox(height: 18),
-
-                    // Actions
-                    AppDialogActions(
-                      cancelLabel: 'Cancel',
-                      primaryLabel: isSaving
-                          ? (isEdit ? 'Updating...' : 'Saving...')
-                          : (isEdit ? 'Update category' : 'Save category'),
-
-                      onCancel: () {
-                        if (!isSaving) {
-                          Navigator.pop(dialogContext);
-                        }
-                      },
-
-                      onPrimary: () async {
-                        if (isSaving) return;
-
-                        if (!formKey.currentState!.validate()) {
-                          return;
-                        }
-
-                        setDialogState(() {
-                          isSaving = true;
-                        });
-
-                        try {
-                          final limitText = limitController.text.trim();
-
-                          final monthlyLimit = limitText.isEmpty
-                              ? null
-                              : double.tryParse(limitText);
-
-                          final success = isEdit
-                              ? await provider.updateCategory(
-                                  id: category.id,
-                                  name: nameController.text.trim(),
-                                  monthlyLimit: monthlyLimit,
-                                  needsReceipt: billCompulsory,
-                                  isActive: isActive,
-                                )
-                              : await provider.addCategory(
-                                  name: nameController.text.trim(),
-                                  monthlyLimit: monthlyLimit,
-                                  needsReceipt: billCompulsory,
-                                  isActive: true,
-                                );
-
-                          if (!mounted || !dialogContext.mounted) return;
-
-                          if (success) {
-                            Navigator.pop(dialogContext);
-
-                            _showMessage(
-                              isEdit
-                                  ? 'Category updated successfully'
-                                  : 'Category added successfully',
-                            );
-                          } else {
-                            setDialogState(() {
-                              isSaving = false;
-                            });
-
-                            _showMessage(
-                              provider.categoryActionError ??
-                                  (isEdit
-                                      ? 'Failed to update category'
-                                      : 'Failed to add category'),
-                            );
-                          }
-                        } catch (e) {
-                          debugPrint('CATEGORY SAVE ERROR: $e');
-
-                          if (!mounted || !dialogContext.mounted) return;
-
-                          setDialogState(() {
-                            isSaving = false;
-                          });
-
-                          _showMessage(
-                            'Something went wrong. Please try again.',
-                          );
-                        }
-                      },
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      advance.purpose.isEmpty ? '-' : advance.purpose,
+                      style: _textStyle(size: 12),
                     ),
                   ],
                 ),
               ),
-            );
-          },
-        );
-      },
-    ).then((_) {
-      // Wait for the close animation before disposing.
-      Future.delayed(const Duration(milliseconds: 400), () {
-        nameController.dispose();
-        limitController.dispose();
-      });
+            ),
+
+            Divider(height: 1, color: _border),
+
+            // Footer action
+            Padding(
+              padding: const EdgeInsets.fromLTRB(13, 9, 13, 10),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 15,
+                    color: AppColors.textGrey,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Advance request',
+                      style: _textStyle(size: 10, color: AppColors.textGrey),
+                    ),
+                  ),
+                  if (canCancel)
+                    SizedBox(
+                      height: 32,
+                      child: OutlinedButton(
+                        onPressed: () => _cancelAdvance(advance.id),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFBA3030),
+                          side: BorderSide(
+                            color: const Color(
+                              0xFFBA3030,
+                            ).withValues(alpha: 0.3),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Text(
+                          'Cancel',
+                          style: _textStyle(
+                            size: 11,
+                            color: const Color(0xFFBA3030),
+                            font: FontFamily.poppinsSemiBold,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (state.error != null && advances.isEmpty) {
+      return Expanded(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(state.error!, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => provider.fetchMyAdvances(refresh: true),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (advances.isEmpty) {
+      return Expanded(
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 38, horizontal: 20),
+          decoration: BoxDecoration(
+            color: AppColors.cardWhite,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _border),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.account_balance_wallet_outlined,
+                color: _primary,
+                size: 35,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'No advance requests found',
+                style: _textStyle(
+                  size: 14,
+                  font: FontFamily.poppinsSemiBold,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Your advance requests will appear here.',
+                style: _textStyle(
+                  size: 11,
+                  color: AppColors.textGrey,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Expanded(
+      child: Column(
+        children: [
+          if (state.error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                state.error!,
+                style: _textStyle(size: 11, color: const Color(0xFFBA3030)),
+              ),
+            ),
+          Expanded(
+            child: ListView.builder(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.only(top: 2, bottom: 12),
+              itemCount: advances.length,
+              itemBuilder: (context, index) {
+                return advanceCard(advances[index]);
+              },
+            ),
+          ),
+          if (state.isLoadingMore)
+            const Padding(
+              padding: EdgeInsets.all(10),
+              child: AppLoader(
+                size: 45,
+                color: AppColors.appColor,
+                rippleCount: 3,
+              ),
+            )
+          else if (state.hasMore)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: state.isFetching
+                    ? null
+                    : () => provider.fetchMyAdvances(),
+                child: const Text('Load more'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class AskAdvanceButton extends StatelessWidget {
+  final ValueChanged<String> showMessage;
+
+  const AskAdvanceButton({super.key, required this.showMessage});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 42,
+      child: ElevatedButton(
+        onPressed: () => showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => _AdvanceRequestDialog(
+            provider: context.read<ExpenseProvider>(),
+            showMessage: showMessage,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.appColor,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
+        ),
+        child: Text(
+          'Ask for an advance',
+          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 12),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddExpenseDialog extends StatefulWidget {
+  final ExpenseProvider provider;
+  final List<ExpenseCategoryModel> categories;
+  final ValueChanged<String> showMessage;
+  final ExpenseItemModel? item; // null = new expense
+
+  const _AddExpenseDialog({
+    required this.provider,
+    required this.categories,
+    required this.showMessage,
+    this.item,
+  });
+
+  @override
+  State<_AddExpenseDialog> createState() => _AddExpenseDialogState();
+}
+
+class _AddExpenseDialogState extends State<_AddExpenseDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _costCenter = TextEditingController();
+  final _title = TextEditingController();
+  final _amount = TextEditingController();
+  final _billNumber = TextEditingController();
+  final _merchant = TextEditingController();
+  final _remark = TextEditingController();
+
+  late String _categoryId = widget.categories.first.id;
+  DateTime _date = DateTime.now();
+  PlatformFile? _bill;
+  List<ExpenseReceipt> _existing = []; // Bills already saved.
+  bool _saving = false;
+
+  bool get _isEdit => widget.item != null;
+
+  ExpenseCategoryModel get _category =>
+      widget.categories.firstWhere((c) => c.id == _categoryId);
+
+  @override
+  void initState() {
+    super.initState();
+
+    final item = widget.item;
+    if (item == null) return;
+
+    if (widget.categories.any((c) => c.id == item.categoryId)) {
+      _categoryId = item.categoryId;
+    }
+    _costCenter.text = widget.provider.itemText(item.itemId, 'costCenter');
+    _title.text = item.title;
+    _amount.text = item.amount == item.amount.roundToDouble()
+        ? item.amount.toStringAsFixed(0)
+        : item.amount.toString();
+    _billNumber.text = item.billNumber;
+    _merchant.text = item.merchant;
+    _remark.text = widget.provider.itemText(item.itemId, 'remark');
+    _date = DateTime.tryParse(item.rawDate) ?? _date;
+    _existing = List.of(item.receipts);
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _costCenter,
+      _title,
+      _amount,
+      _billNumber,
+      _merchant,
+      _remark,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  TextStyle _style(double size, {Color? color, String? font}) => TextStyle(
+    fontFamily: font ?? FontFamily.poppinsMedium,
+    fontSize: size,
+    color: color ?? AppColors.textDark,
+  );
+
+  Future<void> _save({bool addAnother = false, bool claim = false}) async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+
+    if (_category.needsReceipt && _bill == null && _existing.isEmpty) {
+      widget.showMessage('Please attach the required bill');
+      return;
+    }
+
+    setState(() => _saving = true);
+
+    final savedId = await widget.provider.saveExpense(
+      id: widget.item?.itemId,
+      categoryId: _categoryId,
+      title: _title.text,
+      date: _date,
+      amount: double.parse(_amount.text.trim()),
+      costCenter: _costCenter.text,
+      billNumber: _billNumber.text,
+      merchant: _merchant.text,
+      remark: _remark.text,
+      keptReceipts: _existing,
+      bill: _bill,
+    );
+
+    if (!mounted) return;
+
+    if (savedId == null) {
+      setState(() => _saving = false);
+      widget.showMessage(
+        widget.provider.claimActionError ?? 'Failed to save expense',
+      );
+      return;
+    }
+
+    if (claim) {
+      final claimed =
+          savedId.isNotEmpty && await widget.provider.claimExpenses([savedId]);
+      if (!mounted) return;
+
+      // The expense is saved either way, so close to avoid a duplicate.
+      widget.showMessage(
+        claimed
+            ? 'Claim submitted for approval'
+            : 'Saved, but not claimed. '
+                  '${widget.provider.claimActionError ?? 'Claim it from the list.'}',
+      );
+      Navigator.pop(context);
+      return;
+    }
+
+    widget.showMessage(_isEdit ? 'Expense updated' : 'Expense saved');
+
+    if (!addAnother) {
+      Navigator.pop(context);
+      return;
+    }
+
+    // Keep category, date and cost center for the next expense.
+    setState(() {
+      _title.clear();
+      _amount.clear();
+      _billNumber.clear();
+      _merchant.clear();
+      _remark.clear();
+      _bill = null;
+      _saving = false;
     });
   }
 
-  // Category Information
-  Widget _categoryInfo(String label, String value, {bool? isActive}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 16,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _textStyle(
-              size: 9,
-              color: AppColors.textGrey,
-              font: FontFamily.poppinsMedium,
-            ).copyWith(letterSpacing: 0.4),
+  Future<void> _pickDate() async {
+    final first = DateTime(2020);
+    final last = DateTime.now();
+
+    final picked = await showDatePicker(
+      context: context,
+      // A saved date outside the range would crash the picker.
+      initialDate: _date.isAfter(last) || _date.isBefore(first) ? last : _date,
+      firstDate: first,
+      lastDate: last,
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: ColorScheme.light(
+            primary: AppColors.appColor,
+            onPrimary: Colors.white,
+            surface: Colors.white,
+            onSurface: AppColors.textDark,
           ),
         ),
-        SizedBox(
-          height: 20,
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: isActive == null
-                ? Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _textStyle(size: 11, font: FontFamily.poppinsSemiBold),
-                  )
-                : Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? const Color(0xFFE8F7EE)
-                          : const Color(0xFFFFEEEE),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      value,
-                      style: _textStyle(
-                        size: 10,
-                        color: isActive
-                            ? const Color(0xFF16834A)
-                            : const Color(0xFFBA3030),
-                        font: FontFamily.poppinsSemiBold,
+        child: child!,
+      ),
+    );
+    if (picked != null && mounted) setState(() => _date = picked);
+  }
+
+  Future<void> _pickBill() async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
+    );
+    if (file != null && mounted) setState(() => _bill = file);
+  }
+
+  Widget _field(String label, Widget child) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [AppDialogLabel(label), const SizedBox(height: 8), child],
+  );
+
+  Widget _pair(Widget left, Widget right) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: left),
+      const SizedBox(width: 12),
+      Expanded(child: right),
+    ],
+  );
+
+  Widget _text(
+    String label,
+    TextEditingController controller,
+    String hint, {
+    String? requiredMessage,
+  }) {
+    return _field(
+      label,
+      CommonTextField(
+        controller: controller,
+        hintText: hint,
+        fontSize: 13,
+        textInputAction: TextInputAction.next,
+        validator: (value) =>
+            requiredMessage != null && (value ?? '').trim().isEmpty
+            ? requiredMessage
+            : null,
+      ),
+    );
+  }
+
+  Widget _button(String label, VoidCallback? onPressed, {bool filled = false}) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(11),
+    );
+    final text = Text(
+      label,
+      style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 12),
+    );
+
+    return filled
+        ? ElevatedButton(
+            onPressed: onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.appColor,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: shape,
+            ),
+            child: text,
+          )
+        : OutlinedButton(
+            onPressed: onPressed,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.appColor,
+              side: BorderSide(color: AppColors.border),
+              shape: shape,
+            ),
+            child: text,
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final category = _category;
+    final date =
+        '${_date.day.toString().padLeft(2, '0')}/'
+        '${_date.month.toString().padLeft(2, '0')}/${_date.year}';
+
+    return PopScope(
+      canPop: !_saving,
+      child: AppDialogShell(
+        title: _isEdit ? 'Edit expense' : 'Add expense',
+        maxWidth: 460,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 14,
+            children: [
+              _pair(
+                _field(
+                  'Expense category *',
+                  DropdownButtonFormField<String>(
+                    initialValue: _categoryId,
+                    isExpanded: true,
+                    decoration: appDialogFieldDecoration(),
+                    style: _style(12),
+                    items: widget.categories
+                        .map(
+                          (c) => DropdownMenuItem(
+                            value: c.id,
+                            child: Text(
+                              c.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: _saving
+                        ? null
+                        : (value) {
+                            if (value == null) return;
+                            setState(() {
+                              _categoryId = value;
+                              _bill = null;
+                            });
+                          },
+                  ),
+                ),
+                _field(
+                  'Expense date *',
+                  InkWell(
+                    onTap: _saving ? null : _pickDate,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F8F7),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(date, style: _style(12))),
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            size: 15,
+                            color: AppColors.textGrey,
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                ),
+              ),
+              _text(
+                'Expense title *',
+                _title,
+                'e.g. Client visit cab',
+                requiredMessage: 'Enter expense title',
+              ),
+              _pair(
+                _field(
+                  'Amount (₹) *',
+                  CommonTextField(
+                    controller: _amount,
+                    hintText: 'e.g. 450',
+                    fontSize: 13,
+                    textInputType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      final n = double.tryParse((value ?? '').trim());
+                      return n == null || n <= 0
+                          ? 'Enter a valid amount'
+                          : null;
+                    },
+                  ),
+                ),
+                _text(
+                  'Bill number *',
+                  _billNumber,
+                  'e.g. INV-98214',
+                  requiredMessage: 'Enter bill number',
+                ),
+              ),
+              _pair(
+                _text('Cost center', _costCenter, 'e.g. Sales'),
+                _text('Merchant name', _merchant, 'e.g. Shree Travels'),
+              ),
+              _field(
+                'Remark',
+                CommonTextField(
+                  controller: _remark,
+                  hintText: '',
+                  fontSize: 13,
+                  maxLine: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.newline,
+                ),
+              ),
+              if (category.monthlyLimit != null)
+                Text(
+                  'Monthly limit for ${category.name}: ${category.limitText}',
+                  style: _style(11, color: AppColors.textGrey),
+                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 6,
+                children: [
+                  _button(
+                    _bill?.name ?? 'Attach bill (photo or PDF)',
+                    _saving ? null : _pickBill,
+                  ),
+                  // Saved bills, each with a remove (x) button.
+                  for (final r in _existing)
+                    InputChip(
+                      label: Text(
+                        r.name.isEmpty ? 'Expense receipt' : r.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: _style(11),
+                      ),
+                      onDeleted: _saving
+                          ? null
+                          : () => setState(() => _existing.remove(r)),
+                    ),
+                  Text(
+                    category.needsReceipt
+                        ? 'A bill is needed for this category.'
+                        : 'Bill attachment is optional.',
+                    style: _style(11, color: AppColors.textGrey),
+                  ),
+                ],
+              ),
+              if (_saving) const LinearProgressIndicator(),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    _button(
+                      'Cancel',
+                      _saving ? null : () => Navigator.pop(context),
+                    ),
+                    _button('Save', _saving ? null : () => _save()),
+                    if (!_isEdit)
+                      _button(
+                        'Save & add another',
+                        _saving ? null : () => _save(addAnother: true),
+                      ),
+                    // Saves first, then claims this expense.
+                    _button(
+                      'Claim',
+                      _saving ? null : () => _save(claim: true),
+                      filled: true,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _AdvanceRequestDialog extends StatefulWidget {
+  final ExpenseProvider provider;
+  final ValueChanged<String> showMessage;
+
+  const _AdvanceRequestDialog({
+    required this.provider,
+    required this.showMessage,
+  });
+
+  @override
+  State<_AdvanceRequestDialog> createState() => _AdvanceRequestDialogState();
+}
+
+class _AdvanceRequestDialogState extends State<_AdvanceRequestDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _amount = TextEditingController();
+  final _purpose = TextEditingController();
+
+  bool _sending = false;
+  String? _error; // Shown inside the dialog, e.g. "Max 3 open advances".
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _purpose.dispose();
+    super.dispose();
+  }
+
+  double? get _parsedAmount {
+    final n = double.tryParse(_amount.text.replaceAll(',', '').trim());
+    return n != null && n.isFinite && n > 0 ? n : null;
+  }
+
+  Future<void> _send() async {
+    if (_sending || !_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+
+    final success = await widget.provider.requestAdvance(
+      amount: _parsedAmount!,
+      purpose: _purpose.text,
+    );
+
+    if (success) {
+      widget.showMessage('Advance request sent');
+      if (mounted) Navigator.pop(context);
+      return;
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _sending = false;
+      _error = widget.provider.advanceRequestError ?? 'Failed to send request';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(11),
+    );
+    final buttonText = TextStyle(
+      fontFamily: FontFamily.poppinsSemiBold,
+      fontSize: 13,
+    );
+
+    return PopScope(
+      canPop: !_sending,
+      child: AppDialogShell(
+        title: 'Ask for an advance',
+        maxWidth: 460,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AppDialogLabel('Amount (₹)'),
+              const SizedBox(height: 8),
+              CommonTextField(
+                controller: _amount,
+                hintText: '',
+                fontSize: 13,
+                textInputType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.next,
+                validator: (_) =>
+                    _parsedAmount == null ? 'Enter a valid amount' : null,
+              ),
+              const SizedBox(height: 14),
+              const AppDialogLabel('What is it for?'),
+              const SizedBox(height: 8),
+              CommonTextField(
+                controller: _purpose,
+                hintText: 'e.g. Client visit to Pune, 2 days',
+                fontSize: 13,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.done,
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? 'Enter what the advance is for'
+                    : null,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _error!,
+                  style: TextStyle(
+                    fontFamily: FontFamily.poppinsMedium,
+                    fontSize: 12,
+                    color: const Color(0xFFBA3030),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 10,
+                  runSpacing: 4,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _sending ? null : () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.appColor,
+                        side: BorderSide(color: AppColors.border),
+                        shape: shape,
+                      ),
+                      child: Text('Cancel', style: buttonText),
+                    ),
+                    ElevatedButton(
+                      onPressed: _sending ? null : _send,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.appColor,
+                        foregroundColor: Colors.white,
+                        shape: shape,
+                      ),
+                      child: _sending
+                          ? const SizedBox(
+                              height: 16,
+                              width: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text('Send request', style: buttonText),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
