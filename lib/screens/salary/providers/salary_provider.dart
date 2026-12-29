@@ -6,6 +6,11 @@ import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/api_service.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/data/models/salary_finance_model.dart';
+import 'package:trackora/data/models/salary_timeline_model.dart';
+
+import '../../../data/models/loan_model.dart';
+import '../../../data/models/manage_tax_model.dart';
+import '../../../data/models/previous_employment_model.dart';
 
 class SalaryProvider extends ChangeNotifier {
   bool isLoading = false;
@@ -22,8 +27,65 @@ class SalaryProvider extends ChangeNotifier {
   PaymentDetails? payment;
   StatutoryDetails? statutory;
   SalarySetupDetails? salarySetup;
+  List<SalaryRevision> revisions = [];
   List<SalarySlipItem> slips = [];
   TaxDeclarationDetails? tax;
+
+  DeclarationSummary? declarations;
+  bool isDeclarationLoading = false;
+  bool isChangingRegime = false;
+  String? declarationError;
+
+  List<DeclarationEntry> reviewItems = [];
+  String reviewStatus = 'DECLARED';
+  int reviewTotal = 0;
+  int _reviewPage = 0;
+  int _reviewRequest = 0;
+  bool isReviewLoading = false;
+  String? reviewError;
+
+  bool get isManager {
+    final role = (GetStorageData.readString(GetStorageData.userType) ?? '')
+        .toString()
+        .trim()
+        .toUpperCase();
+    return role == 'HR' || role == 'ADMIN';
+  }
+
+  static String currentFinancialYear() {
+    final now = DateTime.now();
+    final start = now.month >= 4 ? now.year : now.year - 1;
+    return '$start-${((start + 1) % 100).toString().padLeft(2, '0')}';
+  }
+
+  String declarationYear = currentFinancialYear();
+  String prevYear = currentFinancialYear();
+  String? prevEmployeeId;
+  PreviousEmploymentData? previousEmployment;
+  List<OpeningBalance> openingBalances = [];
+  bool isPrevLoading = false;
+  bool prevLoaded = false;
+  String? prevError;
+  int _prevRequest = 0;
+
+  OpeningBalance? get selectedOpening {
+    final id = prevEmployeeId;
+    if (id == null) return null;
+    for (final item in openingBalances) {
+      if (item.employeeId == id) return item;
+    }
+    return null;
+  }
+
+  List<LoanItem> loans = [];
+  String? loanError;
+
+  TaxComputation? computation;
+  String computationRegime = 'NEW';
+  bool isComputationLoading = false;
+  String? computationError;
+  String? _pickedRegime;
+  int _computationRequest = 0;
 
   Map<String, String>? get _headers {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
@@ -63,6 +125,9 @@ class SalaryProvider extends ChangeNotifier {
       _loadSalarySetup(headers, errors),
       _loadSlips(headers, errors),
       _loadTax(headers, errors),
+      _loadComputation(headers),
+      _loadDeclarations(headers),
+      _loadLoans(headers),
     ]);
 
     if (payment == null &&
@@ -142,27 +207,27 @@ class SalaryProvider extends ChangeNotifier {
       }
 
       final saved =
-          (payment ??
-                  const PaymentDetails(
-                    bankName: '',
-                    branch: '',
-                    accountNo: '',
-                    ifsc: '',
-                    accountType: '',
-                    nameAsPerBank: '',
-                    paymentType: '',
-                    effectiveFrom: '',
-                  ))
-              .copyWith(
-                bankName: payload['bank_name'],
-                branch: payload['branch_name'],
-                accountNo: payload['account_no'],
-                ifsc: payload['ifsc_code'],
-                accountType: payload['account_type'],
-                nameAsPerBank: payload['name_as_per_bank'],
-                paymentType: payload['payment_type'],
-                effectiveFrom: payload['effective_from'],
-              );
+      (payment ??
+          const PaymentDetails(
+            bankName: '',
+            branch: '',
+            accountNo: '',
+            ifsc: '',
+            accountType: '',
+            nameAsPerBank: '',
+            paymentType: '',
+            effectiveFrom: '',
+          ))
+          .copyWith(
+        bankName: payload['bank_name'],
+        branch: payload['branch_name'],
+        accountNo: payload['account_no'],
+        ifsc: payload['ifsc_code'],
+        accountType: payload['account_type'],
+        nameAsPerBank: payload['name_as_per_bank'],
+        paymentType: payload['payment_type'],
+        effectiveFrom: payload['effective_from'],
+      );
       payment = saved;
       await _loadPayment(headers, <String>[]);
       final loaded = payment ?? saved;
@@ -232,6 +297,7 @@ class SalaryProvider extends ChangeNotifier {
       } else {
         await _loadTax(headers, <String>[]);
       }
+      await _loadComputation(headers);
       return null;
     } catch (e) {
       debugPrint('FINANCE TAX SAVE ERROR: $e');
@@ -273,6 +339,7 @@ class SalaryProvider extends ChangeNotifier {
       } else {
         await _loadTax(headers, <String>[]);
       }
+      await _loadComputation(headers);
       return null;
     } catch (e) {
       debugPrint('FINANCE TAX SUBMIT ERROR: $e');
@@ -335,8 +402,8 @@ class SalaryProvider extends ChangeNotifier {
   }
 
   Future<({Uint8List? bytes, String? error})> downloadOfficialSlip(
-    String month,
-  ) async {
+      String month,
+      ) async {
     final headers = _headers;
     if (headers == null) {
       return (bytes: null, error: 'Please login again');
@@ -368,8 +435,8 @@ class SalaryProvider extends ChangeNotifier {
 
       if (response.statusCode != 200 && response.statusCode != 201) {
         return (
-          bytes: null,
-          error: _messageFromBytes(bytes) ?? 'Unable to download salary slip',
+        bytes: null,
+        error: _messageFromBytes(bytes) ?? 'Unable to download salary slip',
         );
       }
       if (_isPdf(bytes)) {
@@ -379,10 +446,10 @@ class SalaryProvider extends ChangeNotifier {
       final decoded = _decodeJson(bytes);
       if (decoded is Map && decoded['success'] == false) {
         return (
-          bytes: null,
-          error:
-              decoded['message']?.toString() ??
-              'Unable to download salary slip',
+        bytes: null,
+        error:
+        decoded['message']?.toString() ??
+            'Unable to download salary slip',
         );
       }
       final embedded = _pdfFromJson(decoded);
@@ -390,8 +457,8 @@ class SalaryProvider extends ChangeNotifier {
         return (bytes: embedded, error: null);
       }
       return (
-        bytes: null,
-        error: _messageFromBytes(bytes) ?? 'Salary slip PDF was not returned',
+      bytes: null,
+      error: _messageFromBytes(bytes) ?? 'Salary slip PDF was not returned',
       );
     } catch (e) {
       debugPrint('FINANCE SLIP PDF ERROR: $e');
@@ -458,6 +525,260 @@ class SalaryProvider extends ChangeNotifier {
     return null;
   }
 
+  Future<void> changeComputationRegime(String regime) async {
+    final headers = _headers;
+    if (headers == null) return;
+    _pickedRegime = regime;
+    computationRegime = regime;
+    computation = null;
+    await _loadComputation(headers);
+  }
+
+  void selectPrevEmployee(String? employeeId) {
+    if (employeeId == prevEmployeeId) return;
+    prevEmployeeId = employeeId;
+    loadPreviousEmployment();
+  }
+
+  Future<void> _loadOpeningBalances(Map<String, String> headers) async {
+    try {
+      final response = await ApiService().getRequest(
+        ApiConstants.payrollOpeningBalances,
+        queryParams: {'financialYear': prevYear},
+        headers: headers,
+      );
+      final data = response.data;
+      if (response.statusCode == 200 &&
+          data is Map &&
+          data['success'] == true &&
+          data['data'] is List) {
+        openingBalances = [
+          for (final item in data['data'] as List)
+            if (item is Map)
+              OpeningBalance.fromJson(Map<String, dynamic>.from(item)),
+        ];
+      }
+    } catch (e) {
+      debugPrint('OPENING BALANCES ERROR: $e');
+    }
+  }
+
+  Future<void> loadPreviousEmployment({String? year}) async {
+    final headers = _headers;
+    if (headers == null) return;
+    final refreshList = isManager && (year != null || !prevLoaded);
+    if (year != null) prevYear = year;
+
+    final request = ++_prevRequest;
+    isPrevLoading = true;
+    prevError = null;
+    notifyListeners();
+
+    try {
+      if (refreshList) {
+        await _loadOpeningBalances(headers);
+        if (request != _prevRequest) return;
+        if (prevEmployeeId != null && selectedOpening == null) {
+          prevEmployeeId = null;
+        }
+      }
+
+      final employeeId = prevEmployeeId;
+      final response = await ApiService().getRequest(
+        employeeId == null
+            ? ApiConstants.previousEmployment
+            : ApiConstants.employeePreviousEmployment,
+        queryParams: {
+          if (employeeId != null) 'employeeId': employeeId,
+          'financialYear': prevYear,
+        },
+        headers: headers,
+      );
+      if (request != _prevRequest) return;
+      if (response.statusCode != 200 || !_ok(response.data)) {
+        throw Exception(
+          _message(response.data, 'Unable to load previous employment'),
+        );
+      }
+      previousEmployment = PreviousEmploymentData.fromJson(
+        Map<String, dynamic>.from(response.data['data'] as Map),
+      );
+      prevLoaded = true;
+    } catch (e) {
+      if (request != _prevRequest) return;
+      previousEmployment = null;
+      prevError = e.toString().replaceFirst('Exception: ', '');
+      debugPrint('PREVIOUS EMPLOYMENT ERROR: $e');
+    }
+
+    if (request != _prevRequest) return;
+    isPrevLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> _loadComputation(Map<String, String> headers) async {
+    final request = ++_computationRequest;
+    isComputationLoading = true;
+    computationError = null;
+    notifyListeners();
+
+    try {
+      // Pehli baar regime nahi bhejte, taaki server employee ka regime de
+      final response = await ApiService().getRequest(
+        '${ApiConstants.taxDeclarations}/computation',
+        queryParams: _pickedRegime == null ? null : {'regime': _pickedRegime},
+        headers: headers,
+      );
+      debugPrint('TAX COMPUTATION STATUS: ${response.statusCode}');
+      debugPrint('TAX COMPUTATION BODY: ${response.data}');
+      if (request != _computationRequest) return;
+      if (response.statusCode != 200 || !_ok(response.data)) {
+        throw Exception('Unable to load tax computation');
+      }
+      computation = TaxComputation.fromJson(
+        Map<String, dynamic>.from(response.data['data'] as Map),
+      );
+      computationRegime = computation!.regime;
+    } catch (e) {
+      if (request != _computationRequest) return;
+      computation = null;
+      computationError = e.toString().replaceFirst('Exception: ', '');
+      debugPrint('TAX COMPUTATION ERROR: $e');
+    }
+
+    isComputationLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> _loadDeclarations(Map<String, String> headers) async {
+    isDeclarationLoading = declarations == null;
+    declarationError = null;
+    notifyListeners();
+    try {
+      final response = await ApiService().getRequest(
+        '${ApiConstants.taxDeclarations}/schemes',
+        queryParams: {'financialYear': declarationYear},
+        headers: headers,
+      );
+      debugPrint('TAX SCHEMES STATUS: ${response.statusCode}');
+      debugPrint('TAX SCHEMES BODY: ${response.data}');
+      if (response.statusCode != 200 || !_ok(response.data)) {
+        throw Exception('Unable to load declarations');
+      }
+      declarations = DeclarationSummary.fromJson(
+        Map<String, dynamic>.from(response.data['data'] as Map),
+      );
+    } catch (e) {
+      declarations = null;
+      declarationError = e.toString().replaceFirst('Exception: ', '');
+      debugPrint('TAX SCHEMES ERROR: $e');
+    }
+    isDeclarationLoading = false;
+    notifyListeners();
+  }
+
+  /// null = success, warna server ka error message
+  Future<String?> changeDeclarationRegime(String regime) async {
+    final headers = _headers;
+    final current = declarations;
+    if (headers == null) return 'Please login again';
+    if (current == null || isChangingRegime) return null;
+
+    isChangingRegime = true;
+    notifyListeners();
+    try {
+      final response = await ApiService().patchRequest(
+        ApiConstants.taxDeclarations,
+        data: {'regime': regime, 'financialYear': current.financialYear},
+        headers: headers,
+      );
+      debugPrint('TAX REGIME STATUS: ${response.statusCode}');
+      debugPrint('TAX REGIME BODY: ${response.data}');
+      if (!_saved(response)) {
+        return _message(response.data, 'Unable to change tax regime');
+      }
+      await Future.wait([
+        _loadDeclarations(headers),
+        _loadTax(headers, <String>[]),
+        _loadComputation(headers),
+      ]);
+      return null;
+    } on DioException catch (e) {
+      return _message(e.response?.data, 'Unable to change tax regime');
+    } catch (e) {
+      return e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      isChangingRegime = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> changeDeclarationYear(String year, {required bool review}) async {
+    final headers = _headers;
+    if (headers == null || year == declarationYear) return;
+    declarationYear = year;
+    declarations = null;
+    await Future.wait([
+      _loadDeclarations(headers),
+      if (review) loadReview(),
+    ]);
+  }
+
+  Future<void> loadReview({String? status, bool more = false}) async {
+    final headers = _headers;
+    if (headers == null || !isManager) return;
+    if (more && isReviewLoading) return;
+
+    final request = ++_reviewRequest;
+    reviewStatus = status ?? reviewStatus;
+    final page = more ? _reviewPage + 1 : 1;
+    if (!more) {
+      reviewItems = [];
+      reviewTotal = 0;
+    }
+    isReviewLoading = true;
+    reviewError = null;
+    notifyListeners();
+
+    try {
+      // Review wala path 'me' ke bina hai
+      final url = ApiConstants.taxDeclarations.replaceFirst(
+        'me/tax-declarations',
+        'tax-declarations',
+      );
+      final response = await ApiService().getRequest(
+        '$url/entries',
+        queryParams: {
+          'status': reviewStatus,
+          'financialYear': declarationYear,
+          'page': page,
+          'pageSize': 20,
+        },
+        headers: headers,
+      );
+      debugPrint('TAX REVIEW STATUS: ${response.statusCode}');
+      debugPrint('TAX REVIEW BODY: ${response.data}');
+      if (request != _reviewRequest) return;
+      if (response.statusCode != 200 || !_ok(response.data)) {
+        throw Exception('Unable to load declarations');
+      }
+      final data = response.data['data'] as Map;
+      final items = (data['items'] as List? ?? [])
+          .whereType<Map>()
+          .map((e) => DeclarationEntry.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+      reviewItems = [...reviewItems, ...items];
+      reviewTotal = num.tryParse('${data['total']}')?.toInt() ?? 0;
+      _reviewPage = page;
+    } catch (e) {
+      if (request != _reviewRequest) return;
+      reviewError = e.toString().replaceFirst('Exception: ', '');
+      debugPrint('TAX REVIEW ERROR: $e');
+    }
+    isReviewLoading = false;
+    notifyListeners();
+  }
+
   Future<void> changeSlipYear(int year) async {
     if (year == slipYear || year < 2000) return;
     slipYear = year;
@@ -471,9 +792,9 @@ class SalaryProvider extends ChangeNotifier {
   }
 
   Future<void> _loadPayment(
-    Map<String, String> headers,
-    List<String> errors,
-  ) async {
+      Map<String, String> headers,
+      List<String> errors,
+      ) async {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.financePaymentDetails,
@@ -495,9 +816,9 @@ class SalaryProvider extends ChangeNotifier {
   }
 
   Future<void> _loadStatutory(
-    Map<String, String> headers,
-    List<String> errors,
-  ) async {
+      Map<String, String> headers,
+      List<String> errors,
+      ) async {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.financeStatutoryDetails,
@@ -520,9 +841,9 @@ class SalaryProvider extends ChangeNotifier {
   }
 
   Future<void> _loadSalarySetup(
-    Map<String, String> headers,
-    List<String> errors,
-  ) async {
+      Map<String, String> headers,
+      List<String> errors,
+      ) async {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.financeSalarySetupTimeline,
@@ -535,6 +856,10 @@ class SalaryProvider extends ChangeNotifier {
         throw Exception('Unable to load salary setup');
       }
       final list = response.data['data'] as List? ?? [];
+      revisions = list
+          .whereType<Map>()
+          .map((e) => SalaryRevision.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
       Map<String, dynamic>? selected;
       for (final raw in list) {
         if (raw is! Map) continue;
@@ -550,15 +875,16 @@ class SalaryProvider extends ChangeNotifier {
           : SalarySetupDetails.fromTimeline(selected);
     } catch (e) {
       salarySetup = null;
+      revisions = [];
       errors.add(e.toString().replaceFirst('Exception: ', ''));
       debugPrint('FINANCE SALARY SETUP ERROR: $e');
     }
   }
 
   Future<void> _loadSlips(
-    Map<String, String> headers,
-    List<String> errors,
-  ) async {
+      Map<String, String> headers,
+      List<String> errors,
+      ) async {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.financeSalarySlipList,
@@ -582,10 +908,40 @@ class SalaryProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> _loadLoans(Map<String, String> headers) async {
+    loanError = null;
+    try {
+      final response = await ApiService().getRequest(
+        ApiConstants.loans,
+        headers: headers,
+      );
+      debugPrint('LOANS STATUS: ${response.statusCode}');
+      debugPrint('LOANS BODY: ${response.data}');
+      final body = response.data;
+      if (response.statusCode != 200 || body is! Map || body['success'] == false) {
+        throw Exception(_message(body, 'Unable to load loans'));
+      }
+      final data = body['data'];
+      final list = data is List
+          ? data
+          : data is Map
+          ? (data['items'] ?? data['loans'] ?? const []) as List
+          : const [];
+      loans = [
+        for (final item in list)
+          if (item is Map) LoanItem.fromJson(Map<String, dynamic>.from(item)),
+      ];
+    } catch (e) {
+      loans = [];
+      loanError = e.toString().replaceFirst('Exception: ', '');
+      debugPrint('LOANS ERROR: $e');
+    }
+  }
+
   Future<void> _loadTax(
-    Map<String, String> headers,
-    List<String> errors,
-  ) async {
+      Map<String, String> headers,
+      List<String> errors,
+      ) async {
     try {
       final response = await ApiService().getRequest(
         ApiConstants.taxDeclarations,

@@ -63,15 +63,12 @@ class TrackoraApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // App / session
         ChangeNotifierProvider(create: (_) => SplashProvider()..init()),
-
         ChangeNotifierProvider(create: (_) => HomeProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
         ChangeNotifierProvider(create: (_) => ApprovalProvider()),
         ChangeNotifierProvider(create: (_) => AttendanceRequestProvider()),
         ChangeNotifierProvider(create: (_) => AttendanceCalendarProvider()),
-        // Core modules — create only; load data in screen/drawer (after login)
         ChangeNotifierProvider(create: (_) => LeaveProvider()),
         ChangeNotifierProvider(create: (_) => LeaveTypesProvider()),
         ChangeNotifierProvider(create: (_) => AttendanceProvider()),

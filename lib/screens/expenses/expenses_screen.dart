@@ -83,7 +83,6 @@ class _ExpensesScreenState extends State<ExpensesScreen>
   Future<void> _cancelClaim(ExpenseModel claim) async {
     final provider = context.read<ExpenseProvider>();
 
-    // Ignore repeat taps while this claim is already cancelling.
     if (provider.cancellingIds.contains(claim.id)) return;
 
     final success = await provider.cancelClaim(claim.id);
@@ -574,7 +573,6 @@ class _ExpensesScreenState extends State<ExpensesScreen>
           child: SizedBox(
             height: 42,
             child: OutlinedButton(
-              // Enabled once an expense is ticked.
               onPressed: count == 0 ? null : _claimSelected,
               style: OutlinedButton.styleFrom(
                 foregroundColor: _primary,

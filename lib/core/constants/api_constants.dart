@@ -50,6 +50,12 @@ class ApiConstants {
       "/me/finance/salary-slip/official_salary_slip";
   static const String taxDeclarations = "/me/tax-declarations";
   static const String taxDeclarationProof = "/me/tax-declarations/proof";
+  static const String previousEmployment =
+      "/me/tax-declarations/previous-employment";
+  static const String employeePreviousEmployment =
+      "/tax-declarations/previous-employment";
+  static const String loans = "/loans";
+  static const String payrollOpeningBalances = "/payroll/opening-balances";
 
   static const String organizationDocument = "/me/organization-document";
   static const String organizationDocumentList =
@@ -81,7 +87,7 @@ class ApiConstants {
 
   static const String attendanceCalendar = '/attendance/calendar';
   static const String optionalHolidaysMine = '/holidays/optional/mine';
-  static const String attendanceMuster = '/attendance/muster';
+  static const String team = '/team';
   static const String roster = '/roster';
   static const String shifts = '/shifts';
   static const String attendanceRequests = '/attendance-requests';

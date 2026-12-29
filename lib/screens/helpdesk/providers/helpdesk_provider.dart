@@ -5,7 +5,6 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/api_service.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../data/models/helpdesk_agent.dart';
-import '../../../data/models/helpdesk_category.dart';
 import '../../../data/models/helpdesk_ticket.dart';
 
 class HelpdeskProvider extends ChangeNotifier {

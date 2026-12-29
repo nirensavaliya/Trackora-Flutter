@@ -63,11 +63,13 @@ class HomeProvider extends ChangeNotifier {
       recentLeaves.where((l) => l.status == LeaveRequestStatus.pending).length;
 
   int get leaveLeftTotal {
-    var total = 0;
+    num total = 0;
+
     for (final b in leaveBalances) {
       total += b.remainingDays;
     }
-    return total < 0 ? 0 : total;
+
+    return total < 0 ? 0 : total.round();
   }
 
   int get peopleCount => employees.length;

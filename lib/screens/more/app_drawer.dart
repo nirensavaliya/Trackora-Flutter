@@ -182,6 +182,21 @@ class AppDrawer extends StatelessWidget {
                       ],
                     ),
                   ),
+                  GestureDetector(
+                    onTap: (){
+                      context.read<SettingProvider>().getMeApi();
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SettingView(),
+                        ),
+                      );
+                    },
+                    child: Card(
+                      color: Colors.white,
+                      elevation: 3,
+                        child: Icon(Icons.settings,color: Colors.grey,size: 25,)),
+                  )
                 ],
               ),
             ),
@@ -479,24 +494,24 @@ class AppDrawer extends StatelessWidget {
                           });
                         },
                       ),
-                    if (userRole != 'USER' && userRole != 'HR')
-                      _DrawerTile(
-                        icon: Icons.settings,
-                        title: 'Setting',
-                        subtitle: 'Account and tenant settings',
-                        onTap: () {
-                          Navigator.pop(context);
-                          context.read<SettingProvider>().getMeApi();
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const SettingView(),
-                            ),
-                          ).then((_) {
-                            onChildScreenClosed?.call();
-                          });
-                        },
-                      ),
+                    // if (userRole != 'USER' && userRole != 'HR')
+                    //   _DrawerTile(
+                    //     icon: Icons.settings,
+                    //     title: 'Setting',
+                    //     subtitle: 'Account and tenant settings',
+                    //     onTap: () {
+                    //       Navigator.pop(context);
+                    //       context.read<SettingProvider>().getMeApi();
+                    //       Navigator.push(
+                    //         context,
+                    //         MaterialPageRoute(
+                    //           builder: (context) => const SettingView(),
+                    //         ),
+                    //       ).then((_) {
+                    //         onChildScreenClosed?.call();
+                    //       });
+                    //     },
+                    //   ),
                     _DrawerTile(
                       icon: Icons.business_outlined,
                       title: 'Company Setting',

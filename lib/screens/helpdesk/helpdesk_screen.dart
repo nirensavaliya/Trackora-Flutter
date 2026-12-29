@@ -12,7 +12,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/storage/local_storage.dart';
 import '../../core/widgets/app_loader.dart';
 import '../../core/widgets/workforce_app_bar.dart';
-import '../../data/models/helpdesk_category.dart';
+import '../../data/models/helpdesk_agent.dart';
 import '../../data/models/helpdesk_ticket.dart';
 import 'providers/helpdesk_provider.dart';
 import 'package:trackora/core/constants/App_Font.dart';

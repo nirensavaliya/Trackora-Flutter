@@ -7,6 +7,8 @@ import 'package:trackora/data/models/leave_detail_model.dart' hide Employee;
 import 'package:trackora/data/models/leave_model.dart';
 import 'package:trackora/data/models/leave_type_option.dart';
 
+import '../../../data/models/leave_balance_model.dart';
+
 class LeaveProvider extends ChangeNotifier {
   LeaveTypeOption? selectedType;
   DateTime? startDate;
@@ -14,9 +16,18 @@ class LeaveProvider extends ChangeNotifier {
   final reasonController = TextEditingController();
   LeaveDetailModel? leaveDetailData;
 
+  static const int _pageSize = 20;
+
   List<LeaveModel> leaves = [];
   List<Employee> employees = [];
   String? selectedEmployeeId;
+  List<LeaveBalance> balances = [];
+
+  int _page = 0;
+  int? _total;
+  bool hasMore = true;
+  bool loadingMore = false;
+  int _requestToken = 0;
 
   bool loading = false;
   bool applying = false;
@@ -41,6 +52,20 @@ class LeaveProvider extends ChangeNotifier {
   bool get isAdmin => userRole == 'ADMIN';
 
   bool get isManager => isHr || isAdmin;
+
+  void seedBalances(List<LeaveBalance> cached) {
+    if (balances.isEmpty && cached.isNotEmpty) balances = List.of(cached);
+  }
+
+  List<LeaveBalance> get myBalances {
+    final userId =
+        GetStorageData.readString(GetStorageData.userId)?.toString() ?? '';
+    String? ownerOf(LeaveBalance b) =>
+        b.employee?.userId ?? b.employee?.user?.id;
+    final withOwner = balances.where((b) => ownerOf(b) != null);
+    if (userId.isEmpty || withOwner.isEmpty) return balances;
+    return withOwner.where((b) => ownerOf(b) == userId).toList();
+  }
 
   Map<String, String>? _authHeaders() {
     final token = GetStorageData.readString(GetStorageData.token)?.toString();
@@ -108,7 +133,14 @@ class LeaveProvider extends ChangeNotifier {
     return null;
   }
 
-  Future<void> loadRequests() async {
+  Future<void> loadRequests() => _loadRequestsPage(reset: true);
+
+  Future<void> loadMoreRequests() async {
+    if (loading || loadingMore || !hasMore) return;
+    await _loadRequestsPage(reset: false);
+  }
+
+  Future<void> _loadRequestsPage({required bool reset}) async {
     final headers = _authHeaders();
     if (headers == null) {
       error = 'Please login again';
@@ -116,41 +148,56 @@ class LeaveProvider extends ChangeNotifier {
       return;
     }
 
-    loading = true;
-    error = null;
+    final token = reset ? ++_requestToken : _requestToken;
+    final page = reset ? 1 : _page + 1;
+    if (reset) {
+      loading = true;
+      error = null;
+    } else {
+      loadingMore = true;
+    }
     notifyListeners();
 
     try {
       final response = await ApiService().getRequest(
         ApiConstants.leaveRequests,
-        queryParams: {'pageSize': 50},
+        queryParams: {'page': page, 'pageSize': _pageSize},
         headers: headers,
       );
+      if (token != _requestToken) return;
       final body = response.data;
       debugPrint('LEAVE REQUESTS STATUS: ${response.statusCode}');
       debugPrint('LEAVE REQUESTS BODY: $body');
 
       if (body is Map && body['success'] == true) {
         final data = body['data'];
-        final items = data is Map ? data['items'] : null;
-        if (items is List) {
-          leaves = items
-              .whereType<Map>()
-              .map((e) => LeaveModel.fromJson(Map<String, dynamic>.from(e)))
-              .toList();
-          error = null;
-        } else {
-          leaves = [];
-        }
-      } else {
+        final items = data is Map ? data['items'] : data;
+        final parsed = items is List
+            ? items
+                  .whereType<Map>()
+                  .map((e) => LeaveModel.fromJson(Map<String, dynamic>.from(e)))
+                  .toList()
+            : <LeaveModel>[];
+        leaves = reset ? parsed : [...leaves, ...parsed];
+        _page = page;
+        _total = data is Map ? int.tryParse('${data['total']}') : null;
+        hasMore = _total != null
+            ? leaves.length < _total!
+            : parsed.length >= _pageSize;
+        error = null;
+      } else if (reset) {
         error = _messageFromBody(body, 'Could not load leaves');
       }
     } catch (e) {
+      if (token != _requestToken) return;
       debugPrint('LEAVE REQUESTS ERROR: $e');
-      error = e.toString().replaceFirst('Exception: ', '');
+      if (reset) error = e.toString().replaceFirst('Exception: ', '');
     } finally {
-      loading = false;
-      notifyListeners();
+      if (token == _requestToken) {
+        loading = false;
+        loadingMore = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -193,6 +240,35 @@ class LeaveProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> loadBalances() async {
+    final headers = _authHeaders();
+    if (headers == null) return;
+
+    try {
+      final response = await ApiService().getRequest(
+        ApiConstants.leaveBalance,
+        headers: headers,
+      );
+      final body = response.data;
+      debugPrint('LEAVE BALANCES STATUS: ${response.statusCode}');
+      debugPrint('LEAVE BALANCES BODY: $body');
+
+      if (body is Map && body['success'] == true) {
+        final data = body['data'];
+        final items = data is Map ? (data['items'] ?? data['balances']) : data;
+        if (items is List) {
+          balances = items
+              .whereType<Map>()
+              .map((e) => LeaveBalance.fromJson(Map<String, dynamic>.from(e)))
+              .toList();
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      debugPrint('LEAVE BALANCES ERROR: $e');
+    }
+  }
+
   Future<String?> applyLeave() async {
     final validation = validate();
     if (validation != null) return validation;
@@ -232,6 +308,7 @@ class LeaveProvider extends ChangeNotifier {
       if (body is Map && body['success'] == true) {
         resetForm();
         await loadRequests();
+        await loadBalances();
         return null;
       }
 
@@ -279,6 +356,7 @@ class LeaveProvider extends ChangeNotifier {
           body['success'] == true) {
         resetForm();
         await loadRequests();
+        await loadBalances();
         return null;
       }
 
@@ -311,6 +389,7 @@ class LeaveProvider extends ChangeNotifier {
 
       if (body is Map && body['success'] == true) {
         await loadRequests();
+        await loadBalances();
         return null;
       }
 
@@ -343,6 +422,7 @@ class LeaveProvider extends ChangeNotifier {
 
       if (body is Map && body['success'] == true) {
         await loadRequests();
+        await loadBalances();
         return null;
       }
 
@@ -375,6 +455,7 @@ class LeaveProvider extends ChangeNotifier {
 
       if (body is Map && body['success'] == true) {
         await loadRequests();
+        await loadBalances();
         return null;
       }
 

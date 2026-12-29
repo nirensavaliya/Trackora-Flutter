@@ -11,6 +11,7 @@ const _green = Color(0xFF137A55);
 const _red = Color(0xFFC2255C);
 const _orange = Color(0xFFB4541F);
 const _purple = Color(0xFF4C46B0);
+const _violet = Color(0xFFA23CC0);
 const _blue = Color(0xFF1C6FB5);
 const _grey = Color(0xFF7A8785);
 const _months = [
@@ -39,26 +40,43 @@ TextStyle _text(
   color: color,
 );
 
-/// Calendar cell aur status pill ka rang
-Color _statusColor(String? status) => switch (status) {
-  'PRESENT' => _green,
-  'ABSENT' => _red,
-  'HALF_DAY' => _orange,
-  'MISSED_PUNCH' => _blue,
-  'ON_LEAVE' => _purple,
-  _ => _grey,
+/// Calendar cell ka rang, API sirf code bhejti hai
+Color _codeColor(String code) => switch (code) {
+  'P' => _green,
+  'A' => _red,
+  'HD' => _orange,
+  'MP' => _blue,
+  'WO' || 'H' || '' => _grey,
+  _ => _purple,
 };
 
-String _statusLabel(String? status) => switch (status) {
-  'PRESENT' => 'Present',
-  'ABSENT' => 'Absent',
-  'HALF_DAY' => 'Half day',
-  'MISSED_PUNCH' => 'Missed punch',
-  'ON_LEAVE' => 'On leave',
-  'WEEKLY_OFF' => 'Week off',
-  'HOLIDAY' => 'Holiday',
-  _ => 'Not marked',
+String _codeLabel(String code) => switch (code) {
+  'P' => 'Present',
+  'A' => 'Absent',
+  'HD' => 'Half day',
+  'MP' => 'Missed punch',
+  'WO' => 'Week off',
+  'H' => 'Holiday',
+  '' => 'Not marked',
+  _ => 'Leave ($code)',
 };
+
+Color _stateColor(String state) {
+  if (state == 'NOT_IN_YET') return _blue;
+  if (state.contains('LEAVE')) return _purple;
+  if (state.contains('LATE')) return _orange;
+  if (state.contains('ABSENT')) return _red;
+  if (state.contains('OFF') || state.contains('HOLIDAY') || state.isEmpty) {
+    return _grey;
+  }
+  return _green;
+}
+
+String _stateLabel(String state) {
+  if (state.isEmpty) return 'Not marked';
+  final text = state.toLowerCase().replaceAll('_', ' ');
+  return '${text[0].toUpperCase()}${text.substring(1)}';
+}
 
 class MyTeamScreen extends StatefulWidget {
   const MyTeamScreen({super.key});
@@ -98,13 +116,6 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     super.dispose();
   }
 
-  bool _onScroll(ScrollNotification n) {
-    if (n.metrics.axis == Axis.vertical && n.metrics.extentAfter < 250) {
-      context.read<MyTeamProvider>().loadMore();
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MyTeamProvider>();
@@ -124,12 +135,9 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
               Expanded(
                 child: provider.errorMessage != null
                     ? _error(provider)
-                    : NotificationListener<ScrollNotification>(
-                        onNotification: _onScroll,
-                        child: _tab == 0
-                            ? _teamTab(provider)
-                            : _calendarTab(provider),
-                      ),
+                    : _tab == 0
+                    ? _teamTab(provider)
+                    : _calendarTab(provider),
               ),
             ],
           ),
@@ -140,6 +148,65 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
   }
 
   Widget _topBar(MyTeamProvider provider) {
+    Widget relation(String label, TeamRelation value) {
+      final selected = provider.relation == value;
+      return Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => provider.changeRelation(value),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: selected ? AppColors.appColor : AppColors.border,
+                  width: selected ? 2 : 1,
+                ),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _text(
+                      12,
+                      weight: FontWeight.w800,
+                      color: selected ? AppColors.appColor : AppColors.muted,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? AppColors.appColor
+                        : _grey.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${provider.countOf(value)}',
+                    style: _text(
+                      10,
+                      weight: FontWeight.w800,
+                      color: selected ? Colors.white : AppColors.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     Widget tab(String label, int index) => Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _tab = index),
@@ -162,16 +229,18 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
       ),
     );
 
-    void changeMonth(int step) {
-      _searchController.clear();
-      provider.search('');
-      provider.changeMonth(step);
-    }
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Column(
         children: [
+          Row(
+            children: [
+              relation('Direct', TeamRelation.direct),
+              relation('Indirect', TeamRelation.indirect),
+              relation('Peers', TeamRelation.peers),
+            ],
+          ),
+          const SizedBox(height: 4),
           Row(
             children: [
               Expanded(
@@ -182,12 +251,12 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                onPressed: () => changeMonth(-1),
+                onPressed: () => provider.changeMonth(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                onPressed: () => changeMonth(1),
+                onPressed: () => provider.changeMonth(1),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],
@@ -243,8 +312,6 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
   Widget _teamTab(MyTeamProvider provider) {
     final members = provider.members;
     final showSummary = provider.query.trim().isEmpty;
-    final onLeave = provider.byFilter(TeamFilter.onLeave);
-    final notIn = provider.byFilter(TeamFilter.notIn);
 
     return RefreshIndicator(
       color: AppColors.appColor,
@@ -257,137 +324,96 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
             sliver: SliverList.list(
               children: [
                 if (showSummary) ...[
-                  _stats(provider),
-                  if (provider.isCurrentMonth &&
-                      provider.filter == TeamFilter.all) ...[
-                    if (onLeave.isNotEmpty) _people('On leave today', onLeave),
-                    if (notIn.isNotEmpty) _people('Not in yet', notIn),
-                  ],
+                  _stats(provider.summary),
+                  _onLeaveCard(provider.onLeave),
+                  _pendingCard(provider.pending),
                   const SizedBox(height: 14),
                 ],
                 Text(
-                  'Team members (${provider.isFiltering ? members.length : provider.total})',
+                  'Team members (${members.length})',
                   style: _text(14, weight: FontWeight.w800),
                 ),
                 const SizedBox(height: 10),
+                if (members.isEmpty && !provider.isLoading)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Center(
+                      child: Text(
+                        'No team members found',
+                        style: _text(13, color: AppColors.muted),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             sliver: SliverList.builder(
               itemCount: members.length,
               itemBuilder: (_, i) => _memberCard(provider, members[i]),
             ),
           ),
-          SliverToBoxAdapter(child: _footer(provider)),
         ],
       ),
     );
   }
 
-  Widget _stats(MyTeamProvider provider) {
-    final current = provider.isCurrentMonth;
-    String value(int count) => provider.summaryReady ? '$count' : '–';
-
-    Widget card(
-      String label,
-      int count,
-      IconData icon,
-      Color color,
-      TeamFilter filter,
-    ) {
-      final selected = provider.filter == filter;
+  Widget _stats(TeamSummary summary) {
+    Widget box(String label, int count, IconData icon, Color color) {
       return Expanded(
-        child: GestureDetector(
-          // card dabane se list filter hogi
-          onTap: current ? () => provider.toggleFilter(filter) : null,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: selected ? color : color.withValues(alpha: 0.22),
-                width: selected ? 1.8 : 1,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: color.withValues(alpha: 0.55)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, size: 20, color: color),
+                  const Spacer(),
+                  CircleAvatar(radius: 3.5, backgroundColor: color),
+                ],
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(icon, size: 22, color: color),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        value(count),
-                        style: _text(20, weight: FontWeight.w800),
-                      ),
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _text(11, color: AppColors.muted),
-                      ),
-                    ],
-                  ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 30,
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: _text(11),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 4),
+              Text('$count', style: _text(20, weight: FontWeight.w800)),
+            ],
           ),
         ),
       );
     }
 
-    int n(TeamFilter f) => provider.byFilter(f).length;
-
-    return Column(
+    return Row(
       children: [
-        Row(
-          children: [
-            card(
-              current ? 'In today' : 'Present days',
-              current ? n(TeamFilter.inToday) : provider.monthPresent,
-              Icons.how_to_reg_outlined,
-              _green,
-              TeamFilter.inToday,
-            ),
-            const SizedBox(width: 10),
-            card(
-              current ? 'Late arrivals' : 'Late marks',
-              current ? n(TeamFilter.late) : provider.monthLate,
-              Icons.schedule_rounded,
-              _orange,
-              TeamFilter.late,
-            ),
-          ],
+        box(
+          'On-time arrivals',
+          summary.onTime,
+          Icons.how_to_reg_outlined,
+          _blue,
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            card(
-              current ? 'Not in yet' : 'Absent days',
-              current ? n(TeamFilter.notIn) : provider.monthAbsent,
-              Icons.login_rounded,
-              _red,
-              TeamFilter.notIn,
-            ),
-            const SizedBox(width: 10),
-            card(
-              current ? 'On leave' : 'Leave days',
-              current ? n(TeamFilter.onLeave) : provider.monthLeave,
-              Icons.person_off_outlined,
-              _purple,
-              TeamFilter.onLeave,
-            ),
-          ],
-        ),
+        const SizedBox(width: 10),
+        box('Late arrivals', summary.late, Icons.schedule_rounded, _violet),
+        const SizedBox(width: 10),
+        box('Remote check-ins', summary.remote, Icons.home_outlined, _green),
       ],
     );
   }
 
-  Widget _people(String title, List<MyTeamMember> list) {
+  Widget _section(String title, Widget child) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 12),
@@ -402,48 +428,85 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
         children: [
           Text(title, style: _text(13, weight: FontWeight.w800)),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              for (final member in list.take(5))
-                Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: SizedBox(
-                    width: 42,
-                    child: Column(
-                      children: [
-                        _avatar(member, 38),
-                        const SizedBox(height: 4),
-                        Text(
-                          member.firstName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _text(10, color: AppColors.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (list.length > 5)
-                Flexible(
-                  child: Text(
-                    '+${list.length - 5}',
-                    style: _text(
-                      12,
-                      weight: FontWeight.w800,
-                      color: AppColors.appColor,
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          child,
         ],
       ),
     );
   }
 
-  Widget _avatar(MyTeamMember member, double size) {
+  Widget _onLeaveCard(List<TeamPerson> list) {
+    return _section(
+      'Employees on leave',
+      list.isEmpty
+          ? Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF7EC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: _orange.withValues(alpha: 0.35)),
+              ),
+              child: Text(
+                'No employee is off today.',
+                style: _text(12, color: _orange),
+              ),
+            )
+          : _people(list),
+    );
+  }
+
+  Widget _pendingCard(List<TeamPerson> list) {
+    return _section(
+      'Pending check-ins',
+      list.isEmpty
+          ? Text(
+              'Everyone has checked in.',
+              style: _text(12, color: AppColors.muted),
+            )
+          : _people(list),
+    );
+  }
+
+  Widget _people(List<TeamPerson> list) {
+    return Row(
+      children: [
+        for (final person in list.take(5))
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: SizedBox(
+              width: 42,
+              child: Column(
+                children: [
+                  _avatar(person.id, person.initials, 38),
+                  const SizedBox(height: 4),
+                  Text(
+                    person.firstName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _text(10, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (list.length > 5)
+          Flexible(
+            child: Text(
+              '+${list.length - 5} more',
+              style: _text(
+                12,
+                weight: FontWeight.w800,
+                color: AppColors.appColor,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _avatar(String key, String initials, double size) {
     const colors = [_red, _orange, _purple, _blue, _green];
-    final color = colors[member.employeeCode.hashCode.abs() % colors.length];
+    final color = colors[key.hashCode.abs() % colors.length];
     return Container(
       width: size,
       height: size,
@@ -453,7 +516,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        member.initials,
+        initials,
         style: _text(12, weight: FontWeight.w800, color: color),
       ),
     );
@@ -461,9 +524,15 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
 
   Widget _memberCard(MyTeamProvider provider, MyTeamMember member) {
     final current = provider.isCurrentMonth;
-    final day = member.days[provider.today];
-    final notIn = day?.status == null || day?.status == 'ABSENT';
-    final color = notIn ? _blue : _statusColor(day?.status);
+    final color = _stateColor(member.todayState);
+    final role = [
+      member.designation,
+      member.department,
+    ].where((e) => e.isNotEmpty).join(' · ');
+    final place = [
+      member.branch,
+      member.employeeCode,
+    ].where((e) => e.isNotEmpty).join(' · ');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -475,23 +544,22 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
       ),
       child: Row(
         children: [
-          _avatar(member, 40),
+          _avatar(member.id, member.initials, 40),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(member.name, style: _text(13, weight: FontWeight.w800)),
-                Text(
-                  member.department,
-                  style: _text(11, color: AppColors.muted),
-                ),
-                Text(
-                  '${member.branch} · ${member.employeeCode}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _text(10, color: AppColors.muted),
-                ),
+                if (role.isNotEmpty)
+                  Text(role, style: _text(11, color: AppColors.muted)),
+                if (place.isNotEmpty)
+                  Text(
+                    place,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _text(10, color: AppColors.muted),
+                  ),
                 if (!current)
                   Text(
                     'P ${member.present} · A ${member.absent} · L ${member.leave} · Late ${member.lateCount}',
@@ -512,7 +580,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                notIn ? 'Not in yet' : _statusLabel(day?.status),
+                _stateLabel(member.todayState),
                 style: _text(10, weight: FontWeight.w800, color: color),
               ),
             ),
@@ -521,32 +589,55 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
     );
   }
 
-  Widget _footer(MyTeamProvider provider) {
-    if (provider.isLoadingMore) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      );
-    }
-    if (!provider.isFiltering && provider.hasMore && !provider.isLoading) {
-      return TextButton(
-        onPressed: () => provider.loadMore(retry: true),
-        child: Text(provider.loadMoreFailed ? 'Retry' : 'Load more'),
-      );
-    }
-    return const SizedBox(height: 24);
-  }
-
   // ---------------- Calendar tab ----------------
+
+  Widget _yearPicker(MyTeamProvider provider) {
+    final now = DateTime.now().year;
+    final years = {for (var y = now - 4; y <= now; y++) y, provider.month.year}
+        .toList()
+      ..sort((a, b) => b.compareTo(a));
+
+    return Row(
+      children: [
+        Text('Year', style: _text(12, weight: FontWeight.w700)),
+        const SizedBox(width: 10),
+        Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<int>(
+              value: provider.month.year,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+              style: _text(12, weight: FontWeight.w700),
+              items: [
+                for (final y in years)
+                  DropdownMenuItem(value: y, child: Text('$y')),
+              ],
+              onChanged: provider.isLoading
+                  ? null
+                  : (y) {
+                      if (y != null) provider.changeYear(y);
+                    },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _calendarTab(MyTeamProvider provider) {
     final members = provider.members;
     final dates = provider.dates;
 
-    Widget legend(String status, String label) => Row(
+    Widget legend(String code, String label) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CircleAvatar(radius: 4, backgroundColor: _statusColor(status)),
+        CircleAvatar(radius: 4, backgroundColor: _codeColor(code)),
         const SizedBox(width: 4),
         Text(label, style: _text(10, color: AppColors.muted)),
       ],
@@ -556,16 +647,20 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: _yearPicker(provider),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Wrap(
             spacing: 12,
             runSpacing: 4,
             children: [
-              legend('PRESENT', 'Present'),
-              legend('ABSENT', 'Absent'),
-              legend('HALF_DAY', 'Half day'),
-              legend('ON_LEAVE', 'Leave'),
-              legend('MISSED_PUNCH', 'Missed punch'),
-              legend('WEEKLY_OFF', 'Week off / holiday'),
+              legend('P', 'Present'),
+              legend('A', 'Absent'),
+              legend('HD', 'Half day'),
+              legend('L', 'Leave'),
+              legend('MP', 'Missed punch'),
+              legend('WO', 'Week off / holiday'),
             ],
           ),
         ),
@@ -607,58 +702,50 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
         Divider(height: 1, color: AppColors.border),
         Expanded(
           child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                  color: Colors.white,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: _nameWidth,
-                        child: Column(
-                          children: [
-                            for (final member in members)
-                              Container(
-                                height: _rowHeight,
-                                alignment: Alignment.centerLeft,
-                                padding: const EdgeInsets.only(
-                                  left: 12,
-                                  right: 4,
-                                ),
-                                child: Text(
-                                  member.name,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: _text(11, weight: FontWeight.w700),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          controller: _bodyScroll,
-                          scrollDirection: Axis.horizontal,
-                          physics: const ClampingScrollPhysics(),
-                          child: Column(
-                            children: [
-                              for (final member in members)
-                                Row(
-                                  children: [
-                                    for (final date in dates)
-                                      _cell(member, date),
-                                  ],
-                                ),
-                            ],
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Container(
+              color: Colors.white,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: _nameWidth,
+                    child: Column(
+                      children: [
+                        for (final member in members)
+                          Container(
+                            height: _rowHeight,
+                            alignment: Alignment.centerLeft,
+                            padding: const EdgeInsets.only(left: 12, right: 4),
+                            child: Text(
+                              member.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: _text(11, weight: FontWeight.w700),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                _footer(provider),
-              ],
+                  Expanded(
+                    child: SingleChildScrollView(
+                      controller: _bodyScroll,
+                      scrollDirection: Axis.horizontal,
+                      physics: const ClampingScrollPhysics(),
+                      child: Column(
+                        children: [
+                          for (final member in members)
+                            Row(
+                              children: [
+                                for (final date in dates) _cell(member, date),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -667,7 +754,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
   }
 
   Widget _dateHead(MyTeamProvider provider, String date) {
-    final day = DateTime.parse(date);
+    final day = DateTime.tryParse(date);
     final isToday = date == provider.today;
     return SizedBox(
       width: _cellWidth,
@@ -675,11 +762,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            ['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1],
+            day == null ? '' : ['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1],
             style: _text(10, color: AppColors.muted),
           ),
           Text(
-            '${day.day}',
+            day == null ? date : '${day.day}',
             style: _text(
               12,
               weight: FontWeight.w800,
@@ -693,8 +780,8 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
 
   Widget _cell(MyTeamMember member, String date) {
     final day = member.days[date];
-    final marked = day?.status != null;
-    final color = _statusColor(day?.status);
+    final marked = day?.isMarked == true;
+    final color = _codeColor(day?.code ?? '');
 
     return GestureDetector(
       onTap: marked ? () => _showDay(member, day!) : null,
@@ -702,23 +789,34 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
         width: _cellWidth,
         height: _rowHeight,
         child: Center(
-          child: Container(
-            width: 30,
-            height: 30,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: marked ? color.withValues(alpha: 0.13) : null,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: marked
-                    ? color.withValues(alpha: 0.35)
-                    : AppColors.border,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: marked ? color.withValues(alpha: 0.13) : null,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: marked
+                        ? color.withValues(alpha: 0.35)
+                        : AppColors.border,
+                  ),
+                ),
+                child: Text(
+                  marked ? day!.code : '',
+                  style: _text(9, weight: FontWeight.w800, color: color),
+                ),
               ),
-            ),
-            child: Text(
-              marked ? day!.code : '',
-              style: _text(9, weight: FontWeight.w800, color: color),
-            ),
+              if (day?.isLateMark == true)
+                const Positioned(
+                  top: -2,
+                  right: -2,
+                  child: CircleAvatar(radius: 3.5, backgroundColor: _orange),
+                ),
+            ],
           ),
         ),
       ),
@@ -726,8 +824,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
   }
 
   void _showDay(MyTeamMember member, MyTeamDay day) {
-    final date = DateTime.parse(day.date);
-    String time(int m) => '${m ~/ 60}h ${m % 60}m';
+    final date = DateTime.tryParse(day.date);
 
     showModalBottomSheet(
       context: context,
@@ -741,22 +838,24 @@ class _MyTeamScreenState extends State<MyTeamScreen> {
             children: [
               Text(member.name, style: _text(16, weight: FontWeight.w800)),
               Text(
-                '${date.day} ${_months[date.month - 1]} ${date.year}',
+                date == null
+                    ? day.date
+                    : '${date.day} ${_months[date.month - 1]} ${date.year}',
                 style: _text(12, color: AppColors.muted),
               ),
               const SizedBox(height: 12),
               Text(
-                _statusLabel(day.status),
+                _codeLabel(day.code),
                 style: _text(
                   14,
                   weight: FontWeight.w800,
-                  color: _statusColor(day.status),
+                  color: _codeColor(day.code),
                 ),
               ),
-              if (day.lateByMinutes > 0)
-                Text('Late by ${time(day.lateByMinutes)}', style: _text(12)),
-              if (day.overtimeMinutes > 0)
-                Text('Overtime ${time(day.overtimeMinutes)}', style: _text(12)),
+              if (day.isLateMark)
+                Text('Late mark', style: _text(12, color: _orange)),
+              if (day.unpaidLeave)
+                Text('Unpaid leave', style: _text(12, color: _red)),
             ],
           ),
         ),

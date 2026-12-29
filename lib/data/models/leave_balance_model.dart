@@ -31,22 +31,24 @@ class LeaveBalanceResponse {
 }
 
 class LeaveBalance {
+  final String name;
   final String? id;
   final int? year;
-  final int? entitled;
-  final int? used;
+  final num entitled;
+  final num? used;
   final String? employeeId;
   final String? leaveTypeId;
   final String? tenantId;
   final String? updatedAt;
   final LeaveBalanceType? leaveType;
   final LeaveBalanceEmployee? employee;
-  final int? remaining;
+  final num? remaining;
+  final String code;
 
   LeaveBalance({
     this.id,
     this.year,
-    this.entitled,
+    required this.entitled,
     this.used,
     this.employeeId,
     this.leaveTypeId,
@@ -55,20 +57,28 @@ class LeaveBalance {
     this.leaveType,
     this.employee,
     this.remaining,
+    required this.name,
+    required this.code
   });
 
-  int get remainingDays {
+  num get remainingDays {
     if (remaining != null) return remaining!;
-    return (entitled ?? 0) - (used ?? 0);
+    return entitled - (used ?? 0);
   }
 
   factory LeaveBalance.fromJson(Map<String, dynamic> json) {
+    final type = json['leaveType'] is Map
+        ? Map<String, dynamic>.from(json['leaveType'] as Map)
+        : <String, dynamic>{};
+    num toNum(dynamic v) => num.tryParse('${v ?? ''}') ?? 0;
+
     return LeaveBalance(
       id: json['id']?.toString(),
       year: int.tryParse('${json['year']}'),
-      entitled: int.tryParse('${json['entitled']}'),
-      used: int.tryParse('${json['used']}'),
+      entitled: toNum(json['entitled']),
+      used: toNum(json['used']),
       employeeId: json['employeeId']?.toString(),
+      name: type['name']?.toString() ?? 'Leave',
       leaveTypeId: json['leaveTypeId']?.toString(),
       tenantId: json['tenantId']?.toString(),
       updatedAt: json['updatedAt']?.toString(),
@@ -82,7 +92,9 @@ class LeaveBalance {
               Map<String, dynamic>.from(json['employee'] as Map),
             )
           : null,
-      remaining: int.tryParse('${json['remaining']}'),
+      remaining: json['remaining'] == null ? null : toNum(json['remaining']),
+      code: type['code']?.toString() ?? '',
+
     );
   }
 

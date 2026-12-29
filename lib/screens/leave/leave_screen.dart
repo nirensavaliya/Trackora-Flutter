@@ -5,10 +5,12 @@ import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/data/models/leave_model.dart';
+import 'package:trackora/screens/home/providers/home_provider.dart';
 import 'package:trackora/screens/leave/Leave_Detail.dart';
 import 'package:trackora/screens/leave/providers/leave_provider.dart';
 import 'package:trackora/screens/leave/providers/leave_types_provider.dart';
 
+import '../../core/widgets/leave_balance_section.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import 'package:trackora/core/constants/App_Font.dart';
 
@@ -26,6 +28,23 @@ enum _LeaveFilter { all, pending, approved, rejected, cancelled }
 class _LeaveScreenState extends State<LeaveScreen> {
   final TextEditingController _searchController = TextEditingController();
   _LeaveFilter _filter = _LeaveFilter.all;
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification is! ScrollUpdateNotification ||
+        notification.depth != 0 ||
+        notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    if (notification.metrics.extentAfter < 400) {
+      context.read<LeaveProvider>().loadMoreRequests();
+    }
+    return false;
+  }
+
+  Future<void> _refresh() async {
+    final leave = context.read<LeaveProvider>();
+    await Future.wait([leave.loadRequests(), leave.loadBalances()]);
+  }
 
   @override
   void dispose() {
@@ -78,9 +97,13 @@ class _LeaveScreenState extends State<LeaveScreen> {
   @override
   void initState() {
     super.initState();
+    context.read<LeaveProvider>().seedBalances(
+      context.read<HomeProvider>().leaveBalances,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final leave = context.read<LeaveProvider>();
+      leave.loadBalances();
       leave.loadRequests();
       if (leave.isManager) {
         leave.loadEmployees();
@@ -90,8 +113,6 @@ class _LeaveScreenState extends State<LeaveScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final leave = context.watch<LeaveProvider>();
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
@@ -135,210 +156,252 @@ class _LeaveScreenState extends State<LeaveScreen> {
                   }
                   final searched = _matchingSearch(leave.leaves);
                   final visible = _visible(leave.leaves);
-                  return RefreshIndicator(
-                    color: AppColors.appColor,
-                    onRefresh: leave.loadRequests,
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      children: [
-                        Text(
-                          'Approve, assign past/future, or add a request.',
-                          style: TextStyle(
-                            fontFamily: FontFamily.poppinsMedium,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF64748B),
+                  final balances = leave.myBalances;
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    child: RefreshIndicator(
+                      color: AppColors.appColor,
+                      onRefresh: _refresh,
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                            sliver: SliverList(
+                              delegate: SliverChildListDelegate([
+                                Text(
+                                  'Approve, assign past/future, or add a request.',
+                                  style: TextStyle(
+                                    fontFamily: FontFamily.poppinsMedium,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF64748B),
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                if (balances.isNotEmpty) ...[
+                                  LeaveBalanceSection(balances: balances),
+                                  const SizedBox(height: 14),
+                                ],
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _LeaveActionButton(
+                                        label: 'Apply',
+                                        icon: Icons.add,
+                                        filled: false,
+                                        onTap: () => _openApplyDialog(context),
+                                      ),
+                                    ),
+                                    if (leave.isManager) ...[
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: _LeaveActionButton(
+                                          label: 'Assign leave',
+                                          icon: Icons.person_add_alt_1_outlined,
+                                          filled: true,
+                                          onTap: () => _openApplyDialog(
+                                            context,
+                                            isAssign: true,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _searchController,
+                                  onChanged: (_) => setState(() {}),
+                                  style: TextStyle(
+                                    fontFamily: FontFamily.poppinsMedium,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText:
+                                        'Search employee or leave type...',
+                                    hintStyle: TextStyle(
+                                      fontFamily: FontFamily.poppinsRegular,
+                                      fontSize: 13,
+                                      color: const Color(0xFF94A3B8),
+                                    ),
+                                    prefixIcon: const Icon(
+                                      Icons.search_rounded,
+                                      color: Color(0xFF94A3B8),
+                                      size: 20,
+                                    ),
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(
+                                        color: Color(0xFFE2E8F0),
+                                      ),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(
+                                        color: Color(0xFFE2E8F0),
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(
+                                        color: AppColors.appColor,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    children: [
+                                      _FilterChipButton(
+                                        label: 'All (${searched.length})',
+                                        color: const Color(0xFF0F3D38),
+                                        selected: _filter == _LeaveFilter.all,
+                                        onTap: () => setState(
+                                          () => _filter = _LeaveFilter.all,
+                                        ),
+                                      ),
+                                      _FilterChipButton(
+                                        label:
+                                            'Pending (${_statusCount(leave.leaves, LeaveRequestStatus.pending)})',
+                                        color: const Color(0xFF3B82F6),
+                                        selected:
+                                            _filter == _LeaveFilter.pending,
+                                        onTap: () => setState(
+                                          () => _filter = _LeaveFilter.pending,
+                                        ),
+                                      ),
+                                      _FilterChipButton(
+                                        label:
+                                            'Approved (${_statusCount(leave.leaves, LeaveRequestStatus.approved)})',
+                                        color: const Color(0xFF16A37F),
+                                        selected:
+                                            _filter == _LeaveFilter.approved,
+                                        onTap: () => setState(
+                                          () => _filter = _LeaveFilter.approved,
+                                        ),
+                                      ),
+                                      _FilterChipButton(
+                                        label:
+                                            'Rejected (${_statusCount(leave.leaves, LeaveRequestStatus.rejected)})',
+                                        color: const Color(0xFFE11D48),
+                                        selected:
+                                            _filter == _LeaveFilter.rejected,
+                                        onTap: () => setState(
+                                          () => _filter = _LeaveFilter.rejected,
+                                        ),
+                                      ),
+                                      _FilterChipButton(
+                                        label:
+                                            'Cancel (${_statusCount(leave.leaves, LeaveRequestStatus.cancelled)})',
+                                        color: const Color(0xFFF08A24),
+                                        selected:
+                                            _filter == _LeaveFilter.cancelled,
+                                        onTap: () => setState(
+                                          () =>
+                                              _filter = _LeaveFilter.cancelled,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Text(
+                                      'REQUESTS RECORDS (${visible.length})',
+                                      style: TextStyle(
+                                        fontFamily: FontFamily.poppinsBold,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.6,
+                                        color: const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    const Icon(
+                                      Icons.swap_vert_rounded,
+                                      size: 14,
+                                      color: Color(0xFF94A3B8),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Sorted by date',
+                                      style: TextStyle(
+                                        fontFamily: FontFamily.poppinsRegular,
+                                        fontSize: 11,
+                                        color: const Color(0xFF94A3B8),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                if (visible.isEmpty && !leave.loading)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 28,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        leave.leaves.isEmpty
+                                            ? 'No leave applied yet'
+                                            : 'No leave found',
+                                        style: TextStyle(
+                                          fontFamily: FontFamily.poppinsRegular,
+                                          fontSize: 13,
+                                          color: const Color(0xFF94A3B8),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ]),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _LeaveActionButton(
-                                label: 'Apply',
-                                icon: Icons.add,
-                                filled: false,
-                                onTap: () => _openApplyDialog(context),
-                              ),
-                            ),
-                            if (leave.isManager) ...[
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _LeaveActionButton(
-                                  label: 'Assign leave',
-                                  icon: Icons.person_add_alt_1_outlined,
-                                  filled: true,
-                                  onTap: () =>
-                                      _openApplyDialog(context, isAssign: true),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _searchController,
-                          onChanged: (_) => setState(() {}),
-                          style: TextStyle(
-                            fontFamily: FontFamily.poppinsMedium,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Search employee or leave type...',
-                            hintStyle: TextStyle(
-                              fontFamily: FontFamily.poppinsRegular,
-                              fontSize: 13,
-                              color: const Color(0xFF94A3B8),
-                            ),
-                            prefixIcon: const Icon(
-                              Icons.search_rounded,
-                              color: Color(0xFF94A3B8),
-                              size: 20,
-                            ),
-                            filled: true,
-                            fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 12,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFE2E8F0),
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFE2E8F0),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: AppColors.appColor,
+                          SliverPadding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            sliver: SliverList.builder(
+                              itemCount: visible.length,
+                              itemBuilder: (context, index) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: _LeaveCard(leave: visible[index]),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              _FilterChipButton(
-                                label: 'All (${searched.length})',
-                                color: const Color(0xFF0F3D38),
-                                selected: _filter == _LeaveFilter.all,
-                                onTap: () =>
-                                    setState(() => _filter = _LeaveFilter.all),
-                              ),
-                              _FilterChipButton(
-                                label:
-                                    'Pending (${_statusCount(leave.leaves, LeaveRequestStatus.pending)})',
-                                color: const Color(0xFF3B82F6),
-                                selected: _filter == _LeaveFilter.pending,
-                                onTap: () => setState(
-                                  () => _filter = _LeaveFilter.pending,
-                                ),
-                              ),
-                              _FilterChipButton(
-                                label:
-                                    'Approved (${_statusCount(leave.leaves, LeaveRequestStatus.approved)})',
-                                color: const Color(0xFF16A37F),
-                                selected: _filter == _LeaveFilter.approved,
-                                onTap: () => setState(
-                                  () => _filter = _LeaveFilter.approved,
-                                ),
-                              ),
-                              _FilterChipButton(
-                                label:
-                                    'Rejected (${_statusCount(leave.leaves, LeaveRequestStatus.rejected)})',
-                                color: const Color(0xFFE11D48),
-                                selected: _filter == _LeaveFilter.rejected,
-                                onTap: () => setState(
-                                  () => _filter = _LeaveFilter.rejected,
-                                ),
-                              ),
-                              _FilterChipButton(
-                                label:
-                                    'Cancel (${_statusCount(leave.leaves, LeaveRequestStatus.cancelled)})',
-                                color: const Color(0xFFF08A24),
-                                selected: _filter == _LeaveFilter.cancelled,
-                                onTap: () => setState(
-                                  () => _filter = _LeaveFilter.cancelled,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Text(
-                              'REQUESTS RECORDS (${visible.length})',
-                              style: TextStyle(
-                                fontFamily: FontFamily.poppinsBold,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.6,
-                                color: const Color(0xFF64748B),
-                              ),
-                            ),
-                            const Spacer(),
-                            const Icon(
-                              Icons.swap_vert_rounded,
-                              size: 14,
-                              color: Color(0xFF94A3B8),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Sorted by date',
-                              style: TextStyle(
-                                fontFamily: FontFamily.poppinsRegular,
-                                fontSize: 11,
-                                color: const Color(0xFF94A3B8),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        if (visible.isEmpty && !leave.loading)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 28),
-                            child: Center(
-                              child: Text(
-                                leave.leaves.isEmpty
-                                    ? 'No leave applied yet'
-                                    : 'No leave found',
-                                style: TextStyle(
-                                  fontFamily: FontFamily.poppinsRegular,
-                                  fontSize: 13,
-                                  color: const Color(0xFF94A3B8),
-                                ),
-                              ),
-                            ),
-                          )
-                        else
-                          ...visible.map(
-                            (item) => Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _LeaveCard(leave: item),
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 24),
+                              child: leave.loadingMore
+                                  ? const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                      child: Center(child: _SmallLoader()),
+                                    )
+                                  : const SizedBox.shrink(),
                             ),
                           ),
-                      ],
+                        ],
+                      ),
                     ),
                   );
                 },
               ),
             ),
-            // Same as Attendance / Lead: full overlay while list loads
-            if (leave.loading)
-              leave.leaves.isEmpty
-                  ? const AppLoaderCard()
-                  : const AppLoaderOverlay(),
-            if (leave.isLeaveDetailLoading) const AppLoaderOverlay(),
+            Positioned.fill(
+              child: Selector<LeaveProvider, bool>(
+                selector: (_, p) => p.isLeaveDetailLoading || p.loading,
+                builder: (_, busy, _) =>
+                    busy ? const AppLoaderOverlay() : const SizedBox.shrink(),
+              ),
+            ),
           ],
         ),
       ),
@@ -367,6 +430,22 @@ class _LeaveScreenState extends State<LeaveScreen> {
           child: _ApplyLeaveDialog(isAssign: isAssign),
         );
       },
+    );
+  }
+}
+
+class _SmallLoader extends StatelessWidget {
+  const _SmallLoader();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 22,
+      height: 22,
+      child: CircularProgressIndicator(
+        strokeWidth: 2.4,
+        color: AppColors.appColor,
+      ),
     );
   }
 }
@@ -499,16 +578,19 @@ class _LeaveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<LeaveProvider>();
+    final provider = context.read<LeaveProvider>();
     final pending = leave.status == LeaveRequestStatus.pending;
-    final busy = provider.actionBusyId == leave.id;
+    final busy = context.select<LeaveProvider, bool>(
+      (p) => p.actionBusyId == leave.id,
+    );
+    final detailLoading = context.select<LeaveProvider, bool>(
+      (p) => p.isLeaveDetailLoading,
+    );
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: provider.isLeaveDetailLoading
-            ? null
-            : () => _openDetail(context),
+        onTap: detailLoading ? null : () => _openDetail(context),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),

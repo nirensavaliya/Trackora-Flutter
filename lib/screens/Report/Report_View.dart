@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/App_Font.dart';
-import 'package:trackora/core/widgets/CommonAppBar.dart';
-import 'package:trackora/core/widgets/app_loader.dart';
-
 import 'package:trackora/core/constants/app_colors.dart';
 import 'package:trackora/screens/Report/Provider/Report_Provider.dart';
-import 'package:trackora/screens/bottom-bar/bottm_bar_screen.dart';
 
 class ReportView extends StatefulWidget {
   const ReportView({super.key});
