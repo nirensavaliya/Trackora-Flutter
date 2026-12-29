@@ -128,8 +128,7 @@ class _AssetsScreenState extends State<AssetsScreen>
       backgroundColor: background,
       appBar: WorkforceAppBar(
         title: 'Assets',
-        actionLabel: 'Add Asset',
-        showAction: true,
+        showAction: false,
         decorated: true,
         onTap: _openForm,
       ),

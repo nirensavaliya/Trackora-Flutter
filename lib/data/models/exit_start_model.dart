@@ -30,16 +30,28 @@ class ExitStartModel {
 class ExitReason {
   final String id;
   final String name;
-
   final String exitType;
+  final String description;
+  final String createdByName;
+  final String? actionAt;
 
-  ExitReason({required this.id, required this.name, required this.exitType});
+  ExitReason({
+    required this.id,
+    required this.name,
+    required this.exitType,
+    required this.description,
+    required this.createdByName,
+    this.actionAt,
+  });
 
   factory ExitReason.fromJson(Map<String, dynamic> json) {
     return ExitReason(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       exitType: json['exitType']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      createdByName: json['createdByName']?.toString() ?? '-',
+      actionAt: (json['updatedAt'] ?? json['createdAt'])?.toString(),
     );
   }
 }

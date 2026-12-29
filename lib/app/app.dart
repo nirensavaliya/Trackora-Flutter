@@ -26,6 +26,7 @@ import 'package:trackora/screens/wall/provider/wall_provider.dart';
 import 'package:trackora/screens/who_is_away/providers/who_is_away_provider.dart';
 
 import '../screens/Earnings/Provider/earnings_provider.dart';
+import '../screens/Employee/Provider/employee_lookup_provider.dart';
 import '../screens/Setting/Provider/address_provider.dart';
 import '../screens/Setting/Provider/education_provider.dart';
 import '../screens/Setting/Provider/experience_provider.dart';
@@ -73,6 +74,7 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => LeaveTypesProvider()),
         ChangeNotifierProvider(create: (_) => AttendanceProvider()),
         ChangeNotifierProvider(create: (_) => ReportProvider()),
+        ChangeNotifierProvider(create: (_) => EmployeeLookupProvider()),
 
         // HR / CRM modules
         ChangeNotifierProvider(create: (_) => EmployeeProvider()),

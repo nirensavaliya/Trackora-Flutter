@@ -261,9 +261,8 @@ class AppDrawer extends StatelessWidget {
                     if (userRole != 'USER')
                       _DrawerTile(
                         icon: Icons.exit_to_app_rounded,
-                        title: 'Exits',
-                        subtitle:
-                            'Manage resignations and full & final settlement',
+                        title: 'Employee separation',
+                        subtitle: 'Manage resignations and full & final settlement',
                         onTap: () {
                           Navigator.pop(context);
                           Navigator.push(

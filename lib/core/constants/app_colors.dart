@@ -33,4 +33,12 @@ class AppColors {
   static const Color greenShadesColor = Color(0xFFE7F7F1);
   static const Color redShadesColor = Color(0xFFFDECEC);
 
+// Avatar color palette (background, text)
+  static const List<(Color, Color)> avatarPalette = [
+    (Color(0xFFFFE4EC), Color(0xFFBE1E55)),
+    (Color(0xFFE0F5EE), Color(0xFF047050)),
+    (Color(0xFFFFE9DC), Color(0xFFAD4E1F)),
+    (Color(0xFFECE9FB), Color(0xFF4642A8)),
+    (Color(0xFFDFF0FA), Color(0xFF02609B)),
+  ];
 }

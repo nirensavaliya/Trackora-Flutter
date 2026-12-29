@@ -180,6 +180,33 @@ class EmployeeProvider extends ChangeNotifier {
     }
   }
 
+
+
+  Future<bool> saveEmployee(Map<String, dynamic> body) async {
+    errorMessage = null;
+    isLoading = true;
+    notifyListeners();
+    try {
+      final response = await ApiService().postRequest(
+        ApiConstants.employees,
+        data: body,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        await getEmployees();
+        return true;
+      }
+      errorMessage = response.data?['message'] ?? 'Failed to create employee';
+      return false;
+    } catch (e) {
+      errorMessage = e.toString();
+      return false;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> getDepartment() async {
     try {
       final response = await ApiService().getRequest(
@@ -204,6 +231,26 @@ class EmployeeProvider extends ChangeNotifier {
     } finally {
       notifyListeners();
     }
+  }
+
+  Future<bool> createDepartment(String name) async {
+    errorMessage = null;
+    try {
+      final response = await ApiService().postRequest(
+        ApiConstants.department,
+        data: {'name': name},
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        await getDepartment();
+        return true;
+      }
+      errorMessage = response.data?['message'] ?? 'Failed to create department';
+    } catch (e) {
+      errorMessage = e.toString();
+    }
+    notifyListeners();
+    return false;
   }
 
   Future<bool> updateEmployee(String employeeId) async {

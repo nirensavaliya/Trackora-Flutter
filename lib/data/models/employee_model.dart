@@ -49,7 +49,15 @@ class Employee {
   final DateTime? updatedAt;
   final EmployeeUser? user;
   final Department? department;
+  final String? designation;
+  final String? branchName;
+  final String? mobile;
   final bool? faceRegistered;
+  // fields
+  final String? punchCode, businessUnitName, subDepartmentName, workerTypeName,
+      grade, reportingManager, aadhaarLast4, pan, status;
+  final DateTime? dateOfBirth;
+  final int documentsUploaded, documentsApproved;
 
   Employee({
     this.id,
@@ -74,7 +82,23 @@ class Employee {
     this.updatedAt,
     this.user,
     this.department,
+    this.designation,
+    this.branchName,
+    this.mobile,
     this.faceRegistered,
+    // constructor
+    this.punchCode,
+    this.businessUnitName,
+    this.subDepartmentName,
+    this.workerTypeName,
+    this.grade,
+    this.reportingManager,
+    this.aadhaarLast4,
+    this.pan,
+    this.status,
+    this.dateOfBirth,
+    this.documentsUploaded = 0,
+    this.documentsApproved = 0,
   });
 
   factory Employee.fromJson(Map<String, dynamic> json) {
@@ -113,7 +137,23 @@ class Employee {
       department: json['department'] != null
           ? Department.fromJson(json['department'])
           : null,
+      designation: _readName(json['designation']),
+      branchName: _readName(json['branch']),
+      mobile: (json['mobile'] ?? json['phone'] ?? json['user']?['phone'])?.toString(),
       faceRegistered: json['faceRegistered'],
+      punchCode: json['punchCode']?.toString(),
+      businessUnitName: _readName(json['businessUnitName'] ?? json['businessUnit']),
+      subDepartmentName: _readName(json['subDepartmentName'] ?? json['subDepartment']),
+      workerTypeName: _readName(json['workerTypeName'] ?? json['workerType']),
+      grade: _readName(json['grade']),
+      reportingManager: _readName(
+          json['reportingManager']?['user'] ?? json['reportingManager']),
+      aadhaarLast4: json['aadhaarLast4']?.toString(),
+      pan: json['pan']?.toString(),
+      status: json['status'],
+      dateOfBirth: DateTime.tryParse(json['dateOfBirth'] ?? ''),
+      documentsUploaded: json['documents']?['uploaded'] ?? 0,
+      documentsApproved: json['documents']?['approved'] ?? 0,
     );
   }
 
@@ -141,8 +181,33 @@ class Employee {
       'updatedAt': updatedAt?.toIso8601String(),
       'user': user?.toJson(),
       'department': department?.toJson(),
+      'designation': designation,
+      'branch': branchName,
+      'mobile': mobile,
       'faceRegistered': faceRegistered,
+      'punchCode': punchCode,
+      'businessUnitName': businessUnitName,
+      'subDepartmentName': subDepartmentName,
+      'workerTypeName': workerTypeName,
+      'grade': grade,
+      'reportingManager':
+      reportingManager == null ? null : {'name': reportingManager},
+      'aadhaarLast4': aadhaarLast4,
+      'pan': pan,
+      'status': status,
+      'dateOfBirth': dateOfBirth?.toIso8601String(),
+      'documents': {
+        'uploaded': documentsUploaded,
+        'approved': documentsApproved,
+      },
     };
+  }
+  static String? _readName(dynamic value) {
+    final raw = value is Map
+        ? value['name'] ?? value['title'] ?? value['label'] ?? value['code']
+        : value;
+    final text = raw?.toString().trim();
+    return (text == null || text.isEmpty) ? null : text;
   }
 }
 

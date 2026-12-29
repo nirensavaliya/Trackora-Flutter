@@ -11,6 +11,7 @@ class ApiConstants {
   static const String tasks = "/tasks";
   static const String earnings = "/earnings";
   static const String overtime = "/earnings/overtime";
+  static const String overtimeRules = '/policies/overtime/rules';
   static const String faceRegister = "/face/register";
   static const String punchIn = "/attendance/punch-in";
   static const String punchOut = "/attendance/punch-out";
@@ -34,6 +35,12 @@ class ApiConstants {
   static const String attendanceManual = "/attendance/manual";
   static String attendanceById(String id) => "/attendance/$id";
   static const String employees = "/employees";
+  static const String nextEmployeeCode = "/employees/next-code";
+  static const String skillTypes = '$baseurl/ref/skill_type';
+  static const String businessUnits = '$baseurl/ref/business_unit';
+  static const String costCenters = '$baseurl/ref/cost_center';
+  static const String subDepartments = '$baseurl/ref/sub_department';
+  static const String workerTypes = '$baseurl/ref/worker_type';
   static const String deals = "/deals";
   static const String myProfile = "/me/basic-details";
   static const String myAddress = "/me/address";
@@ -112,8 +119,13 @@ class ApiConstants {
   static const String exitSettings = '/exit/settings';
   static const String startExit = '/exit/start';
   static const String exitReasons = '/exit/reasons';
+  static String exitReasonById(String id) => '$exitReasons/$id';
   static String exitRevert(String employeeId) => '/exit/$employeeId/revert';
   static String exitRejoin(String employeeId) => '/exit/$employeeId/rejoin';
+  static String exitLockFullFinal(String employeeId) =>
+      '/exit/full-final/$employeeId/lock';
+  static String exitFullFinalPdf(String employeeId) =>
+      '/exit/full-final/$employeeId/pdf';
   static const String designations = '/designations';
   static const String grades = '/grades';
   static const String weeklyOffPatterns = '/weekly-off-patterns';
@@ -122,6 +134,7 @@ class ApiConstants {
       '/attendance-policies/assignments';
   static const String branches = '/branches';
   static const String leavePolicies = '/leave-policies';
+  static const String leavePlans = '$baseurl/leave-plans';
   static const String payrollComponents = '/payroll/components';
   static const String letterTemplates = '/letters/templates';
   static const String letterPlaceholders = '/letters/placeholders';
@@ -156,6 +169,7 @@ class ApiConstants {
       '$helpdeskTickets/$id/comments';
   static String helpdeskTicketRespond(String id) =>
       '$helpdeskTickets/$id/respond';
+  static const String holidayGroups = '/holidays/groups';
   static String holidayById(String id) => "/holidays/$id";
   static String holidaySelect(String id) => "/holidays/$id/select";
 

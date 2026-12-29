@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/api_service.dart';
 import 'package:trackora/core/storage/local_storage.dart';
@@ -10,6 +15,7 @@ import 'package:trackora/data/models/exit_model.dart';
 import '../../../data/models/attendance_Response_Model.dart';
 import '../../../data/models/exit_start_model.dart';
 import '../../../data/models/exit_task_model.dart';
+import '../../../data/models/full_final_model.dart';
 import '../../../data/models/resignation_model.dart';
 
 class ExitProvider extends ChangeNotifier {
@@ -61,6 +67,12 @@ class ExitProvider extends ChangeNotifier {
 
   String? fullFinalWarning;
   String? _fnfEmployeeId;
+
+  FullFinalModel? fullFinal;
+  String? lockingEmployeeId;
+  String? savingEmployeeId;
+  String? downloadingEmployeeId;
+  String? lockError;
 
   String get _token =>
       GetStorageData.readString(GetStorageData.token)?.toString() ?? '';
@@ -457,6 +469,9 @@ class ExitProvider extends ChangeNotifier {
         if (_tasksEmployeeId == employeeId) {
           await fetchExitTasks(employeeId, silent: true);
         }
+        if (_fnfEmployeeId == employeeId) {
+          await fetchFullFinal(employeeId, silent: true);
+        }
         await fetchExits();
       } else {
         updateTaskError = body['message'] ?? 'Unable to update task.';
@@ -469,11 +484,16 @@ class ExitProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchFullFinal(String employeeId) async {
+  Future<void> fetchFullFinal(String employeeId, {bool silent = false}) async {
     _fnfEmployeeId = employeeId;
-    fullFinalWarning = null; // clear the previous employee's message
-    notifyListeners();
+    if (!silent) {
+      fullFinal = null; // clear the previous employee's figures
+      fullFinalWarning = null;
+      lockError = null;
+      notifyListeners();
+    }
 
+    FullFinalModel? result;
     String? warning;
 
     try {
@@ -483,18 +503,220 @@ class ExitProvider extends ChangeNotifier {
       );
 
       final body = response.data;
-      if (body['success'] != true) warning = body['message']?.toString();
+      if (body['success'] == true) {
+        result = FullFinalModel.fromJson(
+          Map<String, dynamic>.from(body['data']),
+        );
+      } else {
+        warning = body['message']?.toString();
+      }
     } on DioException catch (e) {
-      // A 400 reply arrives here
       final body = e.response?.data;
-      warning = body is Map ? body['message']?.toString() : null;
+      warning = body is Map
+          ? body['message']?.toString()
+          : 'Unable to load full & final.';
     } catch (e) {
-      warning = e.toString().replaceFirst('Exception: ', '');
+      warning = 'Unable to load full & final.';
+      debugPrint('Full Final Error: $e');
     }
 
     if (_fnfEmployeeId != employeeId) return;
 
+    fullFinal = result;
     fullFinalWarning = warning;
     notifyListeners();
+  }
+
+  Future<bool> lockFullFinal(String employeeId) async {
+    if (lockingEmployeeId != null) return false; // one at a time
+
+    lockingEmployeeId = employeeId;
+    lockError = null;
+    notifyListeners();
+
+    String? error;
+
+    try {
+      final response = await ApiService().postRequest(
+        ApiConstants.exitLockFullFinal(employeeId),
+        data: <String, dynamic>{},
+        headers: _authHeader,
+      );
+
+      final body = response.data;
+      if (body['success'] != true) {
+        error = body['message']?.toString() ?? 'Unable to lock full & final.';
+      }
+    } on DioException catch (e) {
+      // A 409 "Cannot lock yet" reply arrives here
+      final body = e.response?.data;
+      error = body is Map
+          ? body['message']?.toString()
+          : 'Unable to lock full & final.';
+    } catch (e) {
+      error = e.toString().replaceFirst('Exception: ', '');
+    }
+
+    if (error == null) {
+      if (_fnfEmployeeId == employeeId) {
+        await fetchFullFinal(employeeId, silent: true);
+      }
+      await fetchExits();
+    } else if (_fnfEmployeeId == employeeId) {
+      lockError = error; // only show it in this employee's dialog
+    }
+
+    lockingEmployeeId = null;
+    notifyListeners();
+    return error == null;
+  }
+  Future<bool> saveFullFinal(
+      String employeeId,
+      Map<String, dynamic> inputs,
+      ) async {
+    if (savingEmployeeId != null) return false; // one at a time
+
+    savingEmployeeId = employeeId;
+    lockError = null; // the section shows save errors here too
+    notifyListeners();
+
+    String? error;
+
+    try {
+      final response = await ApiService().putRequest(
+        ApiConstants.exitFullFinal(employeeId),
+        data: inputs,
+        headers: _authHeader,
+      );
+
+      final body = response.data;
+      if (body['success'] != true) {
+        error = body['message']?.toString() ?? 'Unable to save changes.';
+      }
+    } on DioException catch (e) {
+      final body = e.response?.data;
+      error = body is Map
+          ? body['message']?.toString()
+          : 'Unable to save changes.';
+    } catch (e) {
+      error = e.toString().replaceFirst('Exception: ', '');
+    }
+
+    if (error == null) {
+      // Reload so salary and net payable are recalculated
+      if (_fnfEmployeeId == employeeId) {
+        await fetchFullFinal(employeeId, silent: true);
+      }
+      await fetchExits();
+    } else if (_fnfEmployeeId == employeeId) {
+      lockError = error;
+    }
+
+    savingEmployeeId = null;
+    notifyListeners();
+    return error == null;
+  }
+  Future<String?> downloadFullFinalPdf(String employeeId) async {
+    if (downloadingEmployeeId != null) return 'A download is already running.';
+
+    downloadingEmployeeId = employeeId;
+    notifyListeners();
+
+    try {
+      final response = await Dio().get<List<int>>(
+        '${ApiConstants.baseurl}${ApiConstants.exitFullFinalPdf(employeeId)}',
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: _authHeader,
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) return 'The statement is empty.';
+
+      final directory = await getApplicationDocumentsDirectory();
+      final file = File('${directory.path}/full-and-final-$employeeId.pdf');
+      await file.writeAsBytes(bytes, flush: true);
+
+      final result = await OpenFilex.open(file.path, type: 'application/pdf');
+      return result.type == ResultType.done
+          ? null
+          : 'Saved, but it could not be opened: ${result.message}';
+    } on DioException catch (e) {
+      // The error body is also bytes, so decode it to read the message
+      try {
+        final body = jsonDecode(utf8.decode(e.response!.data as List<int>));
+        return body['message']?.toString() ?? 'Unable to download statement.';
+      } catch (_) {
+        return 'Unable to download statement.';
+      }
+    } catch (e) {
+      debugPrint('Full Final PDF Error: $e');
+      return 'Unable to download statement.';
+    } finally {
+      downloadingEmployeeId = null;
+      notifyListeners();
+    }
+  }
+  Future<String?> saveExitReason({
+    String? id,
+    required String name,
+    required String exitType,
+    required String description,
+  }) {
+    final data = {
+      'name': name,
+      'exitType': exitType,
+      'description': description,
+    };
+
+    return _changeReason(
+          () => id == null
+          ? ApiService().postRequest(
+        ApiConstants.exitReasons,
+        data: data,
+        headers: _authHeader,
+      )
+          : ApiService().patchRequest(
+        ApiConstants.exitReasonById(id),
+        data: data,
+        headers: _authHeader,
+      ),
+      'Unable to save exit reason.',
+    );
+  }
+
+  Future<String?> deleteExitReason(String id) {
+    return _changeReason(
+          () => ApiService().deleteRequest(
+        ApiConstants.exitReasonById(id),
+        headers: _authHeader,
+      ),
+      'Unable to delete exit reason.',
+    );
+  }
+
+  Future<String?> _changeReason(
+      Future<dynamic> Function() request,
+      String fallback,
+      ) async {
+    try {
+      final response = await request();
+      final body = response.data;
+
+      if (body['success'] != true) {
+        return body['message']?.toString() ?? fallback;
+      }
+
+      await fetchExitReasons();
+      return null;
+    } on DioException catch (e) {
+      final body = e.response?.data;
+      return body is Map ? body['message']?.toString() ?? fallback : fallback;
+    } catch (e) {
+      debugPrint('Exit Reason Error: $e');
+      return fallback;
+    }
   }
 }

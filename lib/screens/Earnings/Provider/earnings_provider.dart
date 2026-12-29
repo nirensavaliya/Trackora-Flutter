@@ -1,45 +1,50 @@
 import 'package:flutter/material.dart';
+
 import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/api_service.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/data/models/earnings_model.dart';
+import 'package:trackora/data/models/employee_model.dart';
 import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
-
-class EarningsEmployeeOption {
-  final String id;
-  final String name;
-  final String employeeCode;
-
-  EarningsEmployeeOption({
-    required this.id,
-    required this.name,
-    required this.employeeCode,
-  });
-}
 
 class EarningsProvider extends ChangeNotifier {
   final ApiService _apiService = ApiService();
 
-  // ------------------------------------------------------------
-  // STATE
-  // ------------------------------------------------------------
+  // EMPLOYEES
+  List<Employee> employeeOptions = [];
 
-  List<EarningsEmployeeOption> employeeOptions = [];
-
+  // EMPLOYEE EARNINGS CACHE
   final Map<String, EarningsModel> employeeEarnings = {};
-
-  EarningsModel? earnings;
 
   late int selectedYear;
   late int selectedMonth;
 
-  bool isLoading = false;
   bool isLoadingEmployees = false;
   bool isLoadingEarnings = false;
-  bool isUpdatingOvertime = false;
 
   String? errorMessage;
   String? employeeLoadError;
+
+  int _requestId = 0;
+  // CURRENT LOGGED-IN EMPLOYEE
+  String get currentUserId =>
+      GetStorageData.readString(GetStorageData.userId) ?? '';
+
+  String get defaultEmployeeId {
+    final currentEmployee = employeeOptions.where(
+      (employee) => employee.user?.id == currentUserId,
+    );
+
+    return currentEmployee.isNotEmpty
+        ? currentEmployee.first.id!
+        : (employeeOptions.isNotEmpty ? employeeOptions.first.id! : '');
+  }
+
+  String getEmployeeDisplayName(Employee employee) {
+    return employee.user?.id == currentUserId
+        ? 'Me'
+        : employee.user?.name ?? 'Unknown Employee';
+  }
 
   EarningsProvider() {
     final now = DateTime.now();
@@ -54,16 +59,16 @@ class EarningsProvider extends ChangeNotifier {
     'Accept': 'application/json',
   };
 
-  // ------------------------------------------------------------
   // LOAD EMPLOYEES
-  // ------------------------------------------------------------
 
   Future<void> loadEmployees({
     required EmployeeProvider employeeProvider,
-    List<EarningsEmployeeOption> employees = const [],
+    List<Employee> employees = const [],
   }) async {
     isLoadingEmployees = true;
     employeeLoadError = null;
+    errorMessage = null;
+
     employeeOptions = [];
     employeeEarnings.clear();
 
@@ -71,37 +76,23 @@ class EarningsProvider extends ChangeNotifier {
 
     try {
       if (employees.isNotEmpty) {
-        employeeOptions = employees;
+        employeeOptions = employees
+            .where((employee) => employee.id != null && employee.id!.isNotEmpty)
+            .toList();
       } else {
         await employeeProvider.getEmployees();
 
         final employeesData = employeeProvider.employeeResponse?.data ?? [];
 
         employeeOptions = employeesData
-            .where(
-              (employee) =>
-                  employee.id != null &&
-                  employee.id!.isNotEmpty &&
-                  employee.user?.role?.toUpperCase() == 'USER',
-            )
-            .map(
-              (employee) => EarningsEmployeeOption(
-                id: employee.id!,
-                name: employee.user?.name ?? 'Unknown Employee',
-                employeeCode: employee.employeeCode ?? '-',
-              ),
-            )
+            .where((employee) => employee.id != null && employee.id!.isNotEmpty)
             .toList();
-
-        if (employeeOptions.isEmpty) {
-          employeeLoadError =
-              employeeProvider.errorMessage ?? 'No employees found.';
-        }
       }
 
-      notifyListeners();
-
-      if (employeeOptions.isNotEmpty) {
+      if (employeeOptions.isEmpty) {
+        employeeLoadError =
+            employeeProvider.errorMessage ?? 'No employees found.';
+      } else {
         await loadAllEmployeeEarnings();
       }
     } catch (e) {
@@ -114,198 +105,217 @@ class EarningsProvider extends ChangeNotifier {
     }
   }
 
-  // ------------------------------------------------------------
   // LOAD ALL EMPLOYEE EARNINGS
-  // ------------------------------------------------------------
-
   Future<void> loadAllEmployeeEarnings() async {
     if (employeeOptions.isEmpty) return;
 
+    final requestId = ++_requestId;
+    final year = selectedYear;
+    final month = selectedMonth;
+
     isLoadingEarnings = true;
+    errorMessage = null;
     employeeEarnings.clear();
 
     notifyListeners();
 
     try {
-      for (final employee in employeeOptions) {
-        final success = await fetchEarnings(
-          employeeId: employee.id,
-          year: selectedYear,
-          month: selectedMonth,
-        );
+      final results = await Future.wait(
+        employeeOptions.map((employee) async {
+          final employeeId = employee.id!;
 
-        if (success && earnings != null) {
-          employeeEarnings[employee.id] = earnings!;
+          final result = await _getEmployeeEarnings(
+            employeeId: employeeId,
+            year: year,
+            month: month,
+          );
+
+          return MapEntry(employeeId, result);
+        }),
+      );
+
+      if (requestId != _requestId) return;
+
+      int failedRequests = 0;
+
+      for (final entry in results) {
+        if (entry.value != null) {
+          employeeEarnings[entry.key] = entry.value!;
+        } else {
+          failedRequests++;
         }
+      }
 
-        notifyListeners();
+      if (employeeEarnings.isEmpty && failedRequests > 0) {
+        errorMessage = 'Unable to load employee earnings. Please try again.';
+      } else if (failedRequests > 0) {
+        errorMessage = 'Some employee earnings could not be loaded.';
       }
     } catch (e) {
-      debugPrint('LOAD EMPLOYEE OVERTIME ERROR: $e');
+      debugPrint('LOAD EMPLOYEE EARNINGS ERROR: $e');
+
+      if (requestId == _requestId) {
+        errorMessage = 'Unable to load employee earnings.';
+      }
     } finally {
-      isLoadingEarnings = false;
-      notifyListeners();
+      if (requestId == _requestId) {
+        isLoadingEarnings = false;
+        notifyListeners();
+      }
     }
   }
 
-  // ------------------------------------------------------------
-  // CHANGE MONTH / YEAR
-  // ------------------------------------------------------------
+  // GET EMPLOYEE EARNINGS API
 
-  Future<void> changePeriod({int? month, int? year}) async {
-    if (month != null && (month < 1 || month > 12)) return;
+  Future<EarningsModel?> _getEmployeeEarnings({
+    required String employeeId,
+    required int year,
+    required int month,
+  }) async {
+    try {
+      final response = await _apiService.getRequest(
+        ApiConstants.earnings,
+        queryParams: {'employeeId': employeeId, 'year': year, 'month': month},
+        headers: _headers,
+      );
 
-    selectedMonth = month ?? selectedMonth;
-    selectedYear = year ?? selectedYear;
+      final responseData = response.data;
+
+      if (responseData is Map &&
+          responseData['success'] == true &&
+          responseData['data'] is Map) {
+        return EarningsModel.fromJson(
+          Map<String, dynamic>.from(responseData['data']),
+        );
+      }
+
+      debugPrint(
+        'EARNINGS API ERROR: '
+        '${responseData is Map ? responseData['message'] : 'Invalid response'}',
+      );
+
+      return null;
+    } catch (e) {
+      debugPrint('FETCH EARNINGS ERROR: $e');
+      return null;
+    }
+  }
+
+  // FETCH SINGLE EMPLOYEE EARNINGS
+
+  Future<bool> fetchEarnings({
+    required String employeeId,
+    int? year,
+    int? month,
+  }) async {
+    final requestId = ++_requestId;
+
+    isLoadingEarnings = true;
+    errorMessage = null;
 
     notifyListeners();
+
+    try {
+      final result = await _getEmployeeEarnings(
+        employeeId: employeeId,
+        year: year ?? selectedYear,
+        month: month ?? selectedMonth,
+      );
+
+      if (requestId != _requestId) return false;
+
+      if (result != null) {
+        employeeEarnings[employeeId] = result;
+        return true;
+      }
+
+      errorMessage = 'Failed to fetch employee earnings.';
+      return false;
+    } catch (e) {
+      debugPrint('FETCH EARNINGS ERROR: $e');
+
+      if (requestId == _requestId) {
+        errorMessage = 'Failed to fetch employee earnings.';
+      }
+
+      return false;
+    } finally {
+      if (requestId == _requestId) {
+        isLoadingEarnings = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  // UPDATE PERIOD
+
+  Future<void> changePeriod({int? year, int? month}) async {
+    if (year != null) selectedYear = year;
+    if (month != null) selectedMonth = month;
 
     await loadAllEmployeeEarnings();
   }
 
-  // ------------------------------------------------------------
-  // GET MONTHLY EARNINGS
-  // ------------------------------------------------------------
+  // GET CACHED EMPLOYEE EARNINGS
 
-  Future<bool> fetchEarnings({
-    String? employeeId,
-    required int year,
-    required int month,
-  }) async {
-    isLoading = true;
-    errorMessage = null;
-
-    notifyListeners();
-
-    try {
-      final Map<String, dynamic> queryParams = {'year': year, 'month': month};
-
-      if (employeeId != null && employeeId.isNotEmpty) {
-        queryParams['employeeId'] = employeeId;
-      }
-
-      final response = await _apiService.getRequest(
-        ApiConstants.earnings,
-        queryParams: queryParams,
-        headers: _headers,
-      );
-
-      final responseData = response.data;
-
-      if (responseData != null && responseData['success'] == true) {
-        final fetchedEarnings = EarningsModel.fromJson(responseData['data']);
-
-        earnings = fetchedEarnings;
-
-        if (employeeId != null && employeeId.isNotEmpty) {
-          employeeEarnings[employeeId] = fetchedEarnings;
-        }
-
-        return true;
-      } else {
-        errorMessage = responseData?['message'] ?? 'Failed to fetch earnings.';
-
-        return false;
-      }
-    } catch (e) {
-      errorMessage = 'Unable to fetch earnings. Please try again.';
-
-      debugPrint('Fetch Earnings Error: $e');
-
-      return false;
-    } finally {
-      isLoading = false;
-      notifyListeners();
-    }
+  EarningsModel? getEmployeeEarnings(String employeeId) {
+    return employeeEarnings[employeeId];
   }
 
-  // ------------------------------------------------------------
-  // PUT UPDATE OVERTIME
-  // ------------------------------------------------------------
-
-  Future<bool> updateOvertime({
+  /// Returns null on success, otherwise the error message.
+  Future<String?> saveOvertime({
     required String employeeId,
     required int year,
     required int month,
-    required double overtimeHours,
+    required double hours,
   }) async {
-    if (overtimeHours < 0) {
-      errorMessage = 'Overtime hours cannot be negative.';
-      notifyListeners();
-      return false;
-    }
-
-    if (month < 1 || month > 12) {
-      errorMessage = 'Please select a valid month.';
-      notifyListeners();
-      return false;
-    }
-
-    if (employeeId.isEmpty) {
-      errorMessage = 'Employee ID is required.';
-      notifyListeners();
-      return false;
-    }
-
-    isUpdatingOvertime = true;
-    errorMessage = null;
-
-    notifyListeners();
-
+    const fallback = 'Unable to save overtime hours.';
     try {
       final response = await _apiService.putRequest(
-        ApiConstants.overtime,
+        '${ApiConstants.earnings}/overtime',
         data: {
           'employeeId': employeeId,
           'year': year,
           'month': month,
-          'overtimeHours': overtimeHours,
+          'overtimeHours': hours == hours.roundToDouble() ? hours.toInt() : hours,
         },
         headers: _headers,
       );
 
-      final responseData = response.data;
-
-      if (responseData != null && responseData['success'] == true) {
-        final updatedEarnings = EarningsModel.fromJson(responseData['data']);
-
-        earnings = updatedEarnings;
-        employeeEarnings[employeeId] = updatedEarnings;
-
-        return true;
-      } else {
-        errorMessage = responseData?['message'] ?? 'Failed to update overtime.';
-
-        return false;
+      final body = response.data;
+      if (body is! Map || body['success'] != true) {
+        return body is Map ? body['message']?.toString() ?? fallback : fallback;
       }
+
+      // Reload so net pay, components and ledger are up to date.
+      if (year == selectedYear && month == selectedMonth) {
+        final refreshed = await fetchEarnings(employeeId: employeeId);
+        if (!refreshed) return 'Saved, but refresh failed. Pull down to reload.';
+      }
+      return null;
     } catch (e) {
-      errorMessage = 'Unable to update overtime. Please try again.';
-
-      debugPrint('Update Overtime Error: $e');
-
-      return false;
-    } finally {
-      isUpdatingOvertime = false;
-      notifyListeners();
+      debugPrint('SAVE OVERTIME ERROR: $e');
+      try {
+        return (e as dynamic).response.data['message']?.toString() ?? fallback;
+      } catch (_) {
+        return fallback;
+      }
     }
   }
 
-  // ------------------------------------------------------------
-  // CLEAR EARNINGS DATA
-  // ------------------------------------------------------------
+  // CLEAR DATA
 
   void clearEarnings() {
-    earnings = null;
+    _requestId++;
+
     employeeOptions.clear();
     employeeEarnings.clear();
 
     errorMessage = null;
     employeeLoadError = null;
 
-    isLoading = false;
     isLoadingEmployees = false;
     isLoadingEarnings = false;
-    isUpdatingOvertime = false;
 
     notifyListeners();
   }

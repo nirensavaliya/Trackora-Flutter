@@ -12,6 +12,8 @@ import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 import '../../data/models/employee_model.dart';
 import 'package:trackora/core/constants/App_Font.dart';
 
+import 'add_employee_screen.dart';
+
 class EmployeeView extends StatelessWidget {
   const EmployeeView({super.key});
 
@@ -23,85 +25,292 @@ class EmployeeView extends StatelessWidget {
       backgroundColor: AppColors.scaffoldBg,
       appBar: WorkforceAppBar(
         title: 'Employees',
-        actionLabel: 'New user',
-        onTap: () => _showCreateEmployeeDialog(context),
+        showAction: false,
+        onTap:() {
+        },
       ),
-      body: Stack(
-        children: [
-          Column(
+      body: DefaultTabController(
+        length: 2,
+        child: _TabRefresher(
+          child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 10,
-                ),
-                child: Container(
-                  height: 60,
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: const Color(0xffEFFCFE),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.info_outline, color: Color(0xff1B6B63)),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Create user time PF, tax, employee tax, overtime,\nbonus on/off set.',
-                        style: TextStyle(
-                          fontFamily: FontFamily.poppinsSemiBold,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.appColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              _buildEmployeeTabs(),
               Expanded(
-                child: employees.isEmpty
-                    ? employeeProvider.isLoading
-                          ? const SizedBox.shrink()
-                          : const Center(
-                              child: Text(
-                                'No employees found',
-                                style: TextStyle(
-                                  fontFamily: FontFamily.poppinsRegular,
-                                  color: AppColors.textGrey,
-                                  fontSize: 14,
-                                ),
+                child: TabBarView(
+                  children: [
+                    // Tab 1: Employees
+                    Stack(
+                      children: [
+                        Column(
+                          children: [
+                            _buildEmployeeActions(context),
+                            Expanded(
+                              child: employees.isEmpty && !employeeProvider.isLoading
+                                  ? const Center(
+                                child: Text('No employees found'),
+                              )
+                                  : ListView.separated(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: employees.length,
+                                separatorBuilder: (_, _) =>
+                                const SizedBox(height: 10),
+                                itemBuilder: (_, i) =>
+                                    _EmployeeCard(employee: employees[i]),
                               ),
-                            )
-                    : ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: employees.length,
-                        separatorBuilder: (context, index) {
-                          return const SizedBox(height: 12);
-                        },
-                        itemBuilder: (context, index) {
-                          return _EmployeeCard(employee: employees[index]);
-                        },
-                      ),
+                            ),
+                          ],
+                        ),
+                        if (employeeProvider.isLoading)
+                          const AppLoaderOverlay(),
+                      ],
+                    ),
+                    // Tab 2: Employee directory
+                    const EmployeeDirectoryTab(),
+                    // // Tab 3: Departments
+                    // const DepartmentTab(),
+                  ],
+                ),
               ),
             ],
           ),
-          if (employeeProvider.isLoading) const AppLoaderOverlay(),
+        ),
+      ),
+    );
+  }
+  Widget _buildEmployeeTabs() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 14,vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFFE5ECEA),
+        ),
+      ),
+      child: TabBar(
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        indicatorColor: AppColors.appColor,
+        indicatorWeight: 3,
+        labelColor: AppColors.appColor,
+        unselectedLabelColor: AppColors.textGrey,
+        labelStyle: const TextStyle(
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 12,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontFamily: FontFamily.poppinsMedium,
+          fontSize: 12,
+        ),
+        dividerColor: Colors.transparent,
+        tabs: const [
+          Tab(text: 'Employees'),
+          Tab(text: 'Employee directory'),
+          // Tab(text: 'Departments'),
         ],
       ),
     );
   }
 
+  Widget _buildEmployeeActions(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          OutlinedButton(
+            onPressed: () {
+              Fluttertoast.showToast(
+                msg: 'Employee Excel export coming soon',
+              );
+            },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.textDark,
+              backgroundColor: AppColors.cardWhite,
+              side: BorderSide(color: AppColors.border),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              textStyle: const TextStyle(
+                fontFamily: FontFamily.poppinsSemiBold,
+                fontSize: 12,
+              ),
+            ),
+            child: const Text('Export Excel'),
+          ),
+          const SizedBox(width: 8),
+          // ElevatedButton(
+          //   onPressed: () => _showCreateEmployeeDialog(context),
+          //   style: ElevatedButton.styleFrom(
+          //     backgroundColor: AppColors.appColor,
+          //     foregroundColor: AppColors.cardWhite,
+          //     elevation: 0,
+          //     shape: RoundedRectangleBorder(
+          //       borderRadius: BorderRadius.circular(10),
+          //     ),
+          //     textStyle: const TextStyle(
+          //       fontFamily: FontFamily.poppinsSemiBold,
+          //       fontSize: 12,
+          //     ),
+          //   ),
+          //   child: const Text('New employee'),
+          // ),
+          ElevatedButton(
+            onPressed: () {
+              context.read<EmployeeProvider>().clearForm();
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AddEmployeeScreen(),
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.appColor,
+              foregroundColor: AppColors.cardWhite,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              textStyle: const TextStyle(
+                fontFamily: FontFamily.poppinsSemiBold,
+                fontSize: 12,
+              ),
+            ),
+            child: const Text('New employee'),
+          ),
+        ],
+      ),
+    );
+  }
   void _showCreateEmployeeDialog(BuildContext context) {
+    final provider = context.read<EmployeeProvider>();
+    provider.clearForm(); // removes data left over from Payroll/Edit
+
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (dialogContext) {
-        return ChangeNotifierProvider.value(
-          value: context.read<EmployeeProvider>(),
-          child: const _CreateEmployeeDialog(),
-        );
-      },
+      builder: (_) => ChangeNotifierProvider.value(
+        value: provider,
+        child: const _CreateEmployeeDialog(),
+      ),
+    );
+  }
+}
+
+class DepartmentTab extends StatelessWidget {
+  const DepartmentTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<EmployeeProvider>();
+    final departments = provider.departmentResponse?.data ?? [];
+
+    return RefreshIndicator(
+      color: AppColors.appColor,
+      onRefresh: provider.getDepartment,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              OutlinedButton(
+                onPressed: () =>
+                    Fluttertoast.showToast(msg: 'Excel export coming soon'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.textDark,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  shape: _buttonShape,
+                ),
+                child: const Text('Export Excel', style: _buttonText),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () => _showNewDepartmentDialog(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.appColor,
+                  foregroundColor: Colors.white,
+                  shape: _buttonShape,
+                ),
+                child: const Text('New department', style: _buttonText),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: const Color(0xFFE5ECEA)),
+            ),
+            child: Column(
+              children: [
+                _row('Department', 'People', isHeader: true),
+                if (departments.isEmpty && !provider.isLoading)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('No departments found'),
+                  ),
+                for (final department in departments)
+                  _row(department.name ?? '-', '${department.count?.employees ?? 0}'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static final _buttonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(10),
+  );
+
+  static const _buttonText = TextStyle(
+    fontFamily: FontFamily.poppinsSemiBold,
+    fontSize: 12,
+  );
+
+  Widget _row(String name, String people, {bool isHeader = false}) {
+    final style = TextStyle(
+      fontFamily: isHeader
+          ? FontFamily.poppinsSemiBold
+          : FontFamily.poppinsRegular,
+      fontSize: isHeader ? 12 : 14,
+      color: isHeader ? AppColors.textGrey : AppColors.textDark,
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: isHeader ? const Color(0xFFF5FAF9) : Colors.white,
+        border: const Border(bottom: BorderSide(color: Color(0xFFEDF1F1))),
+      ),
+      child: Row(
+        children: [
+          Expanded(flex: 3, child: Text(name, style: style)),
+          Expanded(child: Text(people, style: style)),
+        ],
+      ),
+    );
+  }
+
+  void _showNewDepartmentDialog(BuildContext context) {
+    final provider = context.read<EmployeeProvider>();
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => ChangeNotifierProvider.value(
+        value: provider,
+        child: const CreateDepartmentDialog(),
+      ),
     );
   }
 }
@@ -113,224 +322,106 @@ class _EmployeeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = employee.user;
+    final name = employee.user?.name ?? '-';
+    final (background, foreground) = AppColors.avatarPalette[
+    name.codeUnits.fold<int>(0, (s, c) => s + c) %
+        AppColors.avatarPalette.length];
 
-    final faceRegistered = employee.faceRegistered ?? false;
-    final isActive = employee.user?.isActive ?? true;
-    final isDeactivated = !isActive;
-    final role = (user?.role ?? '-').toUpperCase();
-    final isStaff = role == 'ADMIN' || role == 'HR';
-    final name = user?.name ?? '-';
-    final payrollChips = <Widget>[
-      if (employee.pfEnabled ?? false)
-        const _SmallBadge(
-          text: 'PF',
-          color: Color(0xFF0891B2),
-          background: Color(0xFFE0F7FB),
-        ),
-      if (employee.taxEnabled ?? false)
-        const _SmallBadge(
-          text: 'Tax',
-          color: Color(0xFF2563EB),
-          background: Color(0xFFE8F1FF),
-        ),
-      if (employee.employeeTaxEnabled ?? false)
-        const _SmallBadge(
-          text: 'Emp tax',
-          color: Color(0xFF7C3AED),
-          background: Color(0xFFF3E8FF),
-        ),
-      if (employee.bonusEnabled ?? false)
-        const _SmallBadge(
-          text: 'Bonus',
-          color: Color(0xFF0F766E),
-          background: Color(0xFFE6F6F4),
-        ),
-      if (employee.overtimeEnabled ?? false)
-        const _SmallBadge(
-          text: 'OverTime',
-          color: Color(0xFFC2410C),
-          background: Color(0xFFFFF1E8),
-        ),
-    ];
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE8EDF3)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1B6B63).withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+    Widget line(IconData icon, String label, String? value) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: AppColors.textGrey),
+          const SizedBox(width: 8),
+          Text(label, style: _text(12, color: AppColors.textGrey)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value == null || value.isEmpty ? '-' : value,
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _text(12),
+            ),
           ),
         ],
       ),
+    );
+void showPayrollDialog(BuildContext context, Employee employee) {
+    final provider = context.read<EmployeeProvider>();
+    provider.fillEmployeeData(employee);
+
+    showDialog(
+      context: context,
+      builder: (_) => ChangeNotifierProvider.value(
+        value: provider,
+        child: _PayrollDialog(employee: employee),
+      ),
+    );
+  }
+
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE8EDF3)),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isStaff ? AppColors.appColor : const Color(0xFFF3F4F6),
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  _initials(name),
-                  style: TextStyle(
-                    fontFamily: FontFamily.poppinsBold,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: isStaff ? Colors.white : const Color(0xFF374151),
-                  ),
-                ),
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: background,
+                child: Text(_initials(name),
+                    style: _text(14,
+                        font: FontFamily.poppinsBold, color: foreground)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: FontFamily.poppinsBold,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _RoleBadge(role: role),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      user?.email ?? '-',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: FontFamily.poppinsRegular,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
-                        color: const Color(0xFF64748B),
-                      ),
-                    ),
+                    Text(name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _text(15, font: FontFamily.poppinsBold)),
+                    Text(employee.designation ?? '-',
+                        style: _text(11, color: AppColors.textGrey)),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'CODE',
-                    style: TextStyle(
-                      fontFamily: FontFamily.poppinsSemiBold,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.8,
-                      color: const Color(0xFF94A3B8),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    employee.employeeCode ?? '-',
-                    style: TextStyle(
-                      fontFamily: FontFamily.poppinsMedium,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF334155),
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
-          const SizedBox(height: 16),
-          Container(
+          const SizedBox(height: 4),
+          line(Icons.badge_outlined, 'Employee code', employee.employeeCode),
+          line(Icons.email_outlined, 'Email', employee.user?.email),
+          line(Icons.phone_outlined, 'Mobile no', employee.mobile),
+          line(Icons.apartment_outlined, 'Department', employee.department?.name),
+          const SizedBox(height: 12),
+          SizedBox(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE8EEED)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: _StatColumn(
-                    title: 'SALARY',
-                    child: Text(
-                      _formatSalary(employee.monthlySalary),
-                      style: TextStyle(
-                        fontFamily: FontFamily.poppinsBold,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1E293B),
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 6,
-                  child: _StatColumn(
-                    title: 'PAYROLL',
-                    child: payrollChips.isEmpty
-                        ? Text(
-                            '—',
-                            style: TextStyle(
-                              fontFamily: FontFamily.poppinsBold,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF9CA3AF),
-                            ),
-                          )
-                        : _PayrollChips(chips: payrollChips),
-                  ),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: _StatColumn(
-                    title: 'FACE',
-                    child: _FaceBadge(registered: faceRegistered),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
               children: [
                 _CardActionButton(
-                  label: 'Payroll',
-                  onPressed: () => _showEditEmployeeDialog(context, employee),
+                  label: 'Details',
+                  onPressed: () => showEmployeeDetails(context, employee),
                 ),
-                const SizedBox(width: 10),
-                if (isDeactivated)
-                  const _InactivePill()
-                else
+                _CardActionButton(
+                  label: 'Pay',
+                  onPressed: () => showPayrollDialog(context, employee),
+                ),
+                if (employee.user?.isActive ?? true)
                   _CardActionButton(
                     label: 'Deactivate',
                     onPressed: () => _deactivateEmployee(context, employee),
-                  ),
+                  )
+                else
+                  const _InactivePill(),
               ],
             ),
           ),
@@ -349,37 +440,6 @@ class _EmployeeCard extends StatelessWidget {
     if (parts.length == 1) return parts.first[0].toUpperCase();
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }
-
-  static String _formatSalary(num? amount) {
-    final raw = (amount ?? 0).round().abs().toString();
-    if (raw.length <= 3) return '₹$raw';
-    final last3 = raw.substring(raw.length - 3);
-    var head = raw.substring(0, raw.length - 3);
-    final parts = <String>[];
-    while (head.length > 2) {
-      parts.insert(0, head.substring(head.length - 2));
-      head = head.substring(0, head.length - 2);
-    }
-    if (head.isNotEmpty) parts.insert(0, head);
-    return '₹${parts.join(',')},$last3';
-  }
-
-  void _showEditEmployeeDialog(BuildContext context, Employee employee) {
-    final provider = context.read<EmployeeProvider>();
-    provider.fillEmployeeData(employee);
-
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (dialogContext) {
-        return ChangeNotifierProvider.value(
-          value: provider,
-          child: _CreateEmployeeDialog(employee: employee),
-        );
-      },
-    );
-  }
-
   Future<void> _deactivateEmployee(
     BuildContext context,
     Employee employee,
@@ -435,89 +495,226 @@ class _EmployeeCard extends StatelessWidget {
   }
 }
 
-class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.title, required this.child});
+void showEmployeeDetails(BuildContext context, Employee employee) {
+  showDialog(
+    context: context,
+    builder: (_) => Dialog(
+      backgroundColor: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 500),
+        child: _DetailsList(employee: employee),
+      ),
+    ),
+  );
+}
 
-  final String title;
-  final Widget child;
+class _DetailsList extends StatelessWidget {
+  const _DetailsList({required this.employee});
+
+  final Employee employee;
+
+  static String _date(DateTime? d) {
+    if (d == null) return '-';
+    return '${d.day.toString().padLeft(2, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-${d.year}';
+  }
+
+  // Indian digit grouping: 198050 -> ₹1,98,050
+  static String _money(num? amount) {
+    if (amount == null) return '-';
+    final digits = amount.round().toString();
+    final grouped = digits.replaceAllMapped(
+      RegExp(r'(\d)(?=(\d\d)+\d$)'),
+          (m) => '${m[1]},',
+    );
+    return '₹$grouped';
+  }
+
+  // NOTICE_PERIOD -> Notice period
+  static String? _label(String? value) {
+    if (value == null || value.isEmpty) return null;
+    final text = value.replaceAll('_', ' ').toLowerCase();
+    return '${text[0].toUpperCase()}${text.substring(1)}';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final e = employee;
+    final name = e.user?.name ?? '-';
+    final (background, foreground) = AppColors.avatarPalette[
+    name.codeUnits.fold<int>(0, (s, c) => s + c) %
+        AppColors.avatarPalette.length];
+    final initials = name
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p[0].toUpperCase())
+        .join();
+    final aadhaar =
+    e.aadhaarLast4 == null ? null : 'XXXX XXXX ${e.aadhaarLast4}';
+
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontFamily: FontFamily.poppinsBold,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: const Color(0xFF94A3B8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: background,
+              child: Text(initials,
+                  style: _style(16, FontFamily.poppinsBold, foreground)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: _style(17, FontFamily.poppinsBold)),
+                  Text(
+                    e.designation ?? '-',
+                    style: _style(
+                        12, FontFamily.poppinsRegular, AppColors.textGrey),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Close',
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close),
+            ),
+          ],
+        ),
+        _section('Work', [
+          ('Status', e.status),
+          ('Employee code', e.employeeCode),
+          ('Punch code', e.punchCode),
+          ('Joining date', _date(e.joinDate)),
+          ('Department', e.department?.name),
+          ('Sub department', e.subDepartmentName),
+          ('Designation', e.designation),
+          ('Business unit', e.businessUnitName),
+          ('Location', e.branchName),
+          ('Worker type', e.workerTypeName),
+          ('Grade', e.grade),
+          ('Reporting manager', e.reportingManager),
+        ]),
+        _section('Personal', [
+          ('Email', e.user?.email),
+          ('Mobile no', e.mobile),
+          ('Date of birth', _date(e.dateOfBirth)),
+          ('Aadhaar card no', aadhaar),
+          ('PAN card no', e.pan),
+        ]),
+        _section('Records and pay', [
+          (
+          'Documents',
+          '${e.documentsUploaded} uploaded, ${e.documentsApproved} approved'
+          ),
+          ('Updated on', _date(e.updatedAt?.toLocal())),
+          ('Salary', _money(e.monthlySalary)),
+        ]),
+      ],
+    );
+  }
+
+  static TextStyle _style(double size, String font,
+      [Color color = AppColors.textDark]) =>
+      TextStyle(fontFamily: font, fontSize: size, color: color);
+
+  Widget _section(String title, List<(String, String?)> rows) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 18, bottom: 8),
+          child: Text(title, style: _style(13, FontFamily.poppinsSemiBold)),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF5FAF9),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            children: [
+              for (final (label, value) in rows)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: Text(
+                          label,
+                          style: _style(12, FontFamily.poppinsRegular,
+                              AppColors.textGrey),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 3,
+                        child: label == 'Status'
+                            ? Align(
+                          alignment: Alignment.centerRight,
+                          child: _StatusPill(status: value),
+                        )
+                            : Text(
+                          value == null || value.isEmpty ? '-' : value,
+                          textAlign: TextAlign.right,
+                          style: _style(12, FontFamily.poppinsMedium),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
-        child,
       ],
     );
   }
 }
 
-class _PayrollChips extends StatelessWidget {
-  const _PayrollChips({required this.chips});
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.status});
 
-  final List<Widget> chips;
+  final String? status;
 
   @override
   Widget build(BuildContext context) {
-    final first = chips.take(3).toList();
-    final rest = chips.skip(3).toList();
-
-    return Column(
-      children: [
-        _chipRow(first),
-        if (rest.isNotEmpty) ...[const SizedBox(height: 6), _chipRow(rest)],
-      ],
-    );
-  }
-
-  Widget _chipRow(List<Widget> items) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
-            items[i],
-          ],
-        ],
+    final (label, background, color) = switch (status) {
+      'ACTIVE' => ('Active', const Color(0xFFE3F5EC), const Color(0xFF047857)),
+      'NOTICE_PERIOD' => (
+      'Notice period',
+      const Color(0xFFFEF3C7),
+      const Color(0xFFA16207)
       ),
-    );
-  }
-}
+      _ => (
+      _DetailsList._label(status) ?? '-',
+      const Color(0xFFF1F5F9),
+      const Color(0xFF475569)
+      ),
+    };
 
-class _RoleBadge extends StatelessWidget {
-  const _RoleBadge({required this.role});
-
-  final String role;
-
-  @override
-  Widget build(BuildContext context) {
-    final isStaff = role == 'ADMIN' || role == 'HR';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isStaff ? AppColors.appColor : const Color(0xFFF3F4F6),
+        color: background,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        role,
+        label,
         style: TextStyle(
-          fontFamily: FontFamily.poppinsBold,
-          fontSize: 9,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.4,
-          color: isStaff ? Colors.white : const Color(0xFF6B7280),
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 11,
+          color: color,
         ),
       ),
     );
@@ -545,71 +742,6 @@ class _InactivePill extends StatelessWidget {
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: const Color(0xFFFF4D7A),
-        ),
-      ),
-    );
-  }
-}
-
-class _FaceBadge extends StatelessWidget {
-  const _FaceBadge({required this.registered});
-
-  final bool registered;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = registered
-        ? const Color(0xFF16A37F)
-        : const Color(0xFFF08A24);
-    final background = registered
-        ? const Color(0xFFE7F7F1)
-        : const Color(0xFFFFF4E8);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: Text(
-        registered ? 'Yes' : 'No',
-        style: TextStyle(
-          fontFamily: FontFamily.poppinsBold,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _SmallBadge extends StatelessWidget {
-  const _SmallBadge({
-    required this.text,
-    required this.color,
-    required this.background,
-  });
-
-  final String text;
-  final Color color;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontFamily: FontFamily.poppinsBold,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: color,
         ),
       ),
     );
@@ -1392,139 +1524,677 @@ class _PayrollDialog extends StatefulWidget {
   @override
   State<_PayrollDialog> createState() => _PayrollDialogState();
 }
-
 class _PayrollDialogState extends State<_PayrollDialog> {
+  final _formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<EmployeeProvider>();
 
+    // Keep the current role selectable even if it is not one of the three
+    final roles = <String>{'USER', 'HR', 'ADMIN', provider.selectedRole};
+
+    // id -> name, including the employee's current department
+    final departments = <String, String>{
+      for (final d in provider.departmentResponse?.data ?? [])
+        if (d.id != null && d.name != null) d.id!: d.name!,
+    };
+    if (provider.selectedDepartmentId.isNotEmpty) {
+      departments.putIfAbsent(
+        provider.selectedDepartmentId,
+            () => provider.selectedDepartmentName,
+      );
+    }
+
     return AppDialogShell(
-      title: 'Payroll settings',
+      title: 'Pay & Role - ${widget.employee.user?.name ?? 'Employee'}',
       child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.employee.user?.name ?? 'Employee',
-              style: const TextStyle(
-                fontFamily: FontFamily.poppinsRegular,
-                color: AppColors.textGrey,
-                fontSize: 13,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AppDialogLabel('Name'),
+              const SizedBox(height: 4),
+              _field(
+                controller: provider.nameController,
+                hint: 'Enter employee name',
+                validator: (v) => (v ?? '').trim().length < 2
+                    ? 'Enter at least 2 characters.'
+                    : null,
               ),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Payroll — tick je deduct / add karvu hoy',
-              style: TextStyle(
-                fontFamily: FontFamily.poppinsBold,
-                color: AppColors.textDark,
-                fontSize: 15,
+              const SizedBox(height: 10),
+              Text(
+                "Branch, designation, manager and status are changed on the employee's Job tab (so the timeline records them).",
+                style: _text(12, color: AppColors.title),
               ),
-            ),
-            const SizedBox(height: 16),
-            _PayrollEditOption(
-              title: 'PF deduct',
-              subtitle: 'Provident fund monthly salary par.',
-              value: provider.pfEnabled,
-              controller: provider.pfPercentController,
-              fieldLabel: 'PF %',
-              hint: '12',
-              onChanged: provider.setPf,
-            ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const AppDialogLabel('Role'),
+                        const SizedBox(height: 4),
+                        _dropdown(
+                          value: provider.selectedRole,
+                          items: {for (final r in roles) r: r},
+                          onChanged: provider.setRole,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const AppDialogLabel('Employee code'),
+                        const SizedBox(height: 4),
+                        _field(
+                          controller: provider.employeeCodeController,
+                          hint: 'Enter code',
+                          validator: (v) =>
+                          (v ?? '').trim().length < 2
+                              ? 'Enter at least 2 characters.'
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
 
-            const SizedBox(height: 10),
+              const AppDialogLabel('Department'),
+              const SizedBox(height: 4),
+              _dropdown(
+                value: provider.selectedDepartmentId.isEmpty
+                    ? null
+                    : provider.selectedDepartmentId,
+                items: departments,
+                hint: 'Select department',
+                onChanged: (id) =>
+                    provider.setDepartment(id: id, name: departments[id]!),
+              ),
+              const SizedBox(height: 10),
 
-            _PayrollEditOption(
-              title: 'Tax (TDS) deduct',
-              subtitle: 'Salary + overtime + bonus par %.',
-              value: provider.taxEnabled,
-              controller: provider.taxPercentController,
-              fieldLabel: 'Tax %',
-              hint: '10',
-              onChanged: provider.setTax,
-            ),
+              const AppDialogLabel('Monthly salary'),
+              const SizedBox(height: 4),
+              _field(
+                controller: provider.salaryController,
+                hint: 'Enter salary',
+                isNumber: true,
+                validator: (v) => double.tryParse(v ?? '') == null
+                    ? 'Enter a valid salary.'
+                    : null,
+              ),
+              const SizedBox(height: 18),
 
-            const SizedBox(height: 10),
-            _PayrollEditOption(
-              title: 'Employee tax deduct',
-              subtitle: 'Professional tax — fixed monthly amount.',
-              value: provider.employeeTaxEnabled,
-              controller: provider.employeeTaxAmountController,
-              fieldLabel: 'Monthly tax',
-              hint: '200',
-              onChanged: provider.setEmployeeTax,
-            ),
+              _heading('Payroll: tick what to deduct or add'),
+              _PayrollEditOption(
+                title: 'PF deduct',
+                subtitle: 'Provident fund on monthly salary.',
+                value: provider.pfEnabled,
+                controller: provider.pfPercentController,
+                fieldLabel: 'PF %',
+                hint: '12',
+                onChanged: provider.setPf,
+              ),
+              const SizedBox(height: 10),
+              _PayrollEditOption(
+                title: 'Tax (TDS) deduct',
+                subtitle: 'Percent of salary + overtime + bonus.',
+                value: provider.taxEnabled,
+                controller: provider.taxPercentController,
+                fieldLabel: 'Tax %',
+                hint: '10',
+                onChanged: provider.setTax,
+              ),
+              const SizedBox(height: 10),
+              _PayrollEditOption(
+                title: 'Employee tax deduct',
+                subtitle: 'Professional tax, fixed monthly amount.',
+                value: provider.employeeTaxEnabled,
+                controller: provider.employeeTaxAmountController,
+                fieldLabel: 'Monthly tax',
+                hint: '200',
+                onChanged: provider.setEmployeeTax,
+              ),
+              const SizedBox(height: 10),
+              _PayrollEditOption(
+                title: 'Overtime add',
+                subtitle: 'HR sets hours on the Earnings page. Rate × hours.',
+                value: provider.overtimeEnabled,
+                controller: provider.overtimeRateController,
+                fieldLabel: 'Rate per hour',
+                hint: '150',
+                onChanged: provider.setOvertime,
+              ),
+              const SizedBox(height: 10),
+              _PayrollEditOption(
+                title: 'Bonus add',
+                subtitle: 'Fixed monthly bonus added to net pay.',
+                value: provider.bonusEnabled,
+                controller: provider.bonusAmountController,
+                fieldLabel: 'Monthly bonus',
+                hint: '2000',
+                onChanged: provider.setBonus,
+              ),
+              const SizedBox(height: 18),
 
-            const SizedBox(height: 10),
-            _PayrollEditOption(
-              title: 'Overtime add',
-              subtitle:
-                  'Hours Earnings page par HR set kare. '
-                  'Rate × hours add thase.',
-              value: provider.overtimeEnabled,
-              controller: provider.overtimeRateController,
-              fieldLabel: 'Rate per hour',
-              hint: '150',
-              onChanged: provider.setOvertime,
-            ),
+              AppDialogActions(
+                primaryLabel: 'Save',
+                busy: provider.isLoading,
+                onPrimary: _savePayroll,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-            const SizedBox(height: 10),
-            _PayrollEditOption(
-              title: 'Bonus add',
-              subtitle: 'Fixed monthly bonus, tick hoy to net ma add.',
-              value: provider.bonusEnabled,
-              controller: provider.bonusAmountController,
-              fieldLabel: 'Monthly bonus',
-              hint: '2000',
-              onChanged: provider.setBonus,
-            ),
+  Widget _heading(String title) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(title, style: _text(14, font: FontFamily.poppinsBold)),
+  );
 
-            const SizedBox(height: 18),
-            AppDialogActions(
-              primaryLabel: 'Save payroll',
-              busy: provider.isLoading,
-              onPrimary: _savePayroll,
-            ),
+  Widget _field({
+    required TextEditingController controller,
+    required String hint,
+    required String? Function(String?) validator,
+    bool isNumber = false,
+  }) {
+    return CommonTextField(
+      controller: controller,
+      hintText: hint,
+      fontSize: 15,
+      borderRadius: 13,
+      textInputType: isNumber
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : TextInputType.text,
+      inputFormatters: isNumber
+          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))]
+          : null,
+      validator: validator,
+    );
+  }
+
+  Widget _dropdown({
+    required String? value,
+    required Map<String, String> items,
+    required ValueChanged<String> onChanged,
+    String? hint,
+  }) {
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFCFEFE),
+        border: Border.all(color: const Color(0xFFDCE5E4)),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          hint: hint == null ? null : Text(hint),
+          style: _text(14),
+          items: [
+            for (final item in items.entries)
+              DropdownMenuItem(value: item.key, child: Text(item.value)),
           ],
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
         ),
       ),
     );
   }
 
   Future<void> _savePayroll() async {
-    final provider = context.read<EmployeeProvider>();
+    if (!_formKey.currentState!.validate()) return;
 
+    final provider = context.read<EmployeeProvider>();
     final employeeId = widget.employee.id;
 
     if (employeeId == null || employeeId.isEmpty) {
-      Fluttertoast.showToast(
-        msg: 'Employee ID not found',
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-      );
+      Fluttertoast.showToast(msg: 'Employee ID not found');
       return;
     }
 
     final success = await provider.updateEmployee(employeeId);
 
     if (!mounted) return;
+    if (success) Navigator.pop(context);
 
-    if (success) {
-      Navigator.pop(context);
+    Fluttertoast.showToast(
+      msg: success
+          ? 'Payroll updated successfully'
+          : provider.errorMessage ?? 'Failed to update payroll',
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: success ? AppColors.appColor : Colors.red,
+      textColor: Colors.white,
+    );
+  }
+}
 
-      Fluttertoast.showToast(
-        msg: 'Payroll updated successfully',
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: AppColors.appColor,
-        textColor: Colors.white,
-      );
-    } else if (provider.errorMessage != null) {
-      Fluttertoast.showToast(
-        msg: provider.errorMessage!,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-      );
+class CreateDepartmentDialog extends StatefulWidget {
+  const CreateDepartmentDialog({super.key});
+
+  @override
+  State<CreateDepartmentDialog> createState() => _CreateDepartmentDialogState();
+}
+class _CreateDepartmentDialogState extends State<CreateDepartmentDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _create() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+
+    final provider = context.read<EmployeeProvider>();
+    setState(() => _saving = true);
+
+    final success = await provider.createDepartment(
+      _nameController.text.trim(),
+    );
+
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (success) Navigator.pop(context);
+
+    Fluttertoast.showToast(
+      msg: success
+          ? 'Department created successfully'
+          : provider.errorMessage ?? 'Failed to create department',
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: success ? AppColors.appColor : Colors.red,
+      textColor: Colors.white,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppDialogShell(
+      title: 'New department',
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AppDialogLabel('Name'),
+              const SizedBox(height: 4),
+              CommonTextField(
+                controller: _nameController,
+                hintText: 'Enter department name',
+                fontSize: 15,
+                borderRadius: 13,
+                textInputType: TextInputType.text,
+                textInputAction: TextInputAction.done,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Department name is required.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              AppDialogActions(
+                primaryLabel: 'Save',
+                busy: _saving,
+                onPrimary: _create,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class EmployeeDirectoryTab extends StatefulWidget {
+  const EmployeeDirectoryTab({super.key});
+
+  @override
+  State<EmployeeDirectoryTab> createState() => _EmployeeDirectoryTabState();
+}
+class _EmployeeDirectoryTabState extends State<EmployeeDirectoryTab>
+    with AutomaticKeepAliveClientMixin {
+  final _searchController = TextEditingController();
+  String _query = '';
+  String? _departmentId; // null = all departments
+
+  // Keeps search and filter when you switch tabs
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool _matches(Employee e, String? departmentId) {
+    if (departmentId != null && e.departmentId != departmentId) return false;
+
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+
+    return [e.user?.name, e.user?.email, e.employeeCode, e.mobile]
+        .any((value) => (value ?? '').toLowerCase().contains(q));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    final provider = context.watch<EmployeeProvider>();
+    final departments = (provider.departmentResponse?.data ?? [])
+        .where((d) => d.id != null && d.name != null)
+        .toList();
+
+    // Fall back to "All" if the selected department no longer exists
+    final selected =
+    departments.any((d) => d.id == _departmentId) ? _departmentId : null;
+
+    final employees = (provider.employeeResponse?.data ?? [])
+        .where((e) => _matches(e, selected))
+        .toList();
+
+    return Stack(
+      children: [
+        Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+              child: Row(
+                spacing: 5,
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 44,
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (v) => setState(() => _query = v),
+                        textAlignVertical: TextAlignVertical.center,
+                        style: _text(13),
+                        decoration: InputDecoration(
+                          hintText: 'Search name, email, code',
+                          hintStyle: _text(12, color: AppColors.textGrey),
+                          contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 12),
+                          filled: true,
+                          fillColor: Colors.white,
+                          enabledBorder: _border(const Color(0xFFE5ECEA)),
+                          focusedBorder: _border(AppColors.appColor),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 135,
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFE5ECEA)),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String?>(
+                        value: selected,borderRadius: BorderRadius.circular(15),
+                        isExpanded: true,
+                        icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                        style: _text(12),
+                        items: [
+                          const DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text('All departments',
+                                overflow: TextOverflow.ellipsis),
+                          ),
+                          for (final d in departments)
+                            DropdownMenuItem<String?>(
+                              value: d.id,
+                              child: Text(d.name!,
+                                  overflow: TextOverflow.ellipsis),
+                            ),
+                        ],
+                        onChanged: (v) => setState(() => _departmentId = v),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.appColor,
+                onRefresh: provider.getEmployees,
+                child: employees.isEmpty
+                    ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    if (!provider.isLoading)
+                      const Padding(
+                        padding: EdgeInsets.all(40),
+                        child: Center(child: Text('No employees found')),
+                      ),
+                  ],
+                )
+                    : GridView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+                  itemCount: employees.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    // 2 on phones, more on wider screens
+                    crossAxisCount:
+                    (MediaQuery.sizeOf(context).width ~/ 220).clamp(2, 6).toInt(),
+                    mainAxisExtent: MediaQuery.textScalerOf(context).scale(270),
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 8,
+                  ),
+                  itemBuilder: (_, i) => _DirectoryCard(employee: employees[i]),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (provider.isLoading) const AppLoaderOverlay(),
+      ],
+    );
+  }
+
+  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: BorderSide(color: color),
+  );
+}
+
+TextStyle _text(
+    double size, {
+      String font = FontFamily.poppinsRegular,
+      Color color = AppColors.textDark,
+    }) =>
+    TextStyle(fontFamily: font, fontSize: size, color: color);
+
+class _DirectoryCard extends StatelessWidget {
+  const _DirectoryCard({required this.employee});
+
+  final Employee employee;
+
+
+  String get _initials {
+    final parts = (employee.user?.name ?? '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '?';
+    return parts.take(2).map((p) => p[0]).join().toUpperCase();
+  }
+
+  String get _joinDate {
+    final d = employee.joinDate;
+    if (d == null) return '-';
+    return '${d.day.toString().padLeft(2, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-${d.year}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = employee.user?.name ?? '-';
+    final colorIndex =
+        name.codeUnits.fold<int>(0, (sum, c) => sum + c) %
+            AppColors.avatarPalette.length;
+
+    final (background, foreground) =
+    AppColors.avatarPalette[colorIndex];
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1B6B63).withValues(alpha: 0.07),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              employee.employeeCode ?? '-',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _text(10, color: AppColors.textGrey),
+            ),
+          ),
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              _initials,
+              style: _text(17,
+                  font: FontFamily.poppinsBold, color: foreground),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _text(14, font: FontFamily.poppinsBold),
+          ),
+          Text(
+            employee.designation ?? '-',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _text(11, color: AppColors.textGrey),
+          ),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF2F7F6),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                _info(Icons.calendar_today_outlined, _joinDate),
+                _info(Icons.apartment_outlined, employee.department?.name),
+                _info(Icons.location_on_outlined, employee.branchName),
+                _info(Icons.email_outlined, employee.user?.email),
+                _info(Icons.phone_outlined, employee.mobile),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _info(IconData icon, String? value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Icon(icon, size: 13, color: AppColors.textGrey),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              value == null || value.isEmpty ? '-' : value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _text(11),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TabRefresher extends StatefulWidget {
+  const _TabRefresher({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_TabRefresher> createState() => _TabRefresherState();
+}
+class _TabRefresherState extends State<_TabRefresher> {
+  TabController? _controller;
+  int _lastIndex = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = DefaultTabController.of(context);
+    if (controller != _controller) {
+      _controller?.removeListener(_onTabChanged);
+      _controller = controller..addListener(_onTabChanged);
+      _lastIndex = controller.index;
     }
   }
+
+  void _onTabChanged() {
+    final index = _controller!.index;
+    if (index == _lastIndex) return; // avoids calling twice
+    _lastIndex = index;
+
+    final provider = context.read<EmployeeProvider>();
+    if (index != 2) provider.getEmployees(); // Employees and Directory
+    if (index != 0) provider.getDepartment(); // Directory and Departments
+  }
+
+  @override
+  void dispose() {
+    _controller?.removeListener(_onTabChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
