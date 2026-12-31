@@ -14,13 +14,21 @@ import 'package:trackora/core/constants/App_Font.dart';
 
 import 'add_employee_screen.dart';
 
-class EmployeeView extends StatelessWidget {
+class EmployeeView extends StatefulWidget {
   const EmployeeView({super.key});
+
+  @override
+  State<EmployeeView> createState() => _EmployeeViewState();
+}
+
+class _EmployeeViewState extends State<EmployeeView> {
 
   @override
   Widget build(BuildContext context) {
     final employeeProvider = context.watch<EmployeeProvider>();
-    final employees = employeeProvider.employeeResponse?.data ?? [];
+    final employees = employeeProvider.searchedEmployees;
+    final loading =
+        employeeProvider.isLoading || employeeProvider.isFilterLoading;
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       appBar: WorkforceAppBar(
@@ -44,8 +52,10 @@ class EmployeeView extends StatelessWidget {
                         Column(
                           children: [
                             _buildEmployeeActions(context),
+                            _buildEmployeeSearch(employeeProvider),
+                            _buildEmployeeFilters(employeeProvider),
                             Expanded(
-                              child: employees.isEmpty && !employeeProvider.isLoading
+                              child: employees.isEmpty && !loading
                                   ? const Center(
                                 child: Text('No employees found'),
                               )
@@ -60,14 +70,11 @@ class EmployeeView extends StatelessWidget {
                             ),
                           ],
                         ),
-                        if (employeeProvider.isLoading)
-                          const AppLoaderOverlay(),
+                        if (loading) const AppLoaderOverlay(),
                       ],
                     ),
                     // Tab 2: Employee directory
                     const EmployeeDirectoryTab(),
-                    // // Tab 3: Departments
-                    // const DepartmentTab(),
                   ],
                 ),
               ),
@@ -77,6 +84,7 @@ class EmployeeView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildEmployeeTabs() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14,vertical: 12),
@@ -108,7 +116,6 @@ class EmployeeView extends StatelessWidget {
         tabs: const [
           Tab(text: 'Employees'),
           Tab(text: 'Employee directory'),
-          // Tab(text: 'Departments'),
         ],
       ),
     );
@@ -186,16 +193,98 @@ class EmployeeView extends StatelessWidget {
       ),
     );
   }
-  void _showCreateEmployeeDialog(BuildContext context) {
-    final provider = context.read<EmployeeProvider>();
-    provider.clearForm(); // removes data left over from Payroll/Edit
 
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (_) => ChangeNotifierProvider.value(
-        value: provider,
-        child: const _CreateEmployeeDialog(),
+  Widget _buildEmployeeFilters(EmployeeProvider provider) {
+    final filters = EmployeeProvider.employeeFilters.keys.toList();
+
+    return SizedBox(
+      height: 34,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        itemCount: filters.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (context, index) {
+          final filter = filters[index];
+          final selected = provider.selectedFilter == filter;
+
+          return InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => provider.selectFilter(filter),
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.appColor : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: selected
+                      ? AppColors.appColor
+                      : const Color(0xFFE5ECEA),
+                ),
+              ),
+              child: Text(
+                '$filter (${provider.filterCounts[filter] ?? 0})',
+                style: TextStyle(
+                  fontFamily: FontFamily.poppinsMedium,
+                  fontSize: 10,
+                  color: selected ? Colors.white : AppColors.textDark,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildEmployeeSearch(EmployeeProvider provider) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+      child: TextField(
+        onChanged: provider.setSearchQuery,
+        style: const TextStyle(
+          fontFamily: FontFamily.poppinsRegular,
+          fontSize: 13,
+          color: AppColors.textDark,
+        ),
+        decoration: InputDecoration(
+          hintText: 'Search name, code, email, mobile...',
+          hintStyle: const TextStyle(
+            fontFamily: FontFamily.poppinsRegular,
+            fontSize: 12,
+            color: AppColors.textGrey,
+          ),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 20,
+            color: AppColors.textGrey,
+          ),
+          suffixIcon: provider.searchQuery.isNotEmpty
+              ? IconButton(
+            icon: const Icon(Icons.close, size: 18),
+            onPressed: () => provider.setSearchQuery(''),
+          )
+              : null,
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFE5ECEA)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFE5ECEA)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: AppColors.appColor),
+          ),
+        ),
       ),
     );
   }

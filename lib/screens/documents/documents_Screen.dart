@@ -2,15 +2,16 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:trackora/core/constants/App_Font.dart';
+import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/app_colors.dart';
+import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/core/utills/file_download.dart';
 import 'package:trackora/core/widgets/app_dialog.dart';
 import 'package:trackora/core/widgets/app_loader.dart';
 import 'package:trackora/core/widgets/workforce_app_bar.dart';
 import 'package:trackora/data/models/documents_model.dart';
-import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/screens/documents/providers/documents_providers.dart';
-import 'package:trackora/core/constants/App_Font.dart';
 
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({super.key});
@@ -20,146 +21,164 @@ class DocumentsScreen extends StatefulWidget {
 }
 
 class _DocumentsScreenState extends State<DocumentsScreen> {
+  final _folderSearch = TextEditingController();
+  final _documentSearch = TextEditingController();
+
+  @override
+  void dispose() {
+    _folderSearch.dispose();
+    _documentSearch.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final provider = context.read<DocumentsProvider>();
-      provider.loadMyDocuments();
-      provider.loadLetters();
-      provider.loadOrgDocuments();
+      provider.loadFolders();
+      provider.selectFolder(null);
     });
   }
 
-  bool get _canAddOrgDocument {
-    final role =
-        GetStorageData.readString(
-          GetStorageData.userType,
-        )?.toString().toUpperCase() ??
-        '';
-    return role == 'ADMIN' || role == 'HR';
-  }
-
-  Future<void> _downloadAttachment(String url) async {
-    final result = await context.read<DocumentsProvider>().downloadAttachment(
-      url,
-    );
-    if (!mounted) return;
-    if (result.error != null || result.bytes == null) {
-      _toast(result.error ?? 'Unable to download attachment', error: true);
-      return;
-    }
-
-    try {
-      await saveDownloadedFile(
-        fileName: fileNameFromUrl(url),
-        bytes: result.bytes!,
-      );
-      if (!mounted) return;
-      _toast('Downloaded');
-    } catch (_) {
-      if (!mounted) return;
-      _toast('Unable to save attachment', error: true);
-    }
-  }
-
-  Future<void> _openAddOrgDocument() async {
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (_) => const _AddOrgDocumentDialog(),
-    );
-    if (saved == true && mounted) {
-      _toast('Organization document saved');
-    }
-  }
-
   TextStyle _text(
-    double size, {
-    FontWeight weight = FontWeight.w500,
-    Color color = AppColors.title,
-  }) => TextStyle(
+      double size, {
+        FontWeight weight = FontWeight.w500,
+        Color color = AppColors.title,
+      }) => TextStyle(
     fontFamily: FontFamily.interFor(weight),
     fontSize: size,
     fontWeight: weight,
     color: color,
   );
 
+  BoxDecoration get _decoration => BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(18),
+    border: Border.all(color: AppColors.border),
+  );
+
   void _toast(String message, {bool error = false}) {
     Fluttertoast.showToast(
       msg: message,
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
       backgroundColor: error ? AppColors.danger : AppColors.appColor,
       textColor: Colors.white,
     );
   }
 
-  Future<void> _downloadLetter(MyLetter letter) async {
-    final result = await context.read<DocumentsProvider>().downloadLetterPdf(
-      letter.id,
+  Future<void> _download(String url) async {
+    final result = await context.read<DocumentsProvider>().downloadAttachment(
+      url,
     );
     if (!mounted) return;
-    if (result.error != null || result.bytes == null) {
-      _toast(result.error ?? 'Unable to download letter', error: true);
+    if (result.bytes == null) {
+      _toast(result.error ?? 'Unable to download attachment', error: true);
       return;
     }
-
-    final safeTitle = letter.title
-        .trim()
-        .replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-')
-        .replaceAll(RegExp(r'-+'), '-')
-        .replaceAll(RegExp(r'^-|-$'), '');
-    final fileName =
-        '${safeTitle.isEmpty ? 'letter' : safeTitle}-${letter.date.isEmpty ? letter.id : letter.date}.pdf';
-
     try {
-      await saveDownloadedFile(fileName: fileName, bytes: result.bytes!);
-      if (!mounted) return;
-      _toast('Letter PDF downloaded');
+      // Use the path only, so the ?exp=&sig= part stays out of the file name.
+      final segments = Uri.parse(url).pathSegments;
+      await saveDownloadedFile(
+        fileName: segments.isEmpty ? 'document' : segments.last,
+        bytes: result.bytes!,
+      );
+      if (mounted) _toast('Downloaded');
     } catch (_) {
-      if (!mounted) return;
-      _toast('Unable to save letter PDF', error: true);
+      if (mounted) _toast('Unable to save attachment', error: true);
     }
   }
 
-  Future<void> _openGenerateLetter() async {
-    final provider = context.read<DocumentsProvider>();
-    if (provider.employees.isEmpty) {
-      await provider.loadLetters();
-      if (!mounted) return;
-      if (provider.employees.isEmpty) {
-        _toast(provider.lettersError ?? 'No employees found', error: true);
-        return;
-      }
+  bool get _canAddFolder {
+    final role = GetStorageData.readString(
+      GetStorageData.userType,
+    )?.toString().toUpperCase();
+    return role == 'ADMIN' || role == 'HR';
+  }
+
+  /// Opens the folder dialog. Pass a folder to edit it.
+  Future<void> _openFolderDialog([OrgFolder? folder]) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _AddFolderDialog(folder: folder),
+    );
+    if (saved == true && mounted) {
+      _toast(folder == null ? 'Folder added' : 'Folder updated');
+    }
+  }
+
+  /// White message card with a red cross and a close button.
+  void _showError(String message) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.white,
+        elevation: 6,
+        showCloseIcon: true,
+        closeIconColor: AppColors.muted,
+        duration: const Duration(seconds: 4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        content: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: AppColors.danger.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.highlight_off_rounded,
+                color: AppColors.danger,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message, style: _text(13))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteFolder(OrgFolder folder) async {
+    if (folder.documentCount > 0) {
+      _showError('Move or delete the documents in this folder first');
+      return;
     }
 
-    final generated = await showDialog<bool>(
+    final confirmed = await showAppConfirmDialog(
       context: context,
-      builder: (_) => const _GenerateLetterDialog(),
+      title: 'Delete folder',
+      message: 'Delete "${folder.name}"?',
+      confirmLabel: 'Delete',
+      confirmColor: AppColors.danger,
     );
-    if (generated == true && mounted) {
-      _toast('Letter generated');
+    if (confirmed != true || !mounted) return;
+
+    final error = await context.read<DocumentsProvider>().deleteFolder(
+      folder.id,
+    );
+    if (!mounted) return;
+    if (error != null) {
+      _showError(error);
+      return;
     }
+    _toast('Folder deleted');
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<DocumentsProvider>();
-    final pending = provider.pendingCount;
-    final showLoader =
-        provider.isDocumentsLoading ||
-        provider.isLettersLoading ||
-        provider.isOrgLoading ||
-        provider.isSavingDocument ||
-        provider.isDeletingDocument ||
-        provider.isSavingOrgDocument ||
-        provider.isGeneratingLetter ||
-        provider.downloadingLetterId != null ||
-        provider.isDownloadingAttachment;
 
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: Scaffold(
         backgroundColor: AppColors.scaffoldBg,
         appBar: const WorkforceAppBar(
@@ -174,67 +193,61 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 Container(
                   margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                   padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
-                  ),
+                  decoration: _decoration,
                   child: TabBar(
                     indicator: BoxDecoration(
                       color: AppColors.appColor,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     indicatorSize: TabBarIndicatorSize.tab,
                     dividerColor: Colors.transparent,
                     labelColor: Colors.white,
                     unselectedLabelColor: AppColors.muted,
-                    labelPadding: EdgeInsets.zero,
-                    labelStyle: TextStyle(
+                    labelStyle: const TextStyle(
                       fontFamily: FontFamily.poppinsBold,
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                     ),
-                    tabs: [
-                      const Tab(height: 36, text: 'My Docs'),
-                      const Tab(height: 36, text: 'Letters'),
-                      // pending acknowledgment ki ginti
-                      Tab(
-                        height: 36,
-                        text: pending > 0 ? 'Company ($pending)' : 'Company',
-                      ),
+                    tabs: const [
+                      Tab(height: 36, text: 'Folders'),
+                      Tab(height: 36, text: 'Documents'),
                     ],
                   ),
                 ),
                 Expanded(
                   child: TabBarView(
-                    children: [
-                      _myDocuments(context, provider),
-                      _letters(context, provider),
-                      _orgDocuments(context, provider),
-                    ],
+                    children: [_folders(provider), _documents(provider)],
                   ),
                 ),
               ],
             ),
-            if (showLoader) const AppLoaderOverlay(),
+            if (provider.isFoldersLoading ||
+                provider.isDocumentsLoading ||
+                provider.isDownloading ||
+                provider.isDeletingFolder ||
+                provider.isDeletingDocument)
+              const AppLoaderOverlay(),
           ],
         ),
       ),
     );
   }
 
-  Widget _list(List<Widget> children) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-    children: children,
-  );
+  Widget _list(Future<void> Function() onRefresh, List<Widget> children) =>
+      RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+          children: children,
+        ),
+      );
 
   Widget _empty(String title, String message) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
     decoration: _decoration,
     child: Column(
       children: [
-        _icon(Icons.description_outlined, AppColors.green),
-        const SizedBox(height: 12),
         Text(title, style: _text(15, weight: FontWeight.w800)),
         const SizedBox(height: 4),
         Text(
@@ -246,314 +259,350 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     ),
   );
 
-  BoxDecoration get _decoration => BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(18),
-    border: Border.all(color: AppColors.border),
-  );
-
-  Widget _icon(IconData icon, Color color) => Container(
-    width: 44,
-    height: 44,
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(13),
-    ),
-    child: Icon(icon, color: color, size: 22),
-  );
-
-  Future<void> _openDocumentDialog({MyDocument? document}) async {
-    final provider = context.read<DocumentsProvider>();
-    if (provider.documentOptions.isEmpty) {
-      await provider.loadMyDocuments();
-      if (!mounted) return;
-    }
-    if (provider.documentOptions.isEmpty) {
-      _toast(
-        provider.documentsError ?? 'Document types unavailable',
-        error: true,
-      );
-      return;
-    }
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (_) => _AddDocumentDialog(document: document),
+  /// Search field with the Add button beside it.
+  Widget _toolbar(
+      TextEditingController controller,
+      String hint,
+      String addLabel,
+      VoidCallback onAdd,
+      ) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.border),
     );
-    if (saved == true && mounted) {
-      _toast(document == null ? 'Document saved' : 'Document updated');
-    }
-  }
 
-  Future<void> _deleteDocument(MyDocument document) async {
-    final confirmed = await showAppConfirmDialog(
-      context: context,
-      title: 'Delete document',
-      message: 'Are you sure you want to delete this document?',
-      confirmLabel: 'Delete',
-      confirmColor: AppColors.danger,
-    );
-    if (confirmed != true || !mounted) return;
-
-    final error = await context.read<DocumentsProvider>().deleteMyDocument(
-      document.id,
-    );
-    if (!mounted) return;
-    if (error != null) {
-      _toast(error, error: true);
-      return;
-    }
-    _toast('Document deleted');
-  }
-
-  Widget _myDocuments(BuildContext context, DocumentsProvider provider) {
-    return _list([
-      ElevatedButton.icon(
-        onPressed: provider.isSavingDocument
-            ? null
-            : () => _openDocumentDialog(),
-        icon: const Icon(Icons.add_rounded, size: 20),
-        label: const Text('Add document'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.appColor,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(46),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: SizedBox(
+              height: 46,
+              child: TextField(
+                controller: controller,
+                onChanged: (_) => setState(() {}),
+                textInputAction: TextInputAction.search,
+                style: _text(13),
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle: _text(13, color: AppColors.muted),
+                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                  suffixIcon: controller.text.isEmpty
+                      ? null
+                      : IconButton(
+                    tooltip: 'Clear search',
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    onPressed: () => setState(controller.clear),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: EdgeInsets.zero,
+                  border: border,
+                  enabledBorder: border,
+                ),
+              ),
+            ),
           ),
-        ),
+          if (_canAddFolder) ...[
+            const SizedBox(width: 10),
+            SizedBox(
+              height: 46,
+              child: ElevatedButton(
+                onPressed: onAdd,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.appColor,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: Text(addLabel),
+              ),
+            ),
+          ],
+        ],
       ),
-      const SizedBox(height: 12),
-      if (provider.documentsError != null &&
-          provider.documents.isEmpty &&
-          !provider.isDocumentsLoading)
-        _empty('Documents unavailable', provider.documentsError!)
-      else if (provider.documents.isEmpty)
-        _empty(
-          'No documents yet',
-          'Add your Aadhaar, PAN or certificates here.',
-        )
-      else
-        for (final doc in provider.documents)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: _decoration,
+    );
+  }
+
+  bool _matches(TextEditingController search, List<String> values) {
+    final query = search.text.trim().toLowerCase();
+    return query.isEmpty ||
+        values.any((value) => value.toLowerCase().contains(query));
+  }
+
+  Widget _folders(DocumentsProvider provider) {
+    final folders = provider.folders
+        .where((f) => _matches(_folderSearch, [f.name, f.description]))
+        .toList();
+    return _list(provider.loadFolders, [
+      _toolbar(
+        _folderSearch,
+        'Search folders',
+        'Add Folder',
+            () => _openFolderDialog(),
+      ),
+      if (provider.foldersError != null)
+        _empty('Folders unavailable', provider.foldersError!)
+      else if (provider.folders.isEmpty && !provider.isFoldersLoading)
+        _empty('No folders', 'Company folders will appear here.')
+      else if (folders.isEmpty && _folderSearch.text.trim().isNotEmpty)
+          _empty('No matches', 'Try a different search.')
+        else
+          for (final folder in folders)
+            Builder(
+              builder: (tabContext) => _folderCard(tabContext, provider, folder),
+            ),
+    ]);
+  }
+
+  Widget _folderCard(
+      BuildContext tabContext,
+      DocumentsProvider provider,
+      OrgFolder folder,
+      ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: _decoration,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            provider.selectFolder(folder);
+            DefaultTabController.of(tabContext).animateTo(1);
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    _icon(Icons.badge_outlined, AppColors.green),
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor: AppColors.appColor.withValues(
+                        alpha: 0.12,
+                      ),
+                      child: const Icon(
+                        Icons.folder_outlined,
+                        color: AppColors.appColor,
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            provider.documentTypeLabel(doc.documentType),
-                            style: _text(13, weight: FontWeight.w800),
+                            folder.name,
+                            style: _text(14, weight: FontWeight.w800),
                           ),
-                          const SizedBox(height: 2),
+                          if (folder.description.isNotEmpty)
+                            Text(folder.description, style: _text(12)),
                           Text(
-                            doc.subtitle.isEmpty ? doc.title : doc.subtitle,
+                            folder.documentCount == 1
+                                ? '1 document'
+                                : '${folder.documentCount} documents',
                             style: _text(11, color: AppColors.muted),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Edit',
-                      onPressed: () => _openDocumentDialog(document: doc),
-                      icon: const Icon(
-                        Icons.edit_outlined,
-                        color: AppColors.appColor,
+                    if (_canAddFolder) ...[
+                      IconButton(
+                        tooltip: 'Edit folder',
+                        onPressed: () => _openFolderDialog(folder),
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          color: AppColors.appColor,
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: 'Delete',
-                      onPressed: () => _deleteDocument(doc),
-                      icon: const Icon(
-                        Icons.delete_outline_rounded,
-                        color: AppColors.danger,
+                      IconButton(
+                        tooltip: 'Delete folder',
+                        onPressed: () => _deleteFolder(folder),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.danger,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
-                if (doc.documentUrls.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  GestureDetector(
-                    onTap: () => _downloadAttachment(doc.documentUrls.first),
-                    child: Text(
-                      'Download attachment',
-                      style:
-                          _text(
-                            12,
-                            weight: FontWeight.w800,
-                            color: AppColors.appColor,
-                          ).copyWith(
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.appColor,
-                          ),
-                    ),
+                const Divider(height: 20, color: AppColors.border),
+                _access('Company with access', [
+                  provider.companyName.isEmpty
+                      ? 'Your company'
+                      : provider.companyName,
+                ]),
+                _access(
+                  'Business units with access',
+                  _accessNames(
+                    folder.allCompany,
+                    folder.businessUnitIds,
+                    provider.businessUnitNames,
+                    'All business units',
                   ),
-                ],
-              ],
-            ),
-          ),
-    ]);
-  }
-
-  Widget _letters(BuildContext context, DocumentsProvider provider) {
-    return _list([
-      ElevatedButton.icon(
-        onPressed: provider.isGeneratingLetter ? null : _openGenerateLetter,
-        icon: const Icon(Icons.add_rounded, size: 20),
-        label: const Text('Generate letter'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.appColor,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(46),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-      ),
-      const SizedBox(height: 12),
-      if (provider.employees.isNotEmpty) ...[
-        Text('Employee', style: _text(12, color: AppColors.muted)),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value:
-                  provider.employees.any(
-                    (employee) => employee.id == provider.selectedEmployeeId,
-                  )
-                  ? provider.selectedEmployeeId
-                  : null,
-              isExpanded: true,
-              hint: const Text('Select employee'),
-              items: [
-                for (final employee in provider.employees)
-                  DropdownMenuItem(
-                    value: employee.id,
-                    child: Text(
-                      employee.label,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                ),
+                _access(
+                  'Locations with access',
+                  _accessNames(
+                    folder.allCompany,
+                    folder.branchIds,
+                    provider.branchNames,
+                    'All locations',
                   ),
-              ],
-              onChanged: provider.isLettersLoading
-                  ? null
-                  : (value) {
-                      if (value != null) provider.selectEmployee(value);
-                    },
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-      ],
-      if (provider.lettersError != null &&
-          provider.letters.isEmpty &&
-          !provider.isLettersLoading)
-        _empty('Letters unavailable', provider.lettersError!)
-      else if (provider.letters.isEmpty)
-        _empty('No letters yet', 'Generated letters will appear here.')
-      else
-        for (final letter in provider.letters)
-          _card(
-            icon: Icons.mail_outline_rounded,
-            title: letter.title,
-            subtitle: '${letter.date} · ${letter.issuedBy}',
-            trailing: IconButton(
-              tooltip: 'Download PDF',
-              onPressed: provider.downloadingLetterId == null
-                  ? () => _downloadLetter(letter)
-                  : null,
-              icon: Icon(Icons.download_rounded, color: AppColors.appColor),
-            ),
-          ),
-    ]);
-  }
-
-  Widget _orgDocuments(BuildContext context, DocumentsProvider provider) {
-    return _list([
-      if (_canAddOrgDocument) ...[
-        ElevatedButton.icon(
-          onPressed: provider.isSavingOrgDocument ? null : _openAddOrgDocument,
-          icon: const Icon(Icons.add_rounded, size: 20),
-          label: const Text('Add organization document'),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.appColor,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(46),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-      ],
-      if (provider.orgError != null &&
-          provider.orgDocuments.isEmpty &&
-          !provider.isOrgLoading)
-        _empty('Company documents unavailable', provider.orgError!)
-      else if (provider.orgDocuments.isEmpty)
-        _empty('No company documents', 'Policies will appear here.')
-      else
-        for (final doc in provider.orgDocuments)
-          _orgCard(context, provider, doc),
-    ]);
-  }
-
-  Widget _card({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    Widget? trailing,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: _decoration,
-      child: Row(
-        children: [
-          _icon(icon, AppColors.green),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: _text(13, weight: FontWeight.w800)),
-                const SizedBox(height: 2),
-                Text(subtitle, style: _text(11, color: AppColors.muted)),
+                ),
+                _access(
+                  'Departments with access',
+                  _accessNames(
+                    folder.allCompany,
+                    folder.departmentIds,
+                    provider.departmentNames,
+                    'All departments',
+                  ),
+                ),
               ],
             ),
           ),
-          if (trailing != null) trailing,
-        ],
+        ),
       ),
     );
   }
 
-  Widget _orgCard(
-    BuildContext context,
-    DocumentsProvider provider,
-    OrgDocument doc,
-  ) {
-    final done = !doc.needsAction;
-    final sending = provider.isSending(doc.id);
-    final color = done ? AppColors.green : AppColors.orange;
-    final status = doc.acknowledgementRequired
-        ? (doc.isAcknowledged ? 'Acknowledged' : 'Pending')
-        : (doc.isViewed ? 'Viewed' : 'Not viewed');
+  List<String> _accessNames(
+      bool allCompany,
+      List<String> ids,
+      Map<String, String> names,
+      String allLabel,
+      ) {
+    if (allCompany || ids.isEmpty) return [allLabel];
+    final found = [
+      for (final id in ids)
+        if (names[id] != null) names[id]!,
+    ];
+    // Names not loaded (or not permitted): still show that access is limited.
+    final missing = ids.length - found.length;
+    return [...found, if (missing > 0) '$missing selected'];
+  }
+
+  Widget _access(String title, List<String> values) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('$title :', style: _text(12, weight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final value in values)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.scaffoldBg,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(value, style: _text(11)),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _openDocumentDialog([OrgDocument? document]) async {
+    final provider = context.read<DocumentsProvider>();
+    if (document == null && provider.folders.isEmpty) {
+      _showError('Add a folder first');
+      return;
+    }
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _DocumentDialog(document: document),
+    );
+    if (saved == true && mounted) {
+      _toast(document == null ? 'Document added' : 'Document updated');
+    }
+  }
+
+  Future<void> _deleteDocument(OrgDocument doc) async {
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: 'Delete document',
+      message: 'Delete "${doc.title}"?',
+      confirmLabel: 'Delete',
+      confirmColor: AppColors.danger,
+    );
+    if (confirmed != true || !mounted) return;
+
+    final error = await context.read<DocumentsProvider>().deleteDocument(
+      doc.id,
+    );
+    if (!mounted) return;
+    if (error != null) {
+      _showError(error);
+      return;
+    }
+    _toast('Document deleted');
+  }
+
+  Widget _documents(DocumentsProvider provider) {
+    final folder = provider.selectedFolder;
+    final documents = provider.documents
+        .where(
+          (d) => _matches(_documentSearch, [
+        d.title,
+        d.description,
+        d.folderName,
+      ]),
+    )
+        .toList();
+    return _list(provider.loadDocuments, [
+      _toolbar(
+        _documentSearch,
+        'Search documents',
+        'Add Document',
+            () => _openDocumentDialog(),
+      ),
+      if (folder != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: InputChip(
+              avatar: const Icon(Icons.folder_rounded, size: 18),
+              label: Text(folder.name),
+              deleteButtonTooltipMessage: 'Show all documents',
+              onDeleted: () => provider.selectFolder(null),
+            ),
+          ),
+        ),
+      if (provider.documentsError != null)
+        _empty('Documents unavailable', provider.documentsError!)
+      else if (provider.documents.isEmpty && !provider.isDocumentsLoading)
+        _empty('No documents', 'Documents will appear here.')
+      else if (documents.isEmpty && _documentSearch.text.trim().isNotEmpty)
+          _empty('No matches', 'Try a different search.')
+        else
+          for (final doc in documents) _documentCard(doc),
+    ]);
+  }
+
+  Widget _documentCard(OrgDocument doc) {
+    final date = doc.expiresOn;
+    final canDownload = doc.allowDownload && doc.attachmentUrl.isNotEmpty;
+    final expires = date == null
+        ? '-'
+        : '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -563,172 +612,193 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _icon(Icons.menu_book_outlined, color),
-              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(doc.title, style: _text(14, weight: FontWeight.w800)),
-                    Text(
-                      doc.category,
-                      style: _text(
-                        11,
-                        weight: FontWeight.w700,
-                        color: AppColors.appColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  status,
-                  style: _text(10, weight: FontWeight.w800, color: color),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(doc.description, style: _text(12, color: AppColors.muted)),
-          if (doc.attachmentUrl.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () => _downloadAttachment(doc.attachmentUrl),
-              child: Text(
-                'Download attachment',
-                style:
-                    _text(
-                      12,
+                // Tap the name to download, when downloading is allowed.
+                child: GestureDetector(
+                  onTap: canDownload
+                      ? () => _download(doc.attachmentUrl)
+                      : null,
+                  child: Text(
+                    doc.title,
+                    style: _text(
+                      14,
                       weight: FontWeight.w800,
                       color: AppColors.appColor,
-                    ).copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppColors.appColor,
                     ),
+                  ),
+                ),
               ),
+              if (_canAddFolder) ...[
+                IconButton(
+                  tooltip: 'Edit document',
+                  onPressed: () => _openDocumentDialog(doc),
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                ),
+                IconButton(
+                  tooltip: 'Delete document',
+                  onPressed: () => _deleteDocument(doc),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                ),
+              ],
+            ],
+          ),
+          if (doc.description.isNotEmpty)
+            Text(doc.description, style: _text(12)),
+          const Divider(height: 20, color: AppColors.border),
+          _detail(
+            'Acknowledgement required',
+            _pill(
+              doc.acknowledgementRequired ? 'Yes' : 'No',
+              doc.acknowledgementRequired ? AppColors.green : AppColors.muted,
             ),
-          ],
-          if (doc.needsAction) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: doc.acknowledgementRequired
-                  ? ElevatedButton(
-                      onPressed: sending
-                          ? null
-                          : () async {
-                              final error = await provider.markOrgDocument(doc);
-                              if (!context.mounted) return;
-                              _toast(
-                                error ?? '${doc.title} acknowledged',
-                                error: error != null,
-                              );
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.appColor,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text('Acknowledge'),
-                    )
-                  : OutlinedButton(
-                      onPressed: sending
-                          ? null
-                          : () async {
-                              final error = await provider.markOrgDocument(doc);
-                              if (!context.mounted) return;
-                              _toast(
-                                error ?? '${doc.title} marked viewed',
-                                error: error != null,
-                              );
-                            },
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.appColor,
-                        side: const BorderSide(color: AppColors.appColor),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text('Mark viewed'),
-                    ),
+          ),
+          _detail(
+            'Views / Acknowledgement',
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${doc.acknowledged} of ${doc.audience}',
+                  style: _text(12),
+                ),
+                const SizedBox(width: 8),
+                _pill(
+                  doc.acknowledgementRequired ? 'Acknowledged' : 'Viewed',
+                  AppColors.appColor,
+                ),
+              ],
             ),
-          ],
+          ),
+          _detail('Expires on', Text(expires, style: _text(12))),
+          _detail(
+            'File size',
+            Text(doc.fileSize.isEmpty ? '-' : doc.fileSize, style: _text(12)),
+          ),
         ],
       ),
     );
   }
-}
 
-class _AddOrgDocumentDialog extends StatefulWidget {
-  const _AddOrgDocumentDialog();
+  Widget _detail(String label, Widget value) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(label, style: _text(11, color: AppColors.muted)),
+        ),
+        value,
+      ],
+    ),
+  );
+
+  Widget _pill(String label, Color color) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      label,
+      style: _text(10, weight: FontWeight.w800, color: color),
+    ),
+  );
+}
+typedef _Option = ({String id, String name});
+
+class _AddFolderDialog extends StatefulWidget {
+  const _AddFolderDialog({this.folder});
+
+  /// Null when adding a new folder.
+  final OrgFolder? folder;
 
   @override
-  State<_AddOrgDocumentDialog> createState() => _AddOrgDocumentDialogState();
+  State<_AddFolderDialog> createState() => _AddFolderDialogState();
 }
 
-class _AddOrgDocumentDialogState extends State<_AddOrgDocumentDialog> {
-  final _folder = TextEditingController();
+class _AddFolderDialogState extends State<_AddFolderDialog> {
+  static const _departments = 'Departments';
+  static const _locations = 'Locations';
+  static const _businessUnits = 'Business units';
+
+  // Locations are the company branches (sent as branchIds).
+  static const _sources = {
+    _departments: ApiConstants.departments,
+    _locations: ApiConstants.branches,
+    _businessUnits: ApiConstants.businessUnits,
+  };
+
   final _name = TextEditingController();
   final _description = TextEditingController();
-  bool _acknowledgementRequired = false;
-  String? _filePath;
-  String? _fileName;
+  final Map<String, List<_Option>> _options = {};
+  final Map<String, String> _loadErrors = {};
+  final Map<String, Set<String>> _selected = {
+    for (final key in _sources.keys) key: <String>{},
+  };
+  bool _wholeCompany = true;
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    final folder = widget.folder;
+    if (folder != null) {
+      _name.text = folder.name;
+      _description.text = folder.description;
+      _wholeCompany = folder.allCompany;
+      _selected[_departments]!.addAll(folder.departmentIds);
+      _selected[_locations]!.addAll(folder.branchIds);
+      _selected[_businessUnits]!.addAll(folder.businessUnitIds);
+    }
+    for (final key in _sources.keys) {
+      _load(key);
+    }
+  }
+
+  @override
   void dispose() {
-    _folder.dispose();
     _name.dispose();
     _description.dispose();
     super.dispose();
   }
 
-  Future<void> _pickFile() async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
-    );
-    if (result.isEmpty) return;
-    final file = result.first;
-    if (file.path == null) {
-      setState(() => _error = 'Could not read the selected file');
-      return;
+  Future<void> _load(String key) async {
+    try {
+      final list = await context.read<DocumentsProvider>().loadAudience(
+        _sources[key]!,
+      );
+      if (mounted) setState(() => _options[key] = list);
+    } catch (e) {
+      debugPrint('$key LOAD ERROR: $e');
+      if (!mounted) return;
+      setState(
+            () => _loadErrors[key] = e.toString().replaceFirst('Exception: ', ''),
+      );
     }
-    setState(() {
-      _filePath = file.path;
-      _fileName = file.name;
-      _error = null;
-    });
   }
 
   Future<void> _save() async {
-    if (_folder.text.trim().isEmpty) {
+    if (_name.text.trim().isEmpty) {
       setState(() => _error = 'Enter folder name');
       return;
     }
-    if (_name.text.trim().isEmpty) {
-      setState(() => _error = 'Enter document name');
+
+    if (!_wholeCompany && _selected.values.every((ids) => ids.isEmpty)) {
+      setState(() => _error = 'Select at least one group');
       return;
     }
 
-    final error = await context.read<DocumentsProvider>().addOrgDocument(
-      folderName: _folder.text,
-      documentName: _name.text,
+    List<String> ids(String key) =>
+        _wholeCompany ? <String>[] : _selected[key]!.toList();
+
+    final error = await context.read<DocumentsProvider>().saveFolder(
+      id: widget.folder?.id,
+      name: _name.text,
       description: _description.text,
-      acknowledgementRequired: _acknowledgementRequired,
-      filePath: _filePath,
-      fileName: _fileName,
+      allCompany: _wholeCompany,
+      departmentIds: ids(_departments),
+      branchIds: ids(_locations),
+      businessUnitIds: ids(_businessUnits),
     );
     if (!mounted) return;
     if (error != null) {
@@ -738,30 +808,133 @@ class _AddOrgDocumentDialogState extends State<_AddOrgDocumentDialog> {
     Navigator.pop(context, true);
   }
 
+  Widget _audienceRadio(String label, bool value, bool saving) {
+    void select(bool? _) => setState(() {
+      _wholeCompany = value;
+      _error = null;
+    });
+
+    return InkWell(
+      onTap: saving ? null : () => select(value),
+      borderRadius: BorderRadius.circular(8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Radio<bool>(
+            value: value,
+            groupValue: _wholeCompany,
+            activeColor: AppColors.appColor,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            onChanged: saving ? null : select,
+          ),
+          Text(label, style: const TextStyle(fontSize: 13)),
+          const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+
+  Widget _checkOption(_Option option, Set<String> selected, bool saving) {
+    void toggle() => setState(() {
+      if (!selected.remove(option.id)) selected.add(option.id);
+      _error = null;
+    });
+
+    return InkWell(
+      onTap: saving ? null : toggle,
+      borderRadius: BorderRadius.circular(8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Checkbox(
+            value: selected.contains(option.id),
+            activeColor: AppColors.appColor,
+            visualDensity: VisualDensity.compact,
+            onChanged: saving ? null : (_) => toggle(),
+          ),
+          Flexible(
+            child: Text(option.name, style: const TextStyle(fontSize: 13)),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+
+  /// A bordered box with its title sitting on the top edge.
+  Widget _group(String key, bool saving) {
+    final options = _options[key];
+    final loadError = _loadErrors[key];
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: AppColors.border),
+    );
+
+    final Widget content;
+    if (loadError != null) {
+      content = Row(
+        children: [
+          Expanded(
+            child: Text(
+              loadError,
+              style: const TextStyle(color: AppColors.danger, fontSize: 12),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() => _loadErrors.remove(key));
+              _load(key);
+            },
+            child: const Text('Try again'),
+          ),
+        ],
+      );
+    } else if (options == null) {
+      content = const LinearProgressIndicator();
+    } else if (options.isEmpty) {
+      content = const Text('None available', style: TextStyle(fontSize: 12));
+    } else {
+      content = Wrap(
+        spacing: 4,
+        children: [
+          for (final option in options)
+            _checkOption(option, _selected[key]!, saving),
+        ],
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: key,
+          labelStyle: const TextStyle(color: AppColors.muted),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          contentPadding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
+          border: border,
+          enabledBorder: border,
+        ),
+        child: SizedBox(width: double.infinity, child: content),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final saving = context.watch<DocumentsProvider>().isSavingOrgDocument;
+    final saving = context.watch<DocumentsProvider>().isSavingFolder;
 
     return AppDialogShell(
-      title: 'Add organization document',
+      title: widget.folder == null ? 'Add folder' : 'Edit folder',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AppDialogLabel('Folder'),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _folder,
-            enabled: !saving,
-            decoration: appDialogFieldDecoration(hint: 'Policies'),
-          ),
-          const SizedBox(height: 12),
-          const AppDialogLabel('Document name'),
+          const AppDialogLabel('Folder name'),
           const SizedBox(height: 6),
           TextField(
             controller: _name,
             enabled: !saving,
-            decoration: appDialogFieldDecoration(hint: 'Document name'),
+            decoration: appDialogFieldDecoration(hint: 'Policies'),
           ),
           const SizedBox(height: 12),
           const AppDialogLabel('Description'),
@@ -769,71 +942,27 @@ class _AddOrgDocumentDialogState extends State<_AddOrgDocumentDialog> {
           TextField(
             controller: _description,
             enabled: !saving,
-            minLines: 3,
+            minLines: 2,
             maxLines: 4,
             decoration: appDialogFieldDecoration(hint: 'Description'),
           ),
           const SizedBox(height: 12),
-          const AppDialogLabel('Attachment'),
+          const AppDialogLabel('Who can see this folder'),
           const SizedBox(height: 6),
-          OutlinedButton(
-            onPressed: saving ? null : _pickFile,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.title,
-              side: const BorderSide(color: AppColors.border),
-              minimumSize: const Size.fromHeight(44),
-              alignment: Alignment.centerLeft,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text(_fileName ?? 'Choose file'),
+          Wrap(
+            children: [
+              _audienceRadio('Whole company', true, saving),
+              _audienceRadio('Selected groups', false, saving),
+            ],
           ),
-          const SizedBox(height: 12),
-          InkWell(
-            onTap: saving
-                ? null
-                : () => setState(
-                    () => _acknowledgementRequired = !_acknowledgementRequired,
-                  ),
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                children: [
-                  Checkbox(
-                    value: _acknowledgementRequired,
-                    activeColor: AppColors.appColor,
-                    onChanged: saving
-                        ? null
-                        : (value) => setState(
-                            () => _acknowledgementRequired = value ?? false,
-                          ),
-                  ),
-                  const Expanded(
-                    child: Text(
-                      'Acknowledgement required',
-                      style: TextStyle(
-                        fontFamily: FontFamily.poppinsMedium,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
+          if (!_wholeCompany)
+            for (final key in _sources.keys) _group(key, saving),
+          const SizedBox(height: 8),
+          if (_error != null)
             Text(
               _error!,
               style: const TextStyle(color: AppColors.danger, fontSize: 12),
             ),
-          ],
           const SizedBox(height: 16),
           AppDialogActions(
             primaryLabel: 'Save',
@@ -846,216 +975,59 @@ class _AddOrgDocumentDialogState extends State<_AddOrgDocumentDialog> {
   }
 }
 
-class _GenerateLetterDialog extends StatefulWidget {
-  const _GenerateLetterDialog();
+class _DocumentDialog extends StatefulWidget {
+  const _DocumentDialog({this.document});
+
+  /// Null when adding a new document.
+  final OrgDocument? document;
 
   @override
-  State<_GenerateLetterDialog> createState() => _GenerateLetterDialogState();
+  State<_DocumentDialog> createState() => _DocumentDialogState();
 }
 
-class _GenerateLetterDialogState extends State<_GenerateLetterDialog> {
-  final _content = TextEditingController();
-  String? _employeeId;
-  String _template = DocumentsProvider.letterTemplates.first;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    final provider = context.read<DocumentsProvider>();
-    _employeeId =
-        provider.selectedEmployeeId ??
-        (provider.employees.isEmpty ? null : provider.employees.first.id);
-  }
-
-  @override
-  void dispose() {
-    _content.dispose();
-    super.dispose();
-  }
-
-  Future<void> _generate() async {
-    final employeeId = _employeeId;
-    final content = _content.text.trim();
-    if (employeeId == null || employeeId.isEmpty) {
-      setState(() => _error = 'Select an employee');
-      return;
-    }
-    if (content.isEmpty) {
-      setState(() => _error = 'Enter letter content');
-      return;
-    }
-
-    final error = await context.read<DocumentsProvider>().generateLetter(
-      employeeId: employeeId,
-      templateName: _template,
-      content: content,
-    );
-    if (!mounted) return;
-    if (error != null) {
-      setState(() => _error = error);
-      return;
-    }
-    Navigator.pop(context, true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<DocumentsProvider>();
-
-    return AppDialogShell(
-      title: 'Generate letter',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AppDialogLabel('Employee'),
-          const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
-            value:
-                provider.employees.any((employee) => employee.id == _employeeId)
-                ? _employeeId
-                : null,
-            isExpanded: true,
-            decoration: appDialogFieldDecoration(hint: 'Select employee'),
-            items: [
-              for (final employee in provider.employees)
-                DropdownMenuItem(
-                  value: employee.id,
-                  child: Text(employee.label, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: provider.isGeneratingLetter
-                ? null
-                : (value) => setState(() => _employeeId = value),
-          ),
-          const SizedBox(height: 12),
-          const AppDialogLabel('Template'),
-          const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
-            value: _template,
-            isExpanded: true,
-            decoration: appDialogFieldDecoration(),
-            items: [
-              for (final template in DocumentsProvider.letterTemplates)
-                DropdownMenuItem(value: template, child: Text(template)),
-            ],
-            onChanged: provider.isGeneratingLetter
-                ? null
-                : (value) {
-                    if (value != null) setState(() => _template = value);
-                  },
-          ),
-          const SizedBox(height: 12),
-          const AppDialogLabel('Content'),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _content,
-            minLines: 4,
-            maxLines: 6,
-            enabled: !provider.isGeneratingLetter,
-            decoration: appDialogFieldDecoration(hint: 'Enter letter content'),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              _error!,
-              style: const TextStyle(color: AppColors.danger, fontSize: 12),
-            ),
-          ],
-          const SizedBox(height: 16),
-          AppDialogActions(
-            primaryLabel: 'Generate',
-            busy: provider.isGeneratingLetter,
-            onPrimary: _generate,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AddDocumentDialog extends StatefulWidget {
-  const _AddDocumentDialog({this.document});
-
-  final MyDocument? document;
-
-  @override
-  State<_AddDocumentDialog> createState() => _AddDocumentDialogState();
-}
-
-class _AddDocumentDialogState extends State<_AddDocumentDialog> {
+class _DocumentDialogState extends State<_DocumentDialog> {
   final _name = TextEditingController();
-  final _documentNo = TextEditingController();
-  final _company = TextEditingController();
-  final _degree = TextEditingController();
-  final _address = TextEditingController();
-  String? _documentType;
-  String _gender = '';
-  String _dateOfBirth = '';
-  String _issueDate = '';
-  String _expiryDate = '';
+  final _description = TextEditingController();
+  DateTime? _expiresOn;
+  bool _acknowledgementRequired = false;
+  bool _allowDownload = true;
+  String? _folderId;
   String? _filePath;
   String? _fileName;
   String? _error;
 
-  bool get _editing => widget.document != null;
-
   @override
   void initState() {
     super.initState();
-    final document = widget.document;
-    final options = context.read<DocumentsProvider>().documentOptions;
-    if (document != null) {
-      _documentType = document.documentType;
-      _name.text = document.name;
-      _documentNo.text = document.documentNo;
-      _company.text = document.companyName;
-      _degree.text = document.degree;
-      _address.text = document.address;
-      _gender = document.gender;
-      _dateOfBirth = document.dateOfBirth;
-      _issueDate = document.issueDate;
-      _expiryDate = document.expiryDate;
+    final doc = widget.document;
+    if (doc != null) {
+      _name.text = doc.title;
+      _description.text = doc.description;
+      _expiresOn = doc.expiresOn;
+      _acknowledgementRequired = doc.acknowledgementRequired;
+      _allowDownload = doc.allowDownload;
     } else {
-      for (final option in options) {
-        if (!option.disabled) {
-          _documentType = option.value;
-          break;
-        }
-      }
+      _folderId = context.read<DocumentsProvider>().selectedFolder?.id;
     }
   }
 
   @override
   void dispose() {
     _name.dispose();
-    _documentNo.dispose();
-    _company.dispose();
-    _degree.dispose();
-    _address.dispose();
+    _description.dispose();
     super.dispose();
   }
 
-  String _displayDate(String value) {
-    final parts = value.split('-');
-    if (parts.length != 3) return value.isEmpty ? 'dd/mm/yyyy' : value;
-    return '${parts[2]}/${parts[1]}/${parts[0]}';
-  }
+  String _two(int n) => n.toString().padLeft(2, '0');
 
-  Future<void> _pickDate(String current, ValueChanged<String> onPicked) async {
-    final now = DateTime.now();
-    final parsed = DateTime.tryParse(current);
+  Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: parsed ?? now,
-      firstDate: DateTime(1950),
-      lastDate: DateTime(now.year + 30),
+      initialDate: _expiresOn ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
     );
-    if (picked == null) return;
-    final month = picked.month.toString().padLeft(2, '0');
-    final day = picked.day.toString().padLeft(2, '0');
-    onPicked('${picked.year}-$month-$day');
+    if (picked != null && mounted) setState(() => _expiresOn = picked);
   }
 
   Future<void> _pickFile() async {
@@ -1063,47 +1035,42 @@ class _AddDocumentDialogState extends State<_AddDocumentDialog> {
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
     );
-    if (result.isEmpty) return;
+    if (result.isEmpty || !mounted) return;
     final file = result.first;
-    if (file.path == null) {
-      setState(() => _error = 'Could not read the selected file');
-      return;
-    }
     setState(() {
-      _filePath = file.path;
-      _fileName = file.name;
-      _error = null;
+      if (file.path == null) {
+        _error = 'Could not read the selected file';
+      } else {
+        _filePath = file.path;
+        _fileName = file.name;
+        _error = null;
+      }
     });
   }
 
   Future<void> _save() async {
-    if (_editing) {
-      setState(() => _error = 'Edit document API is not available yet');
-      return;
-    }
-    if (_documentType == null || _documentType!.isEmpty) {
-      setState(() => _error = 'Select document type');
+    if (widget.document == null && _folderId == null) {
+      setState(() => _error = 'Select a folder');
       return;
     }
     if (_name.text.trim().isEmpty) {
-      setState(() => _error = 'Enter name');
+      setState(() => _error = 'Enter document name');
       return;
     }
 
-    final error = await context.read<DocumentsProvider>().saveMyDocument(
-      documentType: _documentType!,
+    final date = _expiresOn;
+    final error = await context.read<DocumentsProvider>().saveDocument(
+      id: widget.document?.id,
+      folderId: _folderId,
       name: _name.text,
-      documentNo: _documentNo.text,
-      dateOfBirth: _dateOfBirth,
-      gender: _gender,
-      issueDate: _issueDate,
-      expiryDate: _expiryDate,
-      companyName: _company.text,
-      degree: _degree.text,
-      address: _address.text,
+      description: _description.text,
+      expiresOn: date == null
+          ? ''
+          : '${date.year}-${_two(date.month)}-${_two(date.day)}',
+      acknowledgementRequired: _acknowledgementRequired,
+      allowDownload: _allowDownload,
       filePath: _filePath,
       fileName: _fileName,
-      existingUrls: widget.document?.documentUrls ?? const [],
     );
     if (!mounted) return;
     if (error != null) {
@@ -1113,107 +1080,148 @@ class _AddDocumentDialogState extends State<_AddDocumentDialog> {
     Navigator.pop(context, true);
   }
 
+  Widget _check(String label, bool value, ValueChanged<bool>? onChanged) =>
+      InkWell(
+        onTap: onChanged == null ? null : () => onChanged(!value),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Checkbox(
+              value: value,
+              activeColor: AppColors.appColor,
+              visualDensity: VisualDensity.compact,
+              onChanged: onChanged == null
+                  ? null
+                  : (v) => onChanged(v ?? false),
+            ),
+            Flexible(child: Text(label, style: const TextStyle(fontSize: 13))),
+            const SizedBox(width: 8),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<DocumentsProvider>();
     final saving = provider.isSavingDocument;
-    final options = provider.documentOptions;
+    final date = _expiresOn;
+    // Adding from "all documents" needs a folder choice.
+    final needsFolder =
+        widget.document == null && provider.selectedFolder == null;
 
     return AppDialogShell(
-      title: _editing ? 'Edit document' : 'Add document',
+      title: widget.document == null ? 'Add document' : 'Edit document',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AppDialogLabel('Document type'),
+          if (needsFolder) ...[
+            const AppDialogLabel('Folder'),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              value: _folderId,
+              isExpanded: true,
+              decoration: appDialogFieldDecoration(hint: 'Select folder'),
+              items: [
+                for (final folder in provider.folders)
+                  DropdownMenuItem(value: folder.id, child: Text(folder.name)),
+              ],
+              onChanged: saving
+                  ? null
+                  : (value) => setState(() => _folderId = value),
+            ),
+            const SizedBox(height: 12),
+          ],
+          const AppDialogLabel('Document name'),
           const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
-            value: options.any((option) => option.value == _documentType)
-                ? _documentType
-                : null,
-            isExpanded: true,
-            decoration: appDialogFieldDecoration(hint: 'Select document type'),
-            items: [
-              for (final option in options)
-                DropdownMenuItem(
-                  value: option.value,
-                  enabled: !option.disabled || option.value == _documentType,
-                  child: Text(option.displayLabel),
-                ),
-            ],
-            onChanged: saving || _editing
-                ? null
-                : (value) => setState(() => _documentType = value),
+          TextField(
+            controller: _name,
+            enabled: !saving,
+            decoration: appDialogFieldDecoration(),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _textField('Name', _name, saving)),
-              const SizedBox(width: 8),
-              Expanded(child: _textField('Document no', _documentNo, saving)),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: _dateField(
-                  'Date of birth',
-                  _dateOfBirth,
-                  saving,
-                  (value) => setState(() => _dateOfBirth = value),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(child: _genderField(saving)),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: _dateField(
-                  'Issue date',
-                  _issueDate,
-                  saving,
-                  (value) => setState(() => _issueDate = value),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _dateField(
-                  'Expiry date',
-                  _expiryDate,
-                  saving,
-                  (value) => setState(() => _expiryDate = value),
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: _textField('Company / Institute', _company, saving),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _textField('Degree / Job title', _degree, saving),
-              ),
-            ],
-          ),
-          _textField('Address', _address, saving),
-          const AppDialogLabel('Upload file'),
+          const AppDialogLabel('Description'),
           const SizedBox(height: 6),
-          OutlinedButton(
-            onPressed: saving ? null : _pickFile,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.title,
-              side: const BorderSide(color: AppColors.border),
-              minimumSize: const Size.fromHeight(44),
-              alignment: Alignment.centerLeft,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+          TextField(
+            controller: _description,
+            enabled: !saving,
+            decoration: appDialogFieldDecoration(),
+          ),
+          const SizedBox(height: 12),
+          const AppDialogLabel('Expires on'),
+          const SizedBox(height: 6),
+          InkWell(
+            onTap: saving ? null : _pickDate,
+            child: InputDecorator(
+              decoration: appDialogFieldDecoration(),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      date == null
+                          ? 'dd/mm/yyyy'
+                          : '${_two(date.day)}/${_two(date.month)}/${date.year}',
+                    ),
+                  ),
+                  const Icon(Icons.calendar_today_outlined, size: 16),
+                ],
               ),
             ),
-            child: Text(_fileName ?? 'Choose file'),
+          ),
+          const SizedBox(height: 12),
+          const AppDialogLabel('Attachment (JPG, PNG or PDF)'),
+          const SizedBox(height: 6),
+          CustomPaint(
+            foregroundPainter: _DashedBorder(),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.appColor.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  TextButton(
+                    onPressed: saving ? null : _pickFile,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.appColor,
+                      backgroundColor: AppColors.appColor.withValues(
+                        alpha: 0.1,
+                      ),
+                    ),
+                    child: const Text('Choose file'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _fileName ??
+                          (widget.document?.attachmentUrl.isNotEmpty == true
+                              ? 'Current file kept'
+                              : 'No file chosen'),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            children: [
+              _check(
+                'Acknowledgement required',
+                _acknowledgementRequired,
+                saving
+                    ? null
+                    : (v) => setState(() => _acknowledgementRequired = v),
+              ),
+              _check(
+                'Allow download',
+                _allowDownload,
+                saving ? null : (v) => setState(() => _allowDownload = v),
+              ),
+            ],
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),
@@ -1232,93 +1240,25 @@ class _AddDocumentDialogState extends State<_AddDocumentDialog> {
       ),
     );
   }
+}
 
-  Widget _textField(
-    String label,
-    TextEditingController controller,
-    bool saving,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppDialogLabel(label),
-          const SizedBox(height: 6),
-          TextField(
-            controller: controller,
-            enabled: !saving,
-            decoration: appDialogFieldDecoration(),
-          ),
-        ],
-      ),
-    );
+class _DashedBorder extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.appColor.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke;
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)),
+      );
+    for (final metric in path.computeMetrics()) {
+      for (var at = 0.0; at < metric.length; at += 8) {
+        canvas.drawPath(metric.extractPath(at, at + 4), paint);
+      }
+    }
   }
 
-  Widget _dateField(
-    String label,
-    String value,
-    bool saving,
-    ValueChanged<String> onPicked,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppDialogLabel(label),
-          const SizedBox(height: 6),
-          InkWell(
-            onTap: saving ? null : () => _pickDate(value, onPicked),
-            borderRadius: BorderRadius.circular(12),
-            child: InputDecorator(
-              decoration: appDialogFieldDecoration(),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _displayDate(value),
-                      style: TextStyle(
-                        color: value.isEmpty
-                            ? AppColors.muted
-                            : AppColors.title,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.calendar_today_outlined, size: 16),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _genderField(bool saving) {
-    const genders = ['male', 'female', 'other'];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AppDialogLabel('Gender'),
-          const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
-            value: genders.contains(_gender) ? _gender : null,
-            isExpanded: true,
-            decoration: appDialogFieldDecoration(hint: 'Select'),
-            items: const [
-              DropdownMenuItem(value: 'male', child: Text('Male')),
-              DropdownMenuItem(value: 'female', child: Text('Female')),
-              DropdownMenuItem(value: 'other', child: Text('Other')),
-            ],
-            onChanged: saving
-                ? null
-                : (value) => setState(() => _gender = value ?? ''),
-          ),
-        ],
-      ),
-    );
-  }
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

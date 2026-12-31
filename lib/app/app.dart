@@ -41,7 +41,7 @@ import '../screens/company_setting/providers/attendanc_policy_provider.dart';
 import '../screens/company_setting/providers/designation_provider.dart';
 import '../screens/company_setting/providers/grade_provider.dart';
 import '../screens/company_setting/providers/role_permission_provider.dart';
-import '../screens/company_setting/providers/shift_provider.dart';
+import '../screens/shift/provider/shift_provider.dart';
 import '../screens/deals/Provider/DealsProvider.dart';
 import '../screens/documents/providers/documents_providers.dart';
 import '../screens/exits/provider/exit_provider.dart';

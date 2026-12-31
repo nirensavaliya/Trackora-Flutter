@@ -25,8 +25,10 @@ enum Lookup {
   skillType(ApiConstants.skillTypes, 'skillType'),
   reportingManager(ApiConstants.employees, 'reportingManagerId'),
   shift(ApiConstants.shifts, null),
+  shiftRule(ApiConstants.shiftRules, 'shiftRuleId'),
   weeklyOff(ApiConstants.weeklyOffPatterns, null),
   attendancePolicy(ApiConstants.attendancePolicies, null),
+  attendancePenaltyRule(ApiConstants.penaltyRules, 'attendancePenaltyRuleId'),
   overtimeRule(ApiConstants.overtimeRules, null),
   leavePlan(ApiConstants.leavePlans, 'leavePlanId'),
   holidayGroup(ApiConstants.holidayGroups, 'holidayGroupId');
@@ -177,6 +179,7 @@ class EmployeeLookupProvider extends ChangeNotifier {
         );
     }
   }
+
   Future<String?> fetchNextCode() async {
     try {
       final token = GetStorageData.readString(GetStorageData.token) ?? '';

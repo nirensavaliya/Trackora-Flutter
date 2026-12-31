@@ -15,8 +15,8 @@ class EmployeeDocumentEntry {
   final TextEditingController nameController;
 
   EmployeeDocumentEntry({this.documentType = 'aadhaar_card'})
-    : documentNoController = TextEditingController(),
-      nameController = TextEditingController();
+      : documentNoController = TextEditingController(),
+        nameController = TextEditingController();
 
   void dispose() {
     documentNoController.dispose();
@@ -40,12 +40,13 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
   TextEditingController _ctrl(String label, [String initial = '']) =>
       _controllers.putIfAbsent(
         label,
-        () => TextEditingController(text: initial),
+            () => TextEditingController(text: initial),
       );
 
   bool sendInvitation = true;
   bool autoEmployeeCode = true;
   bool _saving = false;
+  AutovalidateMode _autoValidate = AutovalidateMode.disabled;
 
   String? title;
   String? gender;
@@ -115,7 +116,12 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
     final employees = context.read<EmployeeProvider>();
     final lookups = context.read<EmployeeLookupProvider>();
 
-    if (_saving || employees.isLoading || !_formKey.currentState!.validate()) {
+    if (_saving || employees.isLoading) return;
+
+    if (!_formKey.currentState!.validate()) {
+      // After the first failed save, errors update while the user types.
+      setState(() => _autoValidate = AutovalidateMode.onUserInteraction);
+      _show('Please correct the highlighted fields');
       return;
     }
     if (dob == null || joiningDate == null) {
@@ -319,7 +325,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _label('Password', false),
+          _label('Password', true),
           const SizedBox(height: 7),
           CommonTextField(
             controller: passwordController,
@@ -328,12 +334,15 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             fontSize: 14,
             borderRadius: 9,
             validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Please enter password';
-              }
+              // Password required only when invitation is disabled.
+              if (!sendInvitation) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter password';
+                }
 
-              if (value.length < 8) {
-                return 'Password must be at least 8 characters';
+                if (value.length < 8) {
+                  return 'Password must be at least 8 characters';
+                }
               }
 
               return null;
@@ -345,15 +354,15 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
   }
 
   Widget _field(
-    String label, {
-    String? hint,
-    String? initialValue,
-    TextInputType keyboardType = TextInputType.text,
-    bool required = false,
-    int maxLines = 1,
-    List<TextInputFormatter>? inputFormatters,
-    bool readOnly = false,
-  }) {
+      String label, {
+        String? hint,
+        String? initialValue,
+        TextInputType keyboardType = TextInputType.text,
+        bool required = false,
+        int maxLines = 1,
+        List<TextInputFormatter>? inputFormatters,
+        bool readOnly = false,
+      }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -387,14 +396,24 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                   break;
               }
             },
-            validator: required
-                ? (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter $label';
-                    }
-                    return null;
-                  }
-                : null,
+            validator: (value) {
+              final text = value?.trim() ?? '';
+
+              if (required && text.isEmpty) {
+                return 'Please enter $label';
+              }
+
+              if (label == 'Mobile number' && text.isNotEmpty) {
+                if (text.length != 10) {
+                  return 'Mobile number must be 10 digits';
+                }
+                if (!RegExp(r'^[6-9]\d{9}$').hasMatch(text)) {
+                  return 'Enter a valid mobile number';
+                }
+              }
+
+              return null;
+            },
           ),
         ],
       ),
@@ -458,12 +477,12 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
   }
 
   Widget _dropdown(
-    String label,
-    String? value,
-    List<String> items,
-    ValueChanged<String?> onChanged, {
-    bool required = false,
-  }) {
+      String label,
+      String? value,
+      List<String> items,
+      ValueChanged<String?> onChanged, {
+        bool required = false,
+      }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -503,11 +522,11 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             onChanged: onChanged,
             validator: required
                 ? (value) {
-                    if (value == null) {
-                      return 'Please select $label';
-                    }
-                    return null;
-                  }
+              if (value == null) {
+                return 'Please select $label';
+              }
+              return null;
+            }
                 : null,
           ),
         ],
@@ -516,11 +535,11 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
   }
 
   Widget _dateField(
-    String label,
-    DateTime? date,
-    ValueChanged<DateTime> onSelected, {
-    bool required = false,
-  }) {
+      String label,
+      DateTime? date,
+      ValueChanged<DateTime> onSelected, {
+        bool required = false,
+      }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -551,8 +570,8 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                       date == null
                           ? 'dd/mm/yyyy'
                           : '${date.day.toString().padLeft(2, '0')}/'
-                                '${date.month.toString().padLeft(2, '0')}/'
-                                '${date.year}',
+                          '${date.month.toString().padLeft(2, '0')}/'
+                          '${date.year}',
                       style: TextStyle(
                         fontSize: 13,
                         color: date == null
@@ -1016,6 +1035,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
       ),
       body: Form(
         key: _formKey,
+        autovalidateMode: _autoValidate,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Column(
@@ -1043,7 +1063,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                 'Title',
                 title,
                 titles,
-                (v) => setState(() => title = v),
+                    (v) => setState(() => title = v),
               ),
 
               _field('First name', required: true),
@@ -1060,7 +1080,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                 'Gender',
                 gender,
                 genders,
-                (v) => setState(() => gender = v),
+                    (v) => setState(() => gender = v),
                 required: true,
               ),
 
@@ -1081,7 +1101,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
               _dateField(
                 'Date of joining',
                 joiningDate,
-                (v) => setState(() => joiningDate = v),
+                    (v) => setState(() => joiningDate = v),
                 required: true,
               ),
 
@@ -1102,7 +1122,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
               _dateField(
                 'Confirmation date',
                 confirmationDate,
-                (v) => setState(() => confirmationDate = v),
+                    (v) => setState(() => confirmationDate = v),
               ),
 
               _field(
@@ -1161,7 +1181,12 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
 
               _apiDropdown('Weekly off', Lookup.weeklyOff),
 
+              _apiDropdown('Shift & weekly off rule', Lookup.shiftRule),
+
+
               _apiDropdown('Time Tracking', Lookup.attendancePolicy),
+
+              _apiDropdown('Attendance penalty rule', Lookup.attendancePenaltyRule),
 
               _apiDropdown('Overtime rule', Lookup.overtimeRule),
 
@@ -1181,7 +1206,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                 'Payment type',
                 paymentType,
                 paymentTypes,
-                (v) => setState(() => paymentType = v),
+                    (v) => setState(() => paymentType = v),
                 required: true,
               ),
 

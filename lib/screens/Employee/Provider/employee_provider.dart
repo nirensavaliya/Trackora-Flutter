@@ -46,6 +46,26 @@ class EmployeeProvider extends ChangeNotifier {
   String selectedDepartmentName = 'None';
   DateTime selectedDate = DateTime.now();
   String get token => GetStorageData.readString(GetStorageData.token) ?? '';
+  static const Map<String, String> employeeFilters = {
+    'All': '',
+    'Contract': 'employmentType=CONTRACT',
+    'Draft': 'status=DRAFT',
+    'Missing docs': 'missingDocs=true',
+  };
+
+  String selectedFilter = 'All';
+  EmployeeResponse? _filteredResponse;
+  Map<String, int> filterCounts = {};
+  bool isFilterLoading = false;
+
+  String searchQuery = '';
+
+  void setSearchQuery(String value) {
+    searchQuery = value;
+    notifyListeners();
+  }
+
+
 
   Future<void> initializeEmployee() async {
     isLoading = true;
@@ -57,6 +77,128 @@ class EmployeeProvider extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
+  }
+  List<Employee> get searchedEmployees {
+    final query = searchQuery.trim().toLowerCase();
+
+    if (query.isEmpty) return visibleEmployees;
+
+    return visibleEmployees.where((employee) {
+      final values = [
+        employee.user?.name,
+        employee.employeeCode,
+        employee.user?.email,
+        employee.mobile,
+        employee.department?.name,
+        employee.designation,
+      ];
+
+      return values.any(
+            (value) => value?.toLowerCase().contains(query) ?? false,
+      );
+    }).toList();
+  }
+  // Kept separate from employeeResponse, so the Directory tab still shows everyone
+  List<Employee> get visibleEmployees =>
+      (selectedFilter == 'All' ? employeeResponse : _filteredResponse)?.data ?? [];
+
+  Future<void> selectFilter(String filter) async {
+    if (filter == selectedFilter) return;
+    selectedFilter = filter;
+    _filteredResponse = null;
+    await loadFilteredEmployees();
+  }
+
+  Future<void> loadFilteredEmployees() async {
+    final filter = selectedFilter;
+    if (filter == 'All') {
+      isFilterLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    isFilterLoading = true;
+    notifyListeners();
+
+    EmployeeResponse? result;
+    try {
+      final response = await ApiService().getRequest(
+        '${ApiConstants.employees}?${employeeFilters[filter]}',
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.statusCode == 200) {
+        result = EmployeeResponse.fromJson(response.data);
+      }
+    } catch (e) {
+      debugPrint('FILTER ERROR = $e');
+    }
+
+    // Ignore a late response if another chip was tapped meanwhile
+    if (filter != selectedFilter) return;
+
+    _filteredResponse = result;
+    isFilterLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> loadFilterCounts() async {
+    filterCounts.clear();
+
+    try {
+      final response = await ApiService().getRequest(
+        ApiConstants.employees,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode == 200) {
+        final body = response.data;
+
+        if (body is Map) {
+          final list = body['data'];
+
+          if (list is List) {
+            filterCounts['All'] = list.length;
+          } else if (body['items'] is List) {
+            filterCounts['All'] = (body['items'] as List).length;
+          }
+        } else if (body is List) {
+          filterCounts['All'] = body.length;
+        }
+      }
+    } catch (e) {
+      debugPrint('ALL COUNT ERROR: $e');
+    }
+
+    await Future.wait(
+      employeeFilters.entries
+          .where((f) => f.key != 'All')
+          .map((f) async {
+        try {
+          final response = await ApiService().getRequest(
+            '${ApiConstants.employees}?${f.value}',
+            headers: {'Authorization': 'Bearer $token'},
+          );
+
+          if (response.statusCode == 200) {
+            final body = response.data;
+
+            if (body is Map) {
+              final list = body['data'] ?? body['items'];
+
+              if (list is List) {
+                filterCounts[f.key] = list.length;
+              }
+            } else if (body is List) {
+              filterCounts[f.key] = body.length;
+            }
+          }
+        } catch (e) {
+          debugPrint('${f.key} COUNT ERROR: $e');
+        }
+      }),
+    );
+
+    notifyListeners();
   }
 
   Future<void> getEmployees() async {
@@ -86,6 +228,7 @@ class EmployeeProvider extends ChangeNotifier {
     } finally {
       notifyListeners();
     }
+    await Future.wait([loadFilteredEmployees(), loadFilterCounts()]);
   }
 
   Future<bool> createEmployee() async {

@@ -19,6 +19,7 @@ class ApiConstants {
   static const String leaveTypes = "/leave/types";
   static const String leaveRequests = "/leave/requests";
   static const String getEmployees = "/employees";
+  static const String bulkEmployees = '/bulk/employees';
   static const String assignLeave = "/leave/assign";
   static const String earning = "/earnings";
   static const String leaveBalance = "/leave/balances";
@@ -41,6 +42,7 @@ class ApiConstants {
   static const String costCenters = '$baseurl/ref/cost_center';
   static const String subDepartments = '$baseurl/ref/sub_department';
   static const String workerTypes = '$baseurl/ref/worker_type';
+  static const String employmentTypes = '/ref/employment-types';
   static const String deals = "/deals";
   static const String myProfile = "/me/basic-details";
   static const String myAddress = "/me/address";
@@ -67,6 +69,10 @@ class ApiConstants {
   static const String organizationDocument = "/me/organization-document";
   static const String organizationDocumentList =
       "/me/organization-document/list";
+  static const String orgDocuments = '/org-documents';
+  static const String orgDocumentFolders = '/org-documents/folders';
+  static String orgDocumentFolderById(String id) => '/org-documents/folders/$id';
+  static String orgDocumentById(String id) => '/org-documents/$id';
   static const String upload = "/aws/upload";
   static const String helpdeskTickets = "/helpdesk/tickets";
   static const String helpdeskAgents = "/helpdesk/agents";
@@ -130,6 +136,14 @@ class ApiConstants {
   static const String grades = '/grades';
   static const String weeklyOffPatterns = '/weekly-off-patterns';
   static const String attendancePolicies = '/attendance-policies';
+  static const String penaltyRules = '/penalty-rules'; // new
+  static const String shiftRules = '/shift-rules'; // new
+  // Shift detail endpoints
+  static String shiftEmployees(String id) => '$shifts/$id/employees';
+  static String shiftRule(String id) => '$shifts/$id/rule';
+  static String shiftVersions(String id) => '$shifts/$id/versions';
+  static const String shiftPatterns = '/shift-patterns';
+
   static const String attendancePolicyAssignments =
       '/attendance-policies/assignments';
   static const String branches = '/branches';

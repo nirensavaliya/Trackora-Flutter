@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
@@ -52,7 +53,10 @@ class _CustomFieldViewState extends State<CustomFieldView> {
         backgroundColor: Colors.white,
         title: const Text(
           'Delete field?',
-          style: TextStyle(fontFamily: FontFamily.poppinsBold, fontSize: 17),
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsBold,
+            fontSize: 17,
+          ),
         ),
         content: Text(
           '"${field.label}" will be deleted.',
@@ -76,7 +80,9 @@ class _CustomFieldViewState extends State<CustomFieldView> {
         ],
       ),
     );
+
     if (ok != true) return;
+
     final message = await provider.delete(field);
     message == null
         ? _toast('Field deleted')
@@ -94,16 +100,6 @@ class _CustomFieldViewState extends State<CustomFieldView> {
         showAction: false,
         onTap: () {},
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.appColor,
-        foregroundColor: Colors.white,
-        onPressed: provider.isLoading ? null : () => _openForm(),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Add field',
-          style: TextStyle(fontFamily: FontFamily.poppinsSemiBold, fontSize: 14),
-        ),
-      ),
       body: Stack(
         children: [
           RefreshIndicator(
@@ -111,8 +107,36 @@ class _CustomFieldViewState extends State<CustomFieldView> {
             onRefresh: provider.load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(15, 15, 15, 100),
+              padding: const EdgeInsets.fromLTRB(15, 15, 15, 30),
               children: [
+                // Add Field Button
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    height: 40,
+                    child: ElevatedButton(
+                      onPressed: provider.isLoading ? null : () => _openForm(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.appColor,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text(
+                        'Add field',
+                        style: TextStyle(
+                          fontFamily: FontFamily.poppinsSemiBold,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
                 if (provider.error != null) ...[
                   Text(
                     provider.error!,
@@ -138,10 +162,12 @@ class _CustomFieldViewState extends State<CustomFieldView> {
                       ),
                     ),
                   ),
+
                 for (final field in provider.items) _card(field),
               ],
             ),
           ),
+
           if (provider.isSaving ||
               (provider.isLoading && provider.items.isEmpty))
             const AppLoaderOverlay(),
@@ -152,65 +178,124 @@ class _CustomFieldViewState extends State<CustomFieldView> {
 
   Widget _card(CustomFieldModel f) {
     Widget info(String label, String value) => Padding(
-      padding: const EdgeInsets.only(bottom: 6, right: 6),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: FontFamily.poppinsRegular,
-              fontSize: 12,
-              color: AppColors.textGrey,
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontFamily: FontFamily.poppinsRegular,
+                fontSize: 12,
+                color: AppColors.textGrey,
+              ),
             ),
           ),
+          const SizedBox(width: 12),
           Text(
             value,
             style: const TextStyle(
               fontFamily: FontFamily.poppinsSemiBold,
               fontSize: 12,
-              color: Color(0xFF1F2A30),
+              color: Color(0xFF263238),
             ),
           ),
         ],
       ),
     );
+
     String yesNo(bool v) => v ? 'Yes' : 'No';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 8, 8, 10),
+      padding: const EdgeInsets.fromLTRB(14, 7, 10, 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.textGrey.withValues(alpha: 0.15)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppColors.textGrey.withValues(alpha: 0.13),
+        ),
       ),
       child: Column(
         children: [
+          // Header
           Row(
             children: [
               Expanded(
                 child: Text(
                   f.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: FontFamily.poppinsBold,
-                    fontSize: 15,
+                    fontFamily: FontFamily.poppinsSemiBold,
+                    fontSize: 14,
                     color: Color(0xFF1F2A30),
                   ),
                 ),
               ),
-              IconButton(
-                tooltip: 'Edit',
-                onPressed: () => _openForm(f),
-                icon: Icon(Icons.edit_outlined, color: AppColors.appColor),
+              Container(
+                height: 29,
+                margin: const EdgeInsets.only(left: 5),
+                child: OutlinedButton(
+                  onPressed: () => _openForm(f),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.appColor,
+                    side: BorderSide(
+                      color: AppColors.appColor.withValues(alpha: 0.35),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text(
+                    'Edit',
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
               ),
-              IconButton(
-                tooltip: 'Delete',
-                onPressed: () => _delete(f),
-                icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+              const SizedBox(width: 5),
+              SizedBox(
+                height: 29,
+                child: OutlinedButton(
+                  onPressed: () => _delete(f),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.danger,
+                    side: BorderSide(
+                      color: AppColors.danger.withValues(alpha: 0.3),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text(
+                    'Delete',
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsSemiBold,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
+
+          const SizedBox(height: 5),
+
+          Divider(
+            height: 1,
+            thickness: 0.7,
+            color: AppColors.textGrey.withValues(alpha: 0.13),
+          ),
+
+          const SizedBox(height: 7),
+
           info('Key', f.key),
           info('Type', f.type),
           info('Required', yesNo(f.required)),

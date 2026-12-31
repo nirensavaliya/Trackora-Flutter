@@ -31,7 +31,6 @@ import 'package:trackora/screens/company_setting/company/company_profile_view.da
 import 'package:trackora/screens/company_setting/letter-template/letter_template_view.dart';
 import 'package:trackora/screens/company_setting/payroll-setting/payroll_setting_view.dart';
 import 'package:trackora/screens/company_setting/role-permission/role_permission_view.dart';
-import 'package:trackora/screens/company_setting/shift/shift_view.dart';
 import 'package:trackora/screens/company_setting/weekly-off/weekly_off_view.dart';
 import 'package:trackora/screens/deals/deals_screen.dart';
 import 'package:trackora/screens/face-verify/providers/face_verify_provider.dart';
@@ -45,6 +44,8 @@ import '../screens/assets/provider/asset_provider.dart';
 import '../screens/auth/change_password/change_password_screen.dart';
 import '../screens/auth/change_password/providers/change_password_provider.dart';
 import '../screens/auth/forgot_password/forgot_password_screen.dart';
+import '../screens/bulk_operations/bulk_operations_screen.dart';
+import '../screens/bulk_operations/provider/bulk_operations_provider.dart';
 import '../screens/company_setting/employee-field/employee_field_view.dart';
 import '../screens/company_setting/holidays/company_holiday_view.dart';
 import '../screens/exits/exits_screen.dart';
@@ -58,6 +59,7 @@ import '../screens/auth/providers/sign_up_provider.dart';
 import '../screens/auth/signup/sign_up_screen.dart';
 import '../screens/face-verify/face_verify_screen.dart';
 import '../screens/helpdesk/helpdesk_screen.dart';
+import '../screens/shift/shift_view.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/wall/provider/wall_provider.dart';
 import '../screens/wall/wall_screen.dart';
@@ -111,6 +113,7 @@ class AppRoutes {
   static const String letterTemplate = '/letterTemplate';
   static const String employeeField = '/employeeField';
   static const String rolePermission = '/rolePermission';
+  static const String bulkOperations = '/BulkOperations';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -198,6 +201,16 @@ class AppRoutes {
             context.read<EmployeeProvider>().initializeEmployee();
             return const EmployeeView();
           },
+        );
+
+      case AppRoutes.bulkOperations:
+        return MaterialPageRoute(
+          builder: (context) => ChangeNotifierProvider(
+            create: (_) => BulkOperationsProvider(
+              employeeProvider: context.read<EmployeeProvider>(),
+            )..loadEmployees(),
+            child: const BulkOperationsScreen(),
+          ),
         );
 
       case departmentView:
