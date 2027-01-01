@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/api_service.dart';
@@ -22,6 +24,8 @@ class LeaveProvider extends ChangeNotifier {
   List<Employee> employees = [];
   String? selectedEmployeeId;
   List<LeaveBalance> balances = [];
+  List<PlatformFile> attachments = [];
+
 
   int _page = 0;
   int? _total;
@@ -38,6 +42,9 @@ class LeaveProvider extends ChangeNotifier {
   bool isLeaveDetailLoading = false;
   String? errorMessage;
 
+  String? fromHalf; // null = full day
+  String? toHalf;
+
   String get token => GetStorageData.readString(GetStorageData.token) ?? '';
 
   String get userRole =>
@@ -52,6 +59,21 @@ class LeaveProvider extends ChangeNotifier {
   bool get isAdmin => userRole == 'ADMIN';
 
   bool get isManager => isHr || isAdmin;
+
+  bool get isSingleDay =>
+      startDate != null &&
+          endDate != null &&
+          DateUtils.isSameDay(startDate, endDate);
+
+  void setFromHalf(String? value) {
+    fromHalf = (value == null || value.isEmpty) ? null : value;
+    notifyListeners();
+  }
+
+  void setToHalf(String? value) {
+    toHalf = (value == null || value.isEmpty) ? null : value;
+    notifyListeners();
+  }
 
   void seedBalances(List<LeaveBalance> cached) {
     if (balances.isEmpty && cached.isNotEmpty) balances = List.of(cached);
@@ -92,6 +114,9 @@ class LeaveProvider extends ChangeNotifier {
     startDate = null;
     endDate = null;
     reasonController.clear();
+    attachments = [];
+    fromHalf = null;
+    toHalf = null;
     notifyListeners();
   }
 
@@ -286,14 +311,24 @@ class LeaveProvider extends ChangeNotifier {
         'toDate': LeaveModel.apiDate(endDate!),
         'reason': reasonController.text.trim(),
       };
-
+      if (selectedType!.allowHalfDay) {
+        if (fromHalf != null) payload['fromHalf'] = fromHalf;
+        final end = isSingleDay ? fromHalf : toHalf;
+        if (end != null) payload['toHalf'] = end;
+      }
       // Managers applying on behalf of someone via Apply still use leaveRequests.
       if (isManager &&
           selectedEmployeeId != null &&
           selectedEmployeeId!.isNotEmpty) {
         payload['employeeId'] = selectedEmployeeId;
       }
-
+      if (attachments.isNotEmpty) {
+        final urls = <String>[];
+        for (final file in attachments) {
+          urls.add(await _uploadFile(file, headers['Authorization']!));
+        }
+        payload['attachments'] = urls;
+      }
       debugPrint('LEAVE APPLY REQUEST: $payload');
 
       final response = await ApiService().postRequest(
@@ -507,6 +542,42 @@ class LeaveProvider extends ChangeNotifier {
       isLeaveDetailLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> pickAttachments() async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
+    );
+    if (files.isEmpty) return; // user cancelled
+
+    attachments = [...attachments, ...files.where((f) => f.path != null)];
+    notifyListeners();
+  }
+
+  void removeAttachment(PlatformFile file) {
+    attachments = attachments.where((f) => f != file).toList();
+    notifyListeners();
+  }
+
+  Future<String> _uploadFile(PlatformFile file, String auth) async {
+    final response = await ApiService().postRequest(
+      ApiConstants.upload,
+      headers: {'Authorization': auth, 'accept': 'application/json'},
+      data: FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path!, filename: file.name),
+      }),
+      receiveTimeout: const Duration(seconds: 60),
+    );
+    final body = response.data;
+    debugPrint('UPLOAD BODY: $body');
+
+    if (body is Map && body['success'] == true) {
+      final data = body['data'];
+      final value = data is Map ? (data['url'] ?? data['key']) : data;
+      if (value is String && value.isNotEmpty) return value;
+    }
+    throw Exception(_messageFromBody(body, 'Could not upload ${file.name}'));
   }
 
   @override

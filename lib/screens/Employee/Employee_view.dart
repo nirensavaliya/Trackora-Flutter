@@ -436,18 +436,18 @@ class _EmployeeCard extends StatelessWidget {
         ],
       ),
     );
-void showPayrollDialog(BuildContext context, Employee employee) {
-    final provider = context.read<EmployeeProvider>();
-    provider.fillEmployeeData(employee);
+    void showPayrollDialog(BuildContext context, Employee employee) {
+      final provider = context.read<EmployeeProvider>();
+      provider.fillEmployeeData(employee);
 
-    showDialog(
-      context: context,
-      builder: (_) => ChangeNotifierProvider.value(
-        value: provider,
-        child: _PayrollDialog(employee: employee),
-      ),
-    );
-  }
+      showDialog(
+        context: context,
+        builder: (_) => ChangeNotifierProvider.value(
+          value: provider,
+          child: _PayrollDialog(employee: employee),
+        ),
+      );
+    }
 
 
     return Container(
@@ -530,9 +530,9 @@ void showPayrollDialog(BuildContext context, Employee employee) {
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }
   Future<void> _deactivateEmployee(
-    BuildContext context,
-    Employee employee,
-  ) async {
+      BuildContext context,
+      Employee employee,
+      ) async {
     final employeeId = employee.id;
 
     if (employeeId == null || employeeId.isEmpty) {
@@ -550,7 +550,7 @@ void showPayrollDialog(BuildContext context, Employee employee) {
       context: context,
       title: 'Deactivate employee?',
       message:
-          'Are you sure you want to deactivate '
+      'Are you sure you want to deactivate '
           '${employee.user?.name ?? 'this employee'}?',
       confirmLabel: 'Deactivate',
       confirmColor: Colors.red,
@@ -1050,7 +1050,7 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
 
                 _dropdownField(
                   value:
-                      departmentItems.contains(provider.selectedDepartmentName)
+                  departmentItems.contains(provider.selectedDepartmentName)
                       ? provider.selectedDepartmentName
                       : 'None',
                   items: departmentItems,
@@ -1069,7 +1069,7 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
                     }
 
                     final selectedDepartment = departments.firstWhere(
-                      (department) => department.name == value,
+                          (department) => department.name == value,
                     );
 
                     provider.setDepartment(
@@ -1118,8 +1118,8 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
                                   Expanded(
                                     child: Text(
                                       '${provider.selectedDate.day.toString().padLeft(2, '0')}/'
-                                      '${provider.selectedDate.month.toString().padLeft(2, '0')}/'
-                                      '${provider.selectedDate.year}',
+                                          '${provider.selectedDate.month.toString().padLeft(2, '0')}/'
+                                          '${provider.selectedDate.year}',
                                       style: const TextStyle(
                                         fontFamily: FontFamily.poppinsRegular,
                                         color: AppColors.textDark,
@@ -1206,7 +1206,7 @@ class _CreateEmployeeDialogState extends State<_CreateEmployeeDialog> {
                 _PayrollEditOption(
                   title: 'Overtime add',
                   subtitle:
-                      'Hours Earnings page par HR set kare. Rate × hours add thase.',
+                  'Hours Earnings page par HR set kare. Rate × hours add thase.',
                   value: provider.overtimeEnabled,
                   controller: provider.overtimeRateController,
                   fieldLabel: 'Rate per hour',

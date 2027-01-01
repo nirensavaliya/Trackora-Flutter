@@ -8,9 +8,11 @@ import 'package:trackora/screens/CRM/Contact/Provider/contact_provider.dart';
 import 'package:trackora/screens/CRM/Leads/Provider/LeadesProvider.dart';
 import 'package:trackora/screens/CRM/Task/Provider/TaskProvider.dart';
 import 'package:trackora/screens/Department/Provider/Department_provider.dart';
-import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 import 'package:trackora/screens/Report/Provider/Report_Provider.dart';
 import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
+import 'package:trackora/screens/Setting/Provider/insurance_provider.dart';
+import 'package:trackora/screens/Setting/Provider/organization_policy_provider.dart';
+import 'package:trackora/screens/Setting/Provider/past_work_provider.dart';
 import 'package:trackora/screens/attendance/Provider/attendance_provider.dart';
 import 'package:trackora/screens/company_setting/providers/company_holiday_provider.dart';
 import 'package:trackora/screens/company_setting/providers/branch_provider.dart';
@@ -20,6 +22,7 @@ import 'package:trackora/screens/company_setting/providers/leave_policy_provider
 import 'package:trackora/screens/company_setting/providers/letter_template_provider.dart';
 import 'package:trackora/screens/company_setting/providers/payroll_setting_provider.dart';
 import 'package:trackora/screens/company_setting/providers/weekly_off_provider.dart';
+import 'package:trackora/screens/loans/provider/loan_provider.dart';
 import 'package:trackora/screens/splash/providers/splash_provider.dart';
 import 'package:trackora/screens/splash/splash_screen.dart';
 import 'package:trackora/screens/wall/provider/wall_provider.dart';
@@ -27,6 +30,7 @@ import 'package:trackora/screens/who_is_away/providers/who_is_away_provider.dart
 
 import '../screens/Earnings/Provider/earnings_provider.dart';
 import '../screens/Employee/Provider/employee_lookup_provider.dart';
+import '../screens/Employee/Provider/employee_provider.dart';
 import '../screens/Setting/Provider/address_provider.dart';
 import '../screens/Setting/Provider/education_provider.dart';
 import '../screens/Setting/Provider/experience_provider.dart';
@@ -100,8 +104,12 @@ class TrackoraApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ExperienceProvider()),
         ChangeNotifierProvider(create: (_) => FamilyProvider()),
         ChangeNotifierProvider(create: (_) => RelativeProvider()),
+        ChangeNotifierProvider(create: (_) => PastWorkProvider()),
+        ChangeNotifierProvider(create: (_) => InsuranceProvider()),
+        ChangeNotifierProvider(create: (_) => OrganizationPolicyProvider()),
         ChangeNotifierProvider(create: (_) => ReferenceProvider()),
         ChangeNotifierProvider(create: (_) => MyTeamProvider()),
+        ChangeNotifierProvider(create: (_) => LoanProvider()),
         ChangeNotifierProvider(create: (_) => ExitProvider()),
         ChangeNotifierProvider(create: (_) => ExpenseProvider()),
         ChangeNotifierProvider(create: (_) => DesignationProvider()),

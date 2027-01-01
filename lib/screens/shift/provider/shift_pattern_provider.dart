@@ -1,4 +1,3 @@
-
 // lib/screens/shift/provider/shift_pattern_provider.dart
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +10,7 @@ import '../../../data/models/shift_pattern_model.dart';
 class ShiftPatternProvider extends ChangeNotifier {
   Map<String, String> get _headers => {
     'Authorization':
-    'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
+        'Bearer ${GetStorageData.readString(GetStorageData.token) ?? ''}',
   };
 
   List<ShiftPattern> _all = [];
@@ -61,22 +60,71 @@ class ShiftPatternProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Returns null on success, else the error message.
-  Future<String?> create(Map<String, dynamic> body) async {
+  ShiftPattern? byId(String id) {
+    for (final p in _all) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  String _url(String id) => '${ApiConstants.shiftPatterns}/$id';
+
+  // These return null on success, else the error message.
+  Future<String?> create(Map<String, dynamic> body) => _send(
+    () => ApiService().postRequest(
+      ApiConstants.shiftPatterns,
+      data: body,
+      headers: _headers,
+    ),
+  );
+
+  Future<String?> update(String id, Map<String, dynamic> body) => _send(
+    () => ApiService().patchRequest(_url(id), data: body, headers: _headers),
+  );
+
+  Future<String?> delete(String id) =>
+      _send(() => ApiService().deleteRequest(_url(id), headers: _headers));
+
+  Future<String?> assign(String id, List<String> ids, String from) => _send(
+    () => ApiService().postRequest(
+      '${_url(id)}/assign',
+      data: {'employeeIds': ids, 'effectiveFrom': from},
+      headers: _headers,
+    ),
+  );
+
+  Future<String?> unassign(String id, String employeeId) => _send(
+    () => ApiService().deleteRequest(
+      '${_url(id)}/assign/$employeeId',
+      headers: _headers,
+    ),
+  );
+
+  Future<String?> _send(Future<dynamic> Function() call) async {
     try {
-      _data(
-        await ApiService().postRequest(
-          ApiConstants.shiftPatterns,
-          data: body,
-          headers: _headers,
-        ),
-      );
+      _data(await call());
     } catch (e) {
       return _message(e);
     }
     await load();
     return null;
   }
+
+  Future<List<Map>> _list(String path) async {
+    try {
+      final data = _data(
+        await ApiService().getRequest(path, headers: _headers),
+      );
+      final list = data is Map ? data['items'] : data;
+      return [for (final e in list as List) e as Map];
+    } catch (e) {
+      throw _message(e);
+    }
+  }
+
+  Future<List<Map>> assigned(String id) => _list('${_url(id)}/employees');
+
+  Future<List<Map>> allEmployees() => _list(ApiConstants.employees);
 
   dynamic _data(dynamic response) {
     final int code = response.statusCode ?? 0;

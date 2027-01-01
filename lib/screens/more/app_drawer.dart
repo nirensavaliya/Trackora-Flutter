@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/app/routes.dart';
@@ -13,8 +12,6 @@ import 'package:trackora/screens/approvals/providers/approval_provider.dart';
 import 'package:trackora/screens/CRM/crm_screen.dart';
 import 'package:trackora/screens/Department/Provider/Department_provider.dart';
 import 'package:trackora/screens/Department/Department_view.dart';
-import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
-import 'package:trackora/screens/Employee/Employee_view.dart';
 import 'package:trackora/screens/home/providers/home_provider.dart';
 import 'package:trackora/screens/leave/leave_screen.dart';
 import 'package:trackora/screens/Setting/Provider/Setting_Provider.dart';
@@ -25,6 +22,8 @@ import 'package:trackora/screens/thoughts/daily_thoughts_screen.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/constants/api_service.dart';
 import '../Earnings/earnings_screen.dart';
+import '../Employee/Employee_view.dart';
+import '../Employee/Provider/employee_provider.dart';
 import '../company_setting/company_setting_view.dart';
 import '../documents/documents_Screen.dart';
 import '../exits/exits_screen.dart';

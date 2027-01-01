@@ -11,7 +11,6 @@ import 'package:trackora/screens/leave/providers/leave_provider.dart';
 import 'package:trackora/screens/leave/providers/leave_types_provider.dart';
 
 import '../../core/widgets/leave_balance_section.dart';
-import '../../core/widgets/workforce_app_bar.dart';
 import 'package:trackora/core/constants/App_Font.dart';
 
 class LeaveScreen extends StatefulWidget {
@@ -119,11 +118,11 @@ class _LeaveScreenState extends State<LeaveScreen> {
       ),
       child: Scaffold(
         backgroundColor: AppColors.scaffoldBg,
-        appBar: WorkforceAppBar(
-          title: 'Leave',
-          showAction: false,
-          onTap: () => null,
-        ),
+        // appBar: WorkforceAppBar(
+        //   title: 'Leave',
+        //   showAction: false,
+        //   onTap: () {},
+        // ),
         body: Stack(
           children: [
             Positioned.fill(
@@ -987,6 +986,7 @@ class _ApplyLeaveDialog extends StatelessWidget {
     return LeaveModel.formatDate(date);
   }
 
+
   Future<void> _pickDate({
     required BuildContext context,
     required DateTime? current,
@@ -1164,6 +1164,31 @@ class _ApplyLeaveDialog extends StatelessWidget {
                 ),
               ],
             ),
+            if (!isAssign &&
+                (leave.selectedType?.allowHalfDay ?? false) &&
+                leave.startDate != null &&
+                leave.endDate != null) ...[
+              const SizedBox(height: 14),
+              _halfField(
+                leave.isSingleDay ? 'Duration' : 'Start day',
+                leave.fromHalf,
+                {
+                  '': 'Full day',
+                  if (leave.isSingleDay) 'first_half': 'First half',
+                  'second_half': 'Second half',
+                },
+                leave.setFromHalf,
+              ),
+              if (!leave.isSingleDay) ...[
+                const SizedBox(height: 14),
+                _halfField(
+                  'End day',
+                  leave.toHalf,
+                  {'': 'Full day', 'first_half': 'First half'},
+                  leave.setToHalf,
+                ),
+              ],
+            ],
             const SizedBox(height: 14),
             const AppDialogLabel('Reason'),
             const SizedBox(height: 6),
@@ -1172,6 +1197,26 @@ class _ApplyLeaveDialog extends StatelessWidget {
               maxLines: 3,
               decoration: appDialogFieldDecoration(hint: 'Write your reason'),
             ),
+            if (!isAssign) ...[
+              const SizedBox(height: 14),
+              const AppDialogLabel('Attachments'),
+              const SizedBox(height: 6),
+              OutlinedButton.icon(
+                onPressed: busy ? null : leave.pickAttachments,
+                icon: const Icon(Icons.attach_file, size: 18),
+                label: const Text('Add file'),
+              ),
+              for (final file in leave.attachments)
+                Row(
+                  children: [
+                    Expanded(child: Text(file.name, overflow: TextOverflow.ellipsis)),
+                    IconButton(
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: busy ? null : () => leave.removeAttachment(file),
+                    ),
+                  ],
+                ),
+            ],
             const SizedBox(height: 18),
             AppDialogActions(
               primaryLabel: isAssign ? 'Assign' : 'Apply',
@@ -1202,6 +1247,25 @@ class _ApplyLeaveDialog extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+  Widget _halfField(String label, String? value,
+      Map<String, String> options, ValueChanged<String?> onChanged) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppDialogLabel(label),
+        const SizedBox(height: 6),
+        DropdownButtonFormField<String>(
+          key: ValueKey('$label-$value-${options.length}'),
+          initialValue: value ?? '',
+          decoration: appDialogFieldDecoration(),
+          items: options.entries
+              .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+              .toList(),
+          onChanged: onChanged,
+        ),
+      ],
     );
   }
 }

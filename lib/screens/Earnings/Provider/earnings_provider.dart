@@ -5,7 +5,8 @@ import 'package:trackora/core/constants/api_service.dart';
 import 'package:trackora/core/storage/local_storage.dart';
 import 'package:trackora/data/models/earnings_model.dart';
 import 'package:trackora/data/models/employee_model.dart';
-import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
+
+import '../../Employee/Provider/employee_provider.dart';
 
 class EarningsProvider extends ChangeNotifier {
   final ApiService _apiService = ApiService();

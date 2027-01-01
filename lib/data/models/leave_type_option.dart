@@ -39,6 +39,7 @@ class LeaveTypeOption {
     required this.isPaid,
     required this.annualQuota,
     required this.isActive,
+    this.allowHalfDay = false,
     this.tenantId,
     this.createdAt,
     this.updatedAt,
@@ -50,6 +51,7 @@ class LeaveTypeOption {
   final bool isPaid;
   final int annualQuota;
   final bool isActive;
+  final bool allowHalfDay;
   final String? tenantId;
   final String? createdAt;
   final String? updatedAt;
@@ -62,6 +64,7 @@ class LeaveTypeOption {
       isPaid: json['isPaid'] == true,
       annualQuota: int.tryParse('${json['annualQuota']}') ?? 0,
       isActive: json['isActive'] != false,
+      allowHalfDay: json['allowHalfDay'] == true,
       tenantId: json['tenantId']?.toString(),
       createdAt: json['createdAt']?.toString(),
       updatedAt: json['updatedAt']?.toString(),
@@ -76,6 +79,7 @@ class LeaveTypeOption {
       'isPaid': isPaid,
       'annualQuota': annualQuota,
       'isActive': isActive,
+      'allowHalfDay': allowHalfDay,
       'tenantId': tenantId,
       'createdAt': createdAt,
       'updatedAt': updatedAt,

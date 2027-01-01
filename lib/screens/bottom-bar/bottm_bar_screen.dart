@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:trackora/core/constants/app_colors.dart';
-import 'package:trackora/screens/Report/Report_View.dart';
 import 'package:trackora/screens/attendance/attendance_screen.dart';
 import '../../app/routes.dart';
 import '../home/home_screen.dart';
+import '../leave/leave_screen.dart';
+import '../me/me_screen.dart';
 import '../more/app_drawer.dart';
 import '../approvals/providers/approval_provider.dart';
 import '../notifications/providers/notification_provider.dart';
@@ -69,27 +70,38 @@ class _BottomBarScreenState extends State<BottomBarScreen>
     super.dispose();
   }
 
-  final pages = [
-    const HomeScreen(),
-    const AttendanceScreen(),
-    const ReportView(),
-    const TasksScreen(),
+  final List<Widget> pages = [
+    const HomeScreen(),       // 0
+    const AttendanceScreen(), // 1
+    const LeaveScreen(),       // 2
+    const TasksScreen(),      // 3
+    const MeScreen(),         // 4
   ];
 
+  // void _onTabTap(int i) {
+  //   if (i == 3) {
+  //     BottomBarScreen.openDrawer();
+  //     return;
+  //   }
+  //   setState(() => index = i);
+  // }
   void _onTabTap(int i) {
-    if (i == 3) {
-      BottomBarScreen.openDrawer();
-      return;
-    }
-    setState(() => index = i);
+    setState(() {
+      index = i;
+    });
   }
+
 
   String get _headerTitle {
     switch (index) {
       case 1:
         return 'Attendance';
       case 2:
-        return 'Report';
+        return 'Leave';
+      case 3:
+        return 'Inbox';
+      case 4:
+        return 'Me';
       default:
         return 'Home';
     }
@@ -147,11 +159,32 @@ class _BottomBarScreenState extends State<BottomBarScreen>
                   onTap: () => _onTabTap(1),
                 ),
                 _DockItem(
-                  label: 'Report',
-                  icon: Icons.assignment_outlined,
-                  activeIcon: Icons.assignment_rounded,
+                  label: 'Leave',
+                  icon: Icons.event_note_outlined,
+                  activeIcon: Icons.event_available_rounded,
                   selected: index == 2,
                   onTap: () => _onTabTap(2),
+                ),
+                // _DockItem(
+                //   label: 'Report',
+                //   icon: Icons.assessment_outlined,
+                //   activeIcon: Icons.assessment_rounded,
+                //   selected: index == 3,
+                //   onTap: () => _onTabTap(3),
+                // ),
+                _DockItem(
+                  label: 'Inbox',
+                  icon: Icons.inbox_outlined,
+                  activeIcon: Icons.inbox_rounded,
+                  selected: index == 3,
+                  onTap: () => _onTabTap(3),
+                ),
+                _DockItem(
+                  label: 'Me',
+                  icon: Icons.person_outline_rounded,
+                  activeIcon: Icons.person_rounded,
+                  selected: index == 4,
+                  onTap: () => _onTabTap(4),
                 ),
                 // _DockItem(
                 //   label: 'More',
@@ -232,18 +265,6 @@ class _DockItem extends StatelessWidget {
 }
 
 class _HomeStyle {
-  static BoxDecoration card({double radius = 16}) => BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: AppColors.border),
-    boxShadow: [
-      BoxShadow(
-        color: const Color(0xFF1B6B63).withValues(alpha: 0.05),
-        blurRadius: 14,
-        offset: const Offset(0, 4),
-      ),
-    ],
-  );
 
   static TextStyle text(
     double size, {

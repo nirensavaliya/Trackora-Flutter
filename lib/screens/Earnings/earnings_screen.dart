@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/app_loader.dart';
 import '../../core/widgets/workforce_app_bar.dart';
-import '../../screens/Employee/Provider/employee_provider.dart';
+import '../Employee/Provider/employee_provider.dart';
 import '../../data/models/earnings_model.dart';
 import 'Provider/earnings_provider.dart';
 

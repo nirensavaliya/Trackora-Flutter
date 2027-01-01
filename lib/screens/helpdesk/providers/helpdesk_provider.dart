@@ -154,9 +154,7 @@ class HelpdeskProvider extends ChangeNotifier {
     String status = 'All',
     String? query,
     bool overdueOnly = false,
-    String? priority,
-    String? assignee,
-    int page = 1,
+    int page = 1, // this endpoint returns a plain list
   }) async {
     queueLoading = true;
     queueError = null;
@@ -167,24 +165,63 @@ class HelpdeskProvider extends ChangeNotifier {
       final mine = await _fetch(scope: 'mine', pageSize: 1);
       myEmployeeId = mine.items.isEmpty ? null : mine.items.first.employeeId;
 
-      final result = await _fetch(
-        scope: 'all',
-        status: status,
-        query: query,
-        overdueOnly: overdueOnly,
-        priority: priority,
-        assignee: assignee,
-        page: page,
+      final res = await _api.getRequest(
+        ApiConstants.helpdeskCenterTickets,
+        queryParams: {'scope': 'all'},
+        headers: _authHeader,
       );
 
-      queueTickets = result.items;
-      queueTotal = result.total;
+      final body = _unwrap(res, 'Failed to load tickets');
+      final data = body is Map ? body['data'] : null;
+      if (data is! List) throw Exception('Unexpected ticket response');
+
+      // Filter in the app, using the search, status and overdue controls
+      final wanted = _statusParam(status);
+      final q = query?.trim().toLowerCase() ?? '';
+
+      queueTickets = data
+          .whereType<Map>()
+          .map((e) => _fromCenter(Map<String, dynamic>.from(e)))
+          .where((t) =>
+      (wanted == null || t.status == wanted) &&
+          (!overdueOnly || t.overdue) &&
+          (q.isEmpty ||
+              '${t.code} ${t.subject} ${t.requesterName}'
+                  .toLowerCase()
+                  .contains(q)))
+          .toList();
+      queueTotal = queueTickets.length;
     } catch (e) {
       queueError = e.toString().replaceFirst('Exception: ', '');
     } finally {
       queueLoading = false;
       notifyListeners();
     }
+  }
+
+  // Map the helpdesk-center fields to the existing ticket model
+  HelpdeskTicketModel _fromCenter(Map<String, dynamic> json) =>
+      HelpdeskTicketModel.fromJson({
+        ...json,
+        'employeeId': json['requesterId'],
+        'employee': {
+          'id': json['requesterId'],
+          'user': {'name': json['requester']},
+        },
+        'category': {'id': json['categoryId'], 'name': json['category']},
+        'overdue': json['slaState'] == 'BREACHED',
+      });
+
+  // The list has no description, so load it when a ticket is opened
+  Future<HelpdeskTicketModel> loadTicketDetail(HelpdeskTicketModel t) async {
+    final data = await loadTicketState(t.id);
+    return HelpdeskTicketModel.fromJson({
+      'code': t.code,
+      'employee': {'user': {'name': t.requesterName}},
+      'category': {'id': t.categoryId, 'name': t.categoryName},
+      'overdue': t.overdue,
+      ...data,
+    });
   }
 
   Future<void> createTicket({
@@ -208,7 +245,45 @@ class HelpdeskProvider extends ChangeNotifier {
 
     _unwrap(res, 'Failed to create ticket');
   }
+  Future<List<MapEntry<String, String>>> loadEmployees() async {
+    final res = await _api.getRequest(
+      ApiConstants.getEmployees,
+      headers: _authHeader,
+    );
+    final body = _unwrap(res, 'Failed to load employees');
+    final raw = body['data'];
+    final list = raw is List ? raw : (raw?['items'] as List?) ?? const [];
 
+    return list.whereType<Map>().map((e) {
+      final name = e['name'] ??
+          e['user']?['name'] ??
+          '${e['firstName'] ?? ''} ${e['lastName'] ?? ''}'.trim();
+      return MapEntry(e['id'].toString(), name.toString());
+    }).toList();
+  }
+
+  Future<void> createTicketForEmployee({
+    required String requesterId,
+    required String categoryId,
+    required String priority,
+    required String subject,
+    String description = '',
+    List<Map<String, String>> attachments = const [],
+  }) async {
+    final res = await _api.postRequest(
+      ApiConstants.helpdeskCenterTickets,
+      data: {
+        'requesterId': requesterId,
+        'categoryId': categoryId,
+        'priority': priority,
+        'subject': subject,
+        'body': description,
+        if (attachments.isNotEmpty) 'attachments': attachments,
+      },
+      headers: _authHeader,
+    );
+    _unwrap(res, 'Failed to add ticket');
+  }
   // ---------------------------------------------------------
   // AGENTS
   // ---------------------------------------------------------

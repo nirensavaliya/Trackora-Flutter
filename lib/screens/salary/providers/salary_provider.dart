@@ -11,6 +11,7 @@ import 'package:trackora/data/models/salary_timeline_model.dart';
 import '../../../data/models/loan_model.dart';
 import '../../../data/models/manage_tax_model.dart';
 import '../../../data/models/previous_employment_model.dart';
+import '../../../data/models/salary_template_model.dart';
 
 class SalaryProvider extends ChangeNotifier {
   bool isLoading = false;
@@ -36,6 +37,15 @@ class SalaryProvider extends ChangeNotifier {
   bool isChangingRegime = false;
   String? declarationError;
 
+  // fields
+  List<SalaryTemplate> templates = [];
+  bool isTemplatesLoading = false;
+  String? templatesError;
+
+  bool isDownloadingForm16 = false;
+  String form16Year = _previousFinancialYear();
+
+
   List<DeclarationEntry> reviewItems = [];
   String reviewStatus = 'DECLARED';
   int reviewTotal = 0;
@@ -56,6 +66,16 @@ class SalaryProvider extends ChangeNotifier {
     final now = DateTime.now();
     final start = now.month >= 4 ? now.year : now.year - 1;
     return '$start-${((start + 1) % 100).toString().padLeft(2, '0')}';
+  }
+// Form 16 is for a completed year, so default to the previous FY
+  static String _previousFinancialYear() {
+    final start = int.parse(currentFinancialYear().substring(0, 4)) - 1;
+    return '$start-${((start + 1) % 100).toString().padLeft(2, '0')}';
+  }
+
+  void changeForm16Year(String year) {
+    form16Year = year;
+    notifyListeners();
   }
 
   String declarationYear = currentFinancialYear();
@@ -128,6 +148,8 @@ class SalaryProvider extends ChangeNotifier {
       _loadComputation(headers),
       _loadDeclarations(headers),
       _loadLoans(headers),
+      if (isManager) _loadTemplates(headers),
+
     ]);
 
     if (payment == null &&
@@ -143,7 +165,79 @@ class SalaryProvider extends ChangeNotifier {
     isLoading = false;
     notifyListeners();
   }
+  // new method
+  Future<void> _loadTemplates(Map<String, String> headers) async {
+    isTemplatesLoading = true;
+    templatesError = null;
+    notifyListeners();
+    try {
+      final response = await ApiService().getRequest(
+        ApiConstants.payrollTemplates,
+        queryParams: {'page': 1, 'pageSize': 20},
+        headers: headers,
+      );
+      if (response.statusCode != 200 || !_ok(response.data)) {
+        throw Exception(
+          _message(response.data, 'Unable to load salary structures'),
+        );
+      }
+      final items = response.data['data']['items'] as List? ?? [];
+      templates = [
+        for (final item in items)
+          if (item is Map)
+            SalaryTemplate.fromJson(Map<String, dynamic>.from(item)),
+      ];
+    } catch (e) {
+      templates = [];
+      templatesError = e.toString().replaceFirst('Exception: ', '');
+    }
+    isTemplatesLoading = false;
+    notifyListeners();
+  }
+  Future<({Uint8List? bytes, String? error})> downloadForm16() async {
+    final headers = _headers;
+    if (headers == null) return (bytes: null, error: 'Please login again');
+    if (isDownloadingForm16) {
+      return (bytes: null, error: 'Form 16 is already downloading');
+    }
 
+    isDownloadingForm16 = true;
+    notifyListeners();
+    try {
+      final response = await ApiService().getRequest(
+        ApiConstants.form16,
+        queryParams: {'financialYear': form16Year},
+        headers: {...headers, 'accept': 'application/pdf, application/json'},
+        responseType: ResponseType.bytes,
+        receiveTimeout: const Duration(seconds: 60),
+        validateStatus: (_) => true, // lets us read the server's 400 message
+      );
+      final bytes = _asBytes(response.data);
+      debugPrint('FORM16 STATUS: ${response.statusCode}');
+      debugPrint('FORM16 TYPE: ${response.headers.value('content-type')}');
+
+      if (response.statusCode != 200) {
+        return (
+        bytes: null,
+        error: _messageFromBytes(bytes) ?? 'Unable to download Form 16',
+        );
+      }
+      if (_isPdf(bytes)) {
+        return (bytes: Uint8List.fromList(bytes), error: null);
+      }
+      final embedded = _pdfFromJson(_decodeJson(bytes));
+      if (embedded != null) return (bytes: embedded, error: null);
+
+      debugPrint('FORM16 BODY: ${utf8.decode(bytes, allowMalformed: true)}');
+      return (bytes: null, error: 'Form 16 PDF was not returned');
+    } catch (e) {
+      debugPrint('FORM16 ERROR: $e');
+      return (bytes: null, error: e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      isDownloadingForm16 = false;
+      notifyListeners();
+    }
+  }
   void setTaxRegime(String regime) {
     final next = normalizeTaxRegime(regime);
     if (next == taxRegime) return;

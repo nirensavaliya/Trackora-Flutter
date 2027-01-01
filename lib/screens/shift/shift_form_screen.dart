@@ -131,49 +131,77 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
                       ],
                     ),
 
-                    _section(
-                      title: 'Shift timing',
-                      subtitle: 'Configure working hours and break timings',
-                      icon: Icons.schedule_rounded,
-                      children: [
-                        _check(
-                          'Different time for different days',
-                          p.perDay,
-                          p.setPerDay,
-                        ),
-                        _check(
-                          'Is break flexible?',
-                          p.breakFlexible,
-                          (v) => p.update(() => p.breakFlexible = v),
-                        ),
-
-                        _check(
-                          'Is break paid?',
-                          p.breakPaid,
-                          (v) => p.update(() => p.breakPaid = v),
-                        ),
-
-                        const SizedBox(height: 8),
-
-                        if (p.perDay)
-                          ...p.days.entries.map(
-                            (e) => _timing(kWeekDays[e.key]!, e.value),
-                          )
-                        else
-                          _timing('All days', p.allDays),
-                      ],
-                    ),
+                    if (p.shiftType == 'AUTO')
+                      _section(
+                        title: 'Slots',
+                        subtitle: 'Add the timing slots for this shift',
+                        icon: Icons.schedule_rounded,
+                        children: [
+                          for (var i = 0; i < p.slots.length; i++)
+                            _slot(i, p.slots[i]),
+                          const SizedBox(height: 10),
+                          OutlinedButton.icon(
+                            onPressed: () =>
+                                p.update(() => p.slots.add(AutoSlot())),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: const Text('Add new'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.appColor,
+                            ),
+                          ),
+                          _check(
+                            'Is break paid?',
+                            p.breakPaid,
+                                (v) => p.update(() => p.breakPaid = v),
+                          ),
+                        ],
+                      )
+                    else
+                      _section(
+                        title: 'Shift timing',
+                        subtitle: 'Configure working hours and break timings',
+                        icon: Icons.schedule_rounded,
+                        children: [
+                          _check(
+                            'Different time for different days',
+                            p.perDay,
+                            p.setPerDay,
+                          ),
+                          _check(
+                            'Is break flexible?',
+                            p.breakFlexible,
+                                (v) => p.update(() => p.breakFlexible = v),
+                          ),
+                          if (p.shiftType != 'FLEXI')
+                            _check(
+                              'Is break paid?',
+                              p.breakPaid,
+                                  (v) => p.update(() => p.breakPaid = v),
+                            ),
+                          const SizedBox(height: 8),
+                          if (p.perDay)
+                            ...p.days.entries.map(
+                                  (e) => _timing(kWeekDays[e.key]!, e.value),
+                            )
+                          else
+                            _timing('All days', p.allDays),
+                        ],
+                      ),
 
                     _section(
                       title: 'Applicable to',
-                      subtitle: 'Configure attendance and grace settings',
+                      subtitle: 'Configure attendance settings',
                       icon: Icons.fact_check_outlined,
                       children: [
-                        _pair(
-                          _number('Grace in (min)', p.graceInController, 600),
-                          _number('Grace out (min)', p.graceOutController, 600),
-                        ),
-
+                        if (p.shiftType != 'FLEXI')
+                          _pair(
+                            _number('Grace in (min)', p.graceInController, 600),
+                            _number(
+                              'Grace out (min)',
+                              p.graceOutController,
+                              600,
+                            ),
+                          ),
                         _pair(
                           _number(
                             'Half day (min hrs)',
@@ -188,31 +216,28 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
                             decimal: true,
                           ),
                         ),
-
                         _number(
                           'Out punch window (max hrs)',
                           p.outPunchController,
                           24,
                           decimal: true,
                         ),
-
                         const SizedBox(height: 8),
-
-                        _check(
-                          'Is daily grace minutes based?',
-                          p.dailyGraceBank,
-                          (v) => p.update(() => p.dailyGraceBank = v),
-                        ),
+                        if (p.shiftType != 'FLEXI')
+                          _check(
+                            'Is daily grace minutes based?',
+                            p.dailyGraceBank,
+                                (v) => p.update(() => p.dailyGraceBank = v),
+                          ),
                         _check(
                           'Default shift',
                           p.isDefault,
-                          (v) => p.update(() => p.isDefault = v),
+                              (v) => p.update(() => p.isDefault = v),
                         ),
-
                         _check(
                           'Active',
                           p.isActive,
-                          (v) => p.update(() => p.isActive = v),
+                              (v) => p.update(() => p.isActive = v),
                         ),
                       ],
                     ),
@@ -348,7 +373,70 @@ class _ShiftFormScreenState extends State<ShiftFormScreen> {
       },
     );
   }
-
+  Widget _slot(int index, AutoSlot s) {
+    return Container(
+      key: ObjectKey(s),
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9FA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE8ECEF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Slot ${index + 1}',
+                  style: const TextStyle(
+                    fontFamily: FontFamily.poppinsSemiBold,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Remove slot',
+                onPressed: () => p.update(() => p.slots.remove(s)),
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.danger,
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+          TextFormField(
+            initialValue: s.name,
+            style: const TextStyle(fontSize: 13),
+            decoration: _decoration('Shift name'),
+            onChanged: (v) => s.name = v,
+            validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null,
+          ),
+          _pair(
+            _time('Clock in from', s.clockInFrom, (v) => s.clockInFrom = v),
+            _time('Clock in to', s.clockInTo, (v) => s.clockInTo = v),
+          ),
+          _pair(
+            _time('Shift from', s.start, (v) => s.start = v),
+            _time('Shift to', s.end, (v) => s.end = v),
+          ),
+          _pair(
+            _time('Break from', s.breakFrom, (v) => s.breakFrom = v),
+            _time('Break to', s.breakTo, (v) => s.breakTo = v),
+          ),
+          const SizedBox(height: 10),
+          _durationInfo(
+            'Work hours',
+            _hm(s.effective(p.breakPaid)),
+            highlight: true,
+          ),
+        ],
+      ),
+    );
+  }
   // ─────────────────────────────────────
   // Section container
   // ─────────────────────────────────────

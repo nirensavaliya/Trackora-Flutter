@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:path/path.dart';
-import 'package:path/path.dart' as Get;
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:trackora/core/constants/app_colors.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/routes.dart';
+import '../../core/storage/local_storage.dart';
 import '../../core/widgets/workforce_app_bar.dart';
 import '../Setting/SettingView.dart';
 import 'package:trackora/core/constants/App_Font.dart';
@@ -49,14 +50,6 @@ class CompanySettingView extends StatelessWidget {
       ),
     ]),
     _SettingSection('Attendance & Leave', [
-      _SettingItem(
-        icon: Icons.schedule_rounded,
-        title: 'Shifts',
-        subtitle: 'Manage shift names and timings',
-        onTap: (context) {
-          Navigator.pushNamed(context, AppRoutes.shift);
-        },
-      ),
       _SettingItem(
         icon: Icons.weekend_outlined,
         title: 'Weekly Offs',
@@ -137,9 +130,78 @@ class CompanySettingView extends StatelessWidget {
         subtitle: 'Set up approval levels',
         onTap: (context) {},
       ),
+      _SettingItem(
+        icon: Icons.lock_reset_rounded,
+        title: 'Change Password',
+        subtitle: 'Update your account password',
+        onTap: (context) {
+          Navigator.pushNamed(context, AppRoutes.changePassword);
+        },
+      ),
+      _SettingItem(
+        icon: Icons.password_rounded,
+        title: 'Reset Password',
+        subtitle: 'Set a new password for your account',
+        onTap: (context) {
+          final token = GetStorageData.readString(GetStorageData.token);
+
+          if (token == null || token.toString().isEmpty) {
+            Fluttertoast.showToast(msg: 'Please log in again');
+            return;
+          }
+
+          Navigator.pushNamed(
+            context,
+            AppRoutes.resetPassword,
+            arguments: token.toString(),
+          );
+        },
+      ),
+      _SettingItem(
+        icon: Icons.privacy_tip_outlined,
+        title: 'Privacy Policy',
+        subtitle: 'Read how we collect and use your data',
+        onTap: (context) {
+          _openLink('https://trackora.gelaiinfotech.com/privacy-policy');
+        },
+      ),
+      _SettingItem(
+        icon: Icons.description_outlined,
+        title: 'Terms & Conditions',
+        subtitle: 'Read the terms for using Trackora',
+        onTap: (context) {
+          _openLink('https://trackora.gelaiinfotech.com/terms');
+        },
+      ),
     ]),
   ];
+  static Future<void> _openLink(String url) async {
+    try {
+      final uri = Uri.parse(url);
 
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!opened) {
+        Fluttertoast.showToast(
+          msg: 'Unable to open link',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: AppColors.danger,
+          textColor: Colors.white,
+        );
+      }
+    } catch (e) {
+      Fluttertoast.showToast(
+        msg: 'Something went wrong while opening the link',
+        toastLength: Toast.LENGTH_SHORT,
+        backgroundColor: AppColors.danger,
+        textColor: Colors.white,
+      );
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(

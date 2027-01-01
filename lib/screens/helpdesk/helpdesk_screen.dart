@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:trackora/screens/helpdesk/widgets/add_ticket_dialog.dart';
 import 'package:trackora/screens/helpdesk/widgets/ticket_comments.dart';
 import 'package:trackora/screens/helpdesk/widgets/ticket_respond.dart';
 
@@ -73,14 +74,14 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     final role = _userRole;
 
     if (role == 'user') {
-      return ['My tickets'];
+      return ['My requests'];
     }
 
     if (role == 'hr') {
-      return ['My tickets', 'Queue'];
+      return ['My requests', 'All Tickets'];
     }
 
-    return ['My tickets', 'Queue', 'Categories'];
+    return ['My requests', 'All Tickets'];
   }
 
   int get _tabIndex => selectedTab == 1 ? 1 : 0;
@@ -96,7 +97,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
 
   TextEditingController get searchController => _searchByTab[_tabIndex];
 
-  final tabs = ['My tickets', 'Queue', 'Categories'];
+  final tabs = ['My requests', 'All Tickets', 'Categories'];
 
   @override
   void initState() {
@@ -128,11 +129,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     final query = _searchByTab[tab].text.trim();
 
     if (isQueue) {
-      p.loadQueueTickets(
-        status: _statusByTab[tab],
-        query: query,
-        overdueOnly: _overdueByTab[tab],
-      );
+      p.loadQueueTickets(status: _statusByTab[tab], query: query);
     } else {
       p.loadMyTickets(status: _statusByTab[tab], query: query);
     }
@@ -144,8 +141,20 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
       backgroundColor: AppColors.scaffoldBg,
       appBar: WorkforceAppBar(
         title: 'Helpdesk',
-        actionLabel: 'New ticket',
-        onTap: _showNewTicketDialog,
+        actionLabel: selectedTab == 1
+            ? 'Add ticket'
+            : selectedTab == 2
+            ? 'Add category'
+            : 'Raise request',
+        onTap: () {
+          if (selectedTab == 1) {
+            _showAddTicketDialog();
+          } else if (selectedTab == 2) {
+            _showCategoryDialog();
+          } else {
+            _showRaiseRequestDialog();
+          }
+        },
         showAction: true,
         decorated: true,
       ),
@@ -257,6 +266,21 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     }
   }
 
+  Future<void> _showAddTicketDialog() async {
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AddTicketDialog(),
+    );
+    if (saved != true || !mounted) return;
+
+    _loadTickets(queue: true);
+    _loadTickets(queue: false);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Ticket added successfully')));
+  }
+
   // TICKET CONTENT
   Widget _ticketsContent({required bool isQueue}) {
     final helpdesk = context.watch<HelpdeskProvider>();
@@ -283,18 +307,13 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _searchField(),
-                    const SizedBox(height: 5),
-                    if (isQueue)
-                      Row(
-                        children: [
-                          Expanded(child: _statusDropdown()),
-                          const SizedBox(width: 8),
-                          Flexible(child: _overdueOnlyFilter()),
-                        ],
-                      )
-                    else
-                      _statusDropdown(),
+                    Row(
+                      children: [
+                        Expanded(flex: 4,child: _searchField()),
+                        const SizedBox(width: 5),
+                        Expanded(flex: 3,child: _statusDropdown()),
+                      ],
+                    ),
                   ],
                 );
               }
@@ -304,15 +323,13 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 runSpacing: 10,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  SizedBox(
-                    width: constraints.maxWidth * .30,
-                    child: _searchField(),
+                  Row(
+                    children: [
+                      Expanded(flex: 2,child: _searchField()),
+                      const SizedBox(width: 5),
+                      Expanded(flex: 1,child: _statusDropdown()),
+                    ],
                   ),
-                  SizedBox(
-                    width: constraints.maxWidth * .25,
-                    child: _statusDropdown(),
-                  ),
-                  if (isQueue) _overdueOnlyFilter(),
                 ],
               );
             },
@@ -643,6 +660,12 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     bool canEdit = isQueue && role.isNotEmpty && role != 'user';
     String? note;
 
+    try {
+      ticket = await provider.loadTicketDetail(ticket);
+    } catch (e) {
+      debugPrint('TICKET DETAIL ERROR: $e');
+    }
+
     if (canEdit) {
       try {
         if (await provider.isOwnTicket(ticket)) {
@@ -749,6 +772,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
                 const SizedBox(height: 12),
                 _dialogInfoRow('Due date', Text(ticket.dueLabel)),
                 const SizedBox(height: 12),
+
                 if (canEdit) ...[
                   dropdown('Status', status, {
                     for (final s in {
@@ -943,31 +967,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
     );
   }
 
-  Widget _overdueOnlyFilter() {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-
-      children: [
-        Checkbox(
-          value: overdueOnly,
-          onChanged: (value) {
-            setState(() => overdueOnly = value ?? false);
-            _loadTickets();
-          },
-          activeColor: const Color(0xFF16A36A),
-        ),
-        const Text(
-          'Overdue Only',
-          style: TextStyle(
-            fontFamily: FontFamily.poppinsMedium,
-            fontSize: 13,
-            color: Color(0xFF344054),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _searchField() {
     return SizedBox(
       height: 44,
@@ -988,11 +987,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         ),
         decoration: _inputDecoration(
           'Search subject or name',
-          prefix: const Icon(
-            Icons.search_rounded,
-            size: 20,
-            color: AppColors.textGrey,
-          ),
         ),
       ),
     );
@@ -1050,16 +1044,6 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: _primaryButton(
-                'Add category',
-                Icons.add_rounded,
-                () => _showCategoryDialog(),
-              ),
-            ),
-            const SizedBox(height: 12),
-
             if (helpdesk.categoriesLoading && categories.isEmpty)
               const SizedBox(height: 30)
             else if (helpdesk.categoriesError != null && categories.isEmpty)
@@ -1601,7 +1585,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
   }
 
   // NEW TICKET DIALOG - COMMON DIALOG LAYOUT
-  void _showNewTicketDialog() {
+  void _showRaiseRequestDialog() {
     final subjectController = TextEditingController();
     final detailsController = TextEditingController();
 
@@ -1625,7 +1609,7 @@ class _HelpdeskScreenState extends State<HelpdeskScreen> {
 
             return _commonDialog(
               dialogContext: dialogContext,
-              title: 'New ticket',
+              title: 'Raise request',
               icon: Icons.confirmation_number_outlined,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -23,6 +23,7 @@ class Shift {
   final String shiftType; // "FIXED" | "FLEXI" | "AUTO"
   final String? totalHoursMethod;
   final Map<String, DayTiming> dayTimings;
+  final List<Map> slots; // Auto shift only
 
   const Shift({
     required this.id,
@@ -50,6 +51,7 @@ class Shift {
     this.dayTimings = const {},
     this.shiftType = 'FIXED',
     this.assignedCount = 0,
+    this.slots = const [],
   });
 
   factory Shift.fromJson(Map<String, dynamic> json) {
@@ -96,6 +98,9 @@ class Shift {
       isActive: json['isActive'] != false,
       shiftType: json['shiftType']?.toString() ?? 'FIXED',
       assignedCount: toInt(count?['assignments']),
+      slots: json['slots'] is List
+          ? (json['slots'] as List).whereType<Map>().toList()
+          : const [],
     );
   }
 }

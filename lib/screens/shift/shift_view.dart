@@ -7,12 +7,14 @@ import 'package:trackora/screens/shift/provider/shift_pattern_provider.dart';
 import 'package:trackora/screens/shift/provider/shift_provider.dart';
 import 'package:trackora/screens/shift/shift_detail_view.dart';
 import 'package:trackora/screens/shift/shift_form_screen.dart';
+import 'package:trackora/screens/shift/shift_pattern_detail_screen.dart';
 import 'package:trackora/screens/shift/shift_pattern_form.dart';
 
 import '../../../core/widgets/workforce_app_bar.dart';
 import '../../../data/models/shift_model.dart';
 import 'package:trackora/core/constants/App_Font.dart';
 
+import '../../core/widgets/common_textfild.dart';
 import '../../data/models/shift_pattern_model.dart';
 
 class ShiftView extends StatefulWidget {
@@ -30,13 +32,19 @@ class _ShiftViewState extends State<ShiftView>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this)
-      ..addListener(() {
+
+    _tabController = TabController(length: 2, vsync: this);
+
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging && mounted) {
         FocusManager.instance.primaryFocus?.unfocus();
-        setState(() {}); // hides the button on Shift Pattern tab
-      });
+        setState(() {});
+      }
+    });
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
       final provider = context.read<ShiftProvider>();
       provider.search('');
       provider.setFilter(ShiftFilter.all);
@@ -51,19 +59,17 @@ class _ShiftViewState extends State<ShiftView>
     super.dispose();
   }
 
-  Future<void> _openForm([Shift? shift]) async {
+  Future<void> _openForm([Shift? shift, String type = 'FIXED']) async {
     FocusManager.instance.primaryFocus?.unfocus();
 
     final provider = context.read<ShiftProvider>();
-    provider.initForm(shift);
+    provider.initForm(shift, type);
 
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => ShiftFormScreen(
-          provider: provider,
-          isEdit: shift != null,
-        ),
+        builder: (_) =>
+            ShiftFormScreen(provider: provider, isEdit: shift != null),
       ),
     );
 
@@ -90,78 +96,98 @@ class _ShiftViewState extends State<ShiftView>
       appBar: WorkforceAppBar(title: 'Shifts', showAction: false, onTap: () {}),
       floatingActionButton: _tabController.index != 0
           ? null
-          : FloatingActionButton.extended(
-              backgroundColor: AppColors.appColor,
-              foregroundColor: Colors.white,
-              onPressed: () => _openForm(),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text(
-                'New shift',
-                style: TextStyle(
-                  fontFamily: FontFamily.poppinsSemiBold,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-      body: Column(
+          : Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(15, 12, 15, 0),
-            child: Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: AppColors.textGrey.withValues(alpha: 0.18),
-                ),
-              ),
-              child: Row(
-                children: [_tabPill('Shift', 0), _tabPill('Shift Pattern', 1)],
+          // Direct tap: Fixed shift
+          FloatingActionButton.extended(
+            heroTag: 'newShift',
+            backgroundColor: AppColors.appColor,
+            foregroundColor: Colors.white,
+            onPressed: () => _openForm(),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text(
+              'New shift',
+              style: TextStyle(
+                fontFamily: FontFamily.poppinsSemiBold,
+                fontSize: 14,
               ),
             ),
           ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildShiftTab(provider),
-                const ShiftPatternTab(),
-              ],
+          // Side option: Flexi / Auto
+          PopupMenuButton<String>(
+            tooltip: 'Other shift types',
+            color: Colors.white,
+            onSelected: (type) => _openForm(null, type),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'FLEXI', child: Text('Flexi shift')),
+              PopupMenuItem(value: 'AUTO', child: Text('Auto shift')),
+            ],
+            child: const Material(
+              color: AppColors.appColor,
+              elevation: 6,
+              shape: CircleBorder(),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Icon(
+                  Icons.keyboard_arrow_up_rounded,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _tabPill(String title, int index) {
-    final selected = _tabController.index == index;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          FocusManager.instance.primaryFocus?.unfocus();
-          _tabController.animateTo(index);
-          setState(() {});
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.appColor : Colors.transparent,
-            borderRadius: BorderRadius.circular(25),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            title,
-            style: TextStyle(
-              fontFamily: FontFamily.poppinsSemiBold,
-              fontSize: 13,
-              color: selected ? Colors.white : AppColors.textGrey,
+      body: Column(
+        children: [
+          // Tab bar container
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+            child: Container(
+              height: 52,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: const Color(0xFFE5ECEB), width: 0.8),
+              ),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                indicatorSize: TabBarIndicatorSize.label,
+                indicatorColor: AppColors.appColor,
+                indicatorWeight: 3,
+                indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                dividerColor: Colors.transparent,
+                labelColor: AppColors.appColor,
+                unselectedLabelColor: const Color(0xFF687477),
+                labelStyle: const TextStyle(
+                  fontFamily: FontFamily.poppinsSemiBold,
+                  fontSize: 13,
+                ),
+                unselectedLabelStyle: const TextStyle(
+                  fontFamily: FontFamily.poppinsMedium,
+                  fontSize: 13,
+                ),
+                overlayColor: WidgetStateProperty.all(Colors.transparent),
+                splashFactory: NoSplash.splashFactory,
+                tabs: const [
+                  Tab(text: 'Shift'),
+                  Tab(text: 'Shift Pattern'),
+                ],
+              ),
             ),
           ),
-        ),
+
+          // Tab content
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [_buildShiftTab(provider), const ShiftPatternTab()],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -174,30 +200,18 @@ class _ShiftViewState extends State<ShiftView>
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(15, 15, 15, 10),
-              child: TextField(
+              child: CommonTextField(
                 controller: _searchController,
+                hintText: 'Search shifts or codes',
+                fontSize: 14,
+                borderRadius: 14,
+                textInputAction: TextInputAction.search,
+                prefix: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.textGrey,
+                  size: 21,
+                ),
                 onChanged: provider.search,
-                style: const TextStyle(
-                  fontFamily: FontFamily.poppinsMedium,
-                  fontSize: 14,
-                  color: Color(0xFF1F2A30),
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Search shifts or codes',
-                  hintStyle: const TextStyle(
-                    fontFamily: FontFamily.poppinsRegular,
-                    fontSize: 14,
-                    color: AppColors.textGrey,
-                  ),
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  enabledBorder: _border(
-                    AppColors.textGrey.withValues(alpha: 0.20),
-                  ),
-                  focusedBorder: _border(AppColors.appColor),
-                ),
               ),
             ),
             SingleChildScrollView(
@@ -221,35 +235,42 @@ class _ShiftViewState extends State<ShiftView>
     );
   }
 
-
-
   Widget _chip(ShiftProvider provider, ShiftFilter f) {
     final selected = provider.filter == f;
-    return ChoiceChip(
-      label: Text(f.label),
-      selected: selected,
-      showCheckmark: false,
-      selectedColor: AppColors.appColor,
-      backgroundColor: Colors.white,
-      shape: const StadiumBorder(),
-      side: BorderSide(
-        color: selected
-            ? AppColors.appColor
-            : AppColors.textGrey.withValues(alpha: 0.25),
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeInOut,
+      child: ChoiceChip(
+        label: Text(f.label),
+        selected: selected,
+        showCheckmark: false,
+        backgroundColor: Colors.white,
+        selectedColor: AppColors.appColor,
+        elevation: 0,
+        pressElevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: const VisualDensity(horizontal: -1, vertical: -1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(
+            color: selected ? AppColors.appColor : const Color(0xFFDCE5E4),
+            width: 1,
+          ),
+        ),
+        labelStyle: TextStyle(
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 11.5,
+          color: selected ? Colors.white : const Color(0xFF53616D),
+        ),
+        onSelected: (isSelected) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          provider.setFilter(f);
+        },
       ),
-      labelStyle: TextStyle(
-        fontFamily: FontFamily.poppinsSemiBold,
-        fontSize: 12,
-        color: selected ? Colors.white : const Color(0xFF1F2A30),
-      ),
-      onSelected: (_) => provider.setFilter(f),
     );
   }
-
-  OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide(color: color),
-  );
 
   Widget _buildList(ShiftProvider provider) {
     final items = provider.items;
@@ -301,6 +322,7 @@ class _ShiftViewState extends State<ShiftView>
       ),
     );
   }
+
   // 2. Add this method next to _openForm
   void _openDetail(Shift shift) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -500,6 +522,7 @@ class _PatternList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ShiftPatternProvider>();
+    final TextEditingController searchController = TextEditingController();
     const filters = {
       'All': null,
       'Weekly': 'WEEKLY',
@@ -514,7 +537,13 @@ class _PatternList extends StatelessWidget {
         backgroundColor: AppColors.appColor,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('New pattern'),
+        label: const Text(
+          'New pattern',
+          style: TextStyle(
+            fontFamily: FontFamily.poppinsSemiBold,
+            fontSize: 14,
+          ),
+        ),
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(
@@ -528,69 +557,91 @@ class _PatternList extends StatelessWidget {
       body: Stack(
         children: [
           RefreshIndicator(
+            color: AppColors.appColor,
             onRefresh: provider.load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(15, 15, 15, 90),
               children: [
-                TextFormField(
-                  initialValue: provider.query,
+                // Search bar - same as Shift tab
+                CommonTextField(
+                  controller: searchController,
+                  hintText: 'Search shift patterns',
+                  fontSize: 14,
+                  borderRadius: 14,
+                  textInputAction: TextInputAction.search,
+                  prefix: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.textGrey,
+                    size: 21,
+                  ),
                   onChanged: provider.search,
-                  decoration: InputDecoration(
-                    hintText: 'Search shift patterns',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // Filter pills - same as Shift tab
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final f in filters.entries)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: _patternFilterChip(provider, f.key, f.value),
+                        ),
+                    ],
                   ),
                 ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final f in filters.entries)
-                      ChoiceChip(
-                        label: Text(f.key),
-                        selected: provider.type == f.value,
-                        onSelected: (_) => provider.setType(f.value),
-                      ),
-                  ],
-                ),
+
                 const SizedBox(height: 10),
+
+                // Error / empty state
                 if (provider.error != null) ...[
-                  Text(provider.error!, textAlign: TextAlign.center),
+                  const SizedBox(height: 30),
+                  Text(
+                    provider.error!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: FontFamily.poppinsMedium,
+                      fontSize: 13,
+                      color: AppColors.danger,
+                    ),
+                  ),
                   TextButton(
                     onPressed: provider.load,
-                    child: const Text('Retry'),
-                  ),
-                ] else if (!provider.isLoading && provider.items.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 50),
-                    child: Text(
-                      'No shift patterns found',
-                      textAlign: TextAlign.center,
-                      style: _muted,
+                    child: const Text(
+                      'Retry',
+                      style: TextStyle(
+                        fontFamily: FontFamily.poppinsSemiBold,
+                        color: AppColors.appColor,
+                      ),
                     ),
                   ),
+                ] else if (!provider.isLoading && provider.items.isEmpty) ...[
+                  const SizedBox(height: 60),
+                  const Text(
+                    'No shift patterns found',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: FontFamily.poppinsMedium,
+                      fontSize: 14,
+                      color: AppColors.textGrey,
+                    ),
+                  ),
+                ],
+
+                // Pattern cards
                 for (final p in provider.items)
-                  Card(
-                    color: const Color(0xFFEAF3FB),
-                    child: ListTile(
-                      title: Text(p.name, style: _bold),
-                      subtitle: Text(
-                        '${p.cadence}\n${p.employeeCount} employees · ${p.blockLabel}',
-                        style: _muted,
-                      ),
-                      isThreeLine: true,
-                      trailing: Text(p.typeLabel, style: _muted),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => _PatternDetail(
-                            pattern: p,
-                            shifts: context.read<ShiftProvider>().allShifts,
-                          ),
+                  _ShiftPatternCard(
+                    pattern: p,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ShiftPatternDetailScreen(
+                          pattern: p,
+                          shifts: context.read<ShiftProvider>().allShifts,
+                          provider: provider,
                         ),
                       ),
                     ),
@@ -598,84 +649,187 @@ class _PatternList extends StatelessWidget {
               ],
             ),
           ),
+
           if (provider.isLoading) const AppLoaderOverlay(),
         ],
       ),
     );
   }
+
+  Widget _patternFilterChip(
+    ShiftPatternProvider provider,
+    String label,
+    String? value,
+  ) {
+    final selected = provider.type == value;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeInOut,
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        backgroundColor: Colors.white,
+        selectedColor: AppColors.appColor,
+        elevation: 0,
+        pressElevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: const VisualDensity(horizontal: -1, vertical: -1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(
+            color: selected ? AppColors.appColor : const Color(0xFFDCE5E4),
+            width: 1,
+          ),
+        ),
+        labelStyle: TextStyle(
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 11.5,
+          color: selected ? Colors.white : const Color(0xFF53616D),
+        ),
+        onSelected: (isSelected) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          provider.setType(value);
+        },
+      ),
+    );
+  }
 }
 
-class _PatternDetail extends StatelessWidget {
-  const _PatternDetail({required this.pattern, required this.shifts});
+class _ShiftPatternCard extends StatelessWidget {
+  const _ShiftPatternCard({required this.pattern, required this.onTap});
 
   final ShiftPattern pattern;
-  final List<Shift> shifts;
-
-  String _shift(String? id) {
-    if (id == null) return 'No shift';
-    for (final s in shifts) {
-      if (s.id == id) return '${s.code} · ${s.startTime}–${s.endTime}';
-    }
-    return 'Unknown shift';
-  }
-
-  Widget _row(String label, String value) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Row(
-      children: [
-        Expanded(child: Text(label, style: _muted)),
-        Text(value, style: _bold),
-      ],
-    ),
-  );
-
-  Widget _card(List<Widget> children) => Card(
-    color: Colors.white,
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
-      ),
-    ),
-  );
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.scaffoldBg,
-    appBar: AppBar(title: Text(pattern.name)),
-    body: ListView(
-      padding: const EdgeInsets.all(15),
-      children: [
-        _card([
-          _row('Status', pattern.isActive ? 'Active' : 'Inactive'),
-          _row('Pattern type', pattern.typeLabel),
-          _row('Rotation cadence', pattern.cadence),
-          _row('Configured blocks', pattern.blockLabel),
-          _row('Applicable employees', '${pattern.employeeCount}'),
-          if (pattern.description.isNotEmpty)
-            Text(pattern.description, style: _muted),
-        ]),
-        for (final block in pattern.blocks)
-          _card([
-            Text(
-              '${pattern.changeMode == 'EVERY_N_WEEKS' ? 'Block' : 'Week'} ${block.week}',
-              style: _bold,
+  Widget build(BuildContext context) {
+    final typeColor = switch (pattern.typeLabel.toUpperCase()) {
+      'WEEKLY' => AppColors.appColor,
+      'MONTHLY' => AppColors.appColor,
+      'CUSTOM' => AppColors.appColor,
+      _ => AppColors.appColor,
+    };
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF3FB),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: const Color(0xFFC9DCEC)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(15),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Pattern name and badges
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        pattern.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: FontFamily.poppinsBold,
+                          fontSize: 15,
+                          color: Color(0xFF1F2A30),
+                        ),
+                      ),
+                    ),
+
+                    _patternBadge(pattern.typeLabel, typeColor),
+                  ],
+                ),
+
+                const SizedBox(height: 6),
+
+                // Pattern cadence
+                Text(
+                  pattern.cadence,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: FontFamily.poppinsRegular,
+                    fontSize: 11,
+                    color: Color(0xFF53616D),
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Employee count and configured blocks
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.people_outline_rounded,
+                      size: 14,
+                      color: Color(0xFF53616D),
+                    ),
+
+                    const SizedBox(width: 4),
+
+                    Text(
+                      '${pattern.employeeCount} employees',
+                      style: const TextStyle(
+                        fontFamily: FontFamily.poppinsRegular,
+                        fontSize: 11,
+                        color: Color(0xFF53616D),
+                      ),
+                    ),
+
+                    const Spacer(),
+
+                    Text(
+                      'Blocks: ',
+                      style: const TextStyle(
+                        fontFamily: FontFamily.poppinsRegular,
+                        fontSize: 11,
+                        color: Color(0xFF53616D),
+                      ),
+                    ),
+
+                    Text(
+                      pattern.blockLabel,
+                      style: const TextStyle(
+                        fontFamily: FontFamily.poppinsSemiBold,
+                        fontSize: 11,
+                        color: Color(0xFF34434E),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            for (final d in kWeekDays.entries)
-              _row(d.value, _shift(block.days[d.key])),
-          ]),
-      ],
-    ),
-  );
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _patternBadge(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: FontFamily.poppinsSemiBold,
+          fontSize: 10,
+          color: color,
+        ),
+      ),
+    );
+  }
 }
-const _muted = TextStyle(
-  fontFamily: FontFamily.poppinsRegular,
-  fontSize: 12,
-  color: AppColors.textGrey,
-);
-const _bold = TextStyle(
-  fontFamily: FontFamily.poppinsSemiBold,
-  fontSize: 14,
-  color: Color(0xFF1F2A30),
-);

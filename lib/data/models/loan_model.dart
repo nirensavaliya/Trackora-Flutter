@@ -5,7 +5,7 @@ num? _num(dynamic value) {
 }
 
 String _text(dynamic value) => value?.toString().trim() ?? '';
-
+// for salary screen
 class LoanItem {
   final String id;
   final String title;

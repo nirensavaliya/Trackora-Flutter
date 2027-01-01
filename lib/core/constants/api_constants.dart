@@ -2,12 +2,14 @@ class ApiConstants {
   static const String baseurl = "https://crm.200.97.163.242.sslip.io/api";
 
   static const String login = "/auth/login";
+  static const String myLanguage = '/me/language';
   static const String generateAccessToken = "/auth/generate-access-token";
   static const String dashboard = "/reports/dashboard";
   static const String homeDashboard = "/dashboard";
   static const String registerTenant = "/auth/register-tenant";
   static const String forgetPassword = "/auth/forget-password";
   static const String changePassword = '/auth/change-password';
+  static const String resetPassword = '/auth/reset-password';
   static const String tasks = "/tasks";
   static const String earnings = "/earnings";
   static const String overtime = "/earnings/overtime";
@@ -59,6 +61,7 @@ class ApiConstants {
       "/me/finance/salary-slip/official_salary_slip";
   static const String taxDeclarations = "/me/tax-declarations";
   static const String taxDeclarationProof = "/me/tax-declarations/proof";
+  static const String form16 = "/me/form-16";
   static const String previousEmployment =
       "/me/tax-declarations/previous-employment";
   static const String employeePreviousEmployment =
@@ -97,6 +100,7 @@ class ApiConstants {
   static const String expenseAdvances = "/expenses/advances";
   static String expenseItemById(String id) => "$expenseItems/$id";
   static String expenseAdvanceCancel(String id) => "$expenseAdvances/$id/cancel";
+  static const String expenseApprovalClaims = "/expense-center/approvals/claims";
 
   static const String attendanceCalendar = '/attendance/calendar';
   static const String optionalHolidaysMine = '/holidays/optional/mine';
@@ -115,6 +119,14 @@ class ApiConstants {
   static const String educationDetailList = '/me/education-detail/list';
   static const String pastWorkEmployment = '/me/past-work-employment';
   static const String pastWorkEmploymentList = '/me/past-work-employment/list';
+  static const String insuranceDetails = '/me/insurance-details';
+  static const String insuranceDetailsList = '/me/insurance-details/list';
+  static String insuranceDetailsById(String id) => '$insuranceDetails/$id';
+  static const String organizationDetails = '/me/organization-details';
+  static const String postDetails = '/me/post-details';
+  static const String schemeDetails = '/me/scheme-details';
+  static const String shiftPatternDetails = '/me/shift-pattern-details';
+  static const String payrollTemplates = '$baseurl/payroll/templates';
   static const String familyList = '/me/family-details/list';
   static const String familyDetails = '/me/family-details';
   static const String relativeList = '/me/relative-details/list';
@@ -179,6 +191,7 @@ class ApiConstants {
 
   static String helpdeskCategoryById(String id) => "/helpdesk/categories/$id";
   static String helpdeskTicketById(String id) => '$helpdeskTickets/$id';
+  static const String helpdeskCenterTickets = "/helpdesk-center/tickets";
   static String helpdeskTicketComments(String id) =>
       '$helpdeskTickets/$id/comments';
   static String helpdeskTicketRespond(String id) =>

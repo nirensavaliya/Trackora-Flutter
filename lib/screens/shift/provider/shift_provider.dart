@@ -41,6 +41,20 @@ const kRuleFields = {
 
 String ruleFieldLabel(String field) => kRuleFields[field] ?? field;
 
+class AutoSlot extends TimingRow {
+  String name;
+  TimeOfDay? clockInFrom, clockInTo;
+
+  AutoSlot({
+    this.name = '',
+    this.clockInFrom,
+    this.clockInTo,
+    super.start,
+    super.end,
+    super.breakFrom,
+    super.breakTo,
+  });
+}
 
 class TimingRow {
   TimeOfDay? start, end, breakFrom, breakTo;
@@ -263,6 +277,7 @@ class ShiftProvider extends ChangeNotifier {
 
   TimingRow allDays = TimingRow();
   Map<String, TimingRow> days = {};
+  List<AutoSlot> slots = [];
 
   bool perDay = false;
   bool breakFlexible = false;
@@ -280,7 +295,7 @@ class ShiftProvider extends ChangeNotifier {
   String? _editingId;
 
   /// Call before opening the dialog. A null shift means a new form.
-  void initForm([Shift? shift]) {
+  void initForm([Shift? shift, String type = 'FIXED']) {
     _editingId = shift?.id;
 
     nameController.text = shift?.name ?? '';
@@ -323,7 +338,22 @@ class ShiftProvider extends ChangeNotifier {
 
     totalHoursMethod = shift?.totalHoursMethod ?? kEveryValid;
     colour = shift?.colour ?? '#00665e';
-    shiftType = shift?.shiftType ?? 'FIXED';
+    shiftType = shift?.shiftType ?? type;
+
+    slots = [
+      for (final s in shift?.slots ?? const <Map>[])
+        AutoSlot(
+          name: s['name']?.toString() ?? '',
+          clockInFrom: _parse(s['clockInFrom']?.toString()),
+          clockInTo: _parse(s['clockInTo']?.toString()),
+          start: _parse(s['startTime']?.toString()),
+          end: _parse(s['endTime']?.toString()),
+          breakFrom: _parse(s['breakFrom']?.toString()),
+          breakTo: _parse(s['breakTo']?.toString()),
+        ),
+    ];
+
+    if (shiftType == 'AUTO') perDay = false;
 
     _oldBreakMinutes = shift?.breakMinutes ?? 0;
     isSaving = false;
@@ -372,8 +402,21 @@ class ShiftProvider extends ChangeNotifier {
   };
 
   Map<String, dynamic> _body() {
-    // With per-day timings, the first day fills the top-level fields.
-    final main = perDay ? days.values.first : allDays;
+    final isAuto = shiftType == 'AUTO';
+    final isFlexi = shiftType == 'FLEXI';
+
+    // The first slot / first day fills the top-level timing fields.
+    final TimingRow main = isAuto
+        ? slots.first
+        : perDay
+        ? days.values.first
+        : allDays;
+
+    final Iterable<TimingRow> rows = isAuto
+        ? slots
+        : perDay
+        ? days.values
+        : [allDays];
 
     return {
       'name': nameController.text.trim(),
@@ -381,24 +424,34 @@ class ShiftProvider extends ChangeNotifier {
       'description': descriptionController.text.trim(),
       'shiftType': shiftType,
       ..._timing(main),
-      'isNightShift': (perDay ? days.values : [allDays]).any(
-        (r) => r.overnight,
-      ),
+      'isNightShift': rows.any((r) => r.overnight),
       'breakMinutes': main.breakFrom == null
           ? _oldBreakMinutes
           : main.breakGross,
-      'breakPaid': breakPaid,
-      'breakFlexible': breakFlexible,
-      'graceInMinutes': int.parse(graceInController.text.trim()),
-      'graceOutMinutes': int.parse(graceOutController.text.trim()),
+      'breakPaid': isFlexi ? false : breakPaid,
+      'breakFlexible': isAuto ? false : breakFlexible,
+      'graceInMinutes': isFlexi ? 0 : int.parse(graceInController.text.trim()),
+      'graceOutMinutes': isFlexi
+          ? 0
+          : int.parse(graceOutController.text.trim()),
       'halfDayMinHours': _number(halfDayController.text),
       'fullDayMinHours': _number(fullDayController.text),
       'outPunchWindowHours': _number(outPunchController.text),
-      'dailyGraceBank': dailyGraceBank,
+      'dailyGraceBank': isFlexi ? false : dailyGraceBank,
       'totalHoursMethod': totalHoursMethod,
       'dayTimings': perDay
           ? {for (final e in days.entries) e.key: _timing(e.value)}
           : <String, dynamic>{},
+      if (isAuto)
+        'slots': [
+          for (final s in slots)
+            {
+              'name': s.name.trim(),
+              'clockInFrom': _apiTime(s.clockInFrom!),
+              'clockInTo': _apiTime(s.clockInTo!),
+              ..._timing(s),
+            },
+        ],
       'colour': colour,
       'isDefault': isDefault,
       'isActive': isActive,
@@ -409,7 +462,7 @@ class ShiftProvider extends ChangeNotifier {
     for (final e in (perDay ? days : {'': allDays}).entries) {
       final r = e.value;
       final day = perDay ? '${kWeekDays[e.key]}: ' : '';
-
+      if (shiftType == 'AUTO') return _slotError();
       if (r.start == null || r.end == null) {
         return '${day}Select shift from and to time';
       }
@@ -424,6 +477,32 @@ class ShiftProvider extends ChangeNotifier {
 
       if (r.breakGross >= r.gross) {
         return '${day}Break must be shorter than the shift';
+      }
+    }
+
+    return null;
+  }
+
+  String? _slotError() {
+    if (slots.isEmpty) return 'Add at least one slot';
+
+    for (var i = 0; i < slots.length; i++) {
+      final s = slots[i];
+      final label = 'Slot ${i + 1}: ';
+
+      if (s.name.trim().isEmpty) return '${label}Enter the shift name';
+      if (s.clockInFrom == null || s.clockInTo == null) {
+        return '${label}Select clock in from and to';
+      }
+      if (s.start == null || s.end == null) {
+        return '${label}Select shift from and to';
+      }
+      if (s.gross == 0) return '${label}Shift from and to cannot be same';
+      if ((s.breakFrom == null) != (s.breakTo == null)) {
+        return '${label}Select both break times, or leave both empty';
+      }
+      if (s.breakGross >= s.gross) {
+        return '${label}Break must be shorter than the shift';
       }
     }
 

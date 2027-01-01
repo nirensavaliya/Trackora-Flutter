@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:trackora/core/constants/api_constants.dart';
 import 'package:trackora/core/constants/api_service.dart';
 import 'package:trackora/core/storage/local_storage.dart';
-import 'package:trackora/screens/Employee/Provider/employee_provider.dart';
 import 'package:trackora/data/models/employee_model.dart';
 import 'package:trackora/data/models/bulk_update_model.dart';
+
+import '../../Employee/Provider/employee_provider.dart';
 
 class BulkAssignmentOption {
   final String id;

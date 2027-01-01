@@ -16,9 +16,12 @@ import 'package:trackora/screens/salary/view/declaration_view.dart';
 import 'package:trackora/screens/salary/view/financial_year_dropdown.dart';
 
 import '../../core/widgets/manage_tax_view.dart';
+enum SalaryMode { payDetails, manageTax }
 
 class SalaryScreen extends StatefulWidget {
-  const SalaryScreen({super.key});
+  final SalaryMode mode;
+
+  const SalaryScreen({super.key, this.mode = SalaryMode.payDetails});
 
   @override
   State<SalaryScreen> createState() => _SalaryScreenState();
@@ -106,9 +109,6 @@ class _SalaryScreenState extends State<SalaryScreen> {
     );
   }
 
-  void _missingApi(String action) {
-    _toast('$action API is not available yet', error: true);
-  }
 
   Future<void> _saveBankDetails() async {
     final error = await context.read<SalaryProvider>().saveBankDetails(
@@ -200,17 +200,151 @@ class _SalaryScreenState extends State<SalaryScreen> {
     }
   }
 
+  Future<void> _downloadForm16() async {
+    final provider = context.read<SalaryProvider>();
+    final year = provider.form16Year;
+    final result = await provider.downloadForm16();
+    if (!mounted) return;
+    if (result.error != null || result.bytes == null) {
+      _toast(result.error ?? 'Unable to download Form 16', error: true);
+      return;
+    }
+
+    try {
+      await saveDownloadedFile(
+        fileName: 'form-16-$year.pdf',
+        bytes: result.bytes!,
+      );
+      if (!mounted) return;
+      _toast('Form 16 downloaded');
+    } catch (e) {
+      if (!mounted) return;
+      _toast('Unable to save Form 16', error: true);
+    }
+  }
+
+  // @override
+  // Widget build(BuildContext context) {
+  //   final provider = context.watch<SalaryProvider>();
+  //   _syncBankFields(provider.payment);
+  //
+  //   return DefaultTabController(
+  //     length: 4,
+  //     child: Scaffold(
+  //       backgroundColor: AppColors.scaffoldBg,
+  //       appBar: const WorkforceAppBar(
+  //         title: 'Salary',
+  //         showAction: false,
+  //         onTap: null,
+  //       ),
+  //       body: Stack(
+  //         children: [
+  //           Column(
+  //             children: [
+  //               Container(
+  //                 color: Colors.white,
+  //                 width: double.infinity,
+  //                 child: TabBar(
+  //                   isScrollable: true,
+  //                   tabAlignment: TabAlignment.start,
+  //                   labelColor: AppColors.appColor,
+  //                   unselectedLabelColor: AppColors.muted,
+  //                   indicatorColor: AppColors.appColor,
+  //                   indicatorWeight: 3,
+  //                   labelStyle: _text(13, weight: FontWeight.w800),
+  //                   unselectedLabelStyle: _text(13),
+  //                   tabs: const [
+  //                     Tab(text: 'Bank & Statutory'),
+  //                     Tab(text: 'Pay details'),
+  //                     Tab(text: 'Manage tax'),
+  //                     Tab(text: 'Loans'),
+  //                   ],
+  //                 ),
+  //               ),
+  //               if (provider.errorMessage != null)
+  //                 Padding(
+  //                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+  //                   child: Text(
+  //                     provider.errorMessage!,
+  //                     style: _text(13, color: AppColors.danger),
+  //                   ),
+  //                 ),
+  //               Expanded(
+  //                 child: TabBarView(
+  //                   children: [
+  //                     _tabList(provider, [
+  //                       _bankCard(provider),
+  //                       _statutoryCard(provider),
+  //                     ]),
+  //                     _tabList(provider, [
+  //                       _payToggle(),
+  //                       if (_payView == 0)
+  //                         ..._overview(provider.revisions)
+  //                       else
+  //                         _slipsCard(provider),
+  //                     ]),
+  //                     _tabList(provider, [
+  //                       _taxChips(),
+  //                       if (_taxView == 0)
+  //                         TaxComputationView(
+  //                           data: provider.computation,
+  //                           regime: provider.computationRegime,
+  //                           loading: provider.isComputationLoading,
+  //                           error: provider.computationError,
+  //                           onRegimeChanged: provider.changeComputationRegime,
+  //                         )
+  //                       else if (_taxView == 1)
+  //                         _previousEmployment(provider)
+  //                       else if (_taxView == 2)
+  //                           DeclarationsView(
+  //                             provider: provider,
+  //                             onRegimeChanged: _changeRegime,
+  //                             footer: _taxCard(provider),
+  //                           )
+  //                         else
+  //                           _form16Card(),
+  //                     ]),
+  //                     _tabList(provider, [
+  //                       if (provider.loans.isEmpty)
+  //                         _card(
+  //                           title: 'Loans',
+  //                           child: _empty(
+  //                             provider.loanError ?? 'No loans found',
+  //                           ),
+  //                         )
+  //                       else
+  //                         for (final loan in provider.loans) _loanCard(loan),
+  //                     ]),
+  //                   ],
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //           if (provider.isLoading ||
+  //               provider.downloadingMonth != null ||
+  //               provider.isPrevLoading ||
+  //               provider.isDeclarationLoading ||
+  //               provider.isReviewLoading)
+  //             const AppLoaderOverlay(),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<SalaryProvider>();
     _syncBankFields(provider.payment);
 
+    final isPay = widget.mode == SalaryMode.payDetails;
+
     return DefaultTabController(
-      length: 4,
+      length: isPay ? 2 : 1,
       child: Scaffold(
         backgroundColor: AppColors.scaffoldBg,
-        appBar: const WorkforceAppBar(
-          title: 'Salary',
+        appBar: WorkforceAppBar(
+          title: isPay ? 'Salary' : 'Tax & Declaration',
           showAction: false,
           onTap: null,
         ),
@@ -219,8 +353,8 @@ class _SalaryScreenState extends State<SalaryScreen> {
             Column(
               children: [
                 Container(
-                  color: Colors.white,
                   width: double.infinity,
+                  color: Colors.white,
                   child: TabBar(
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
@@ -230,12 +364,12 @@ class _SalaryScreenState extends State<SalaryScreen> {
                     indicatorWeight: 3,
                     labelStyle: _text(13, weight: FontWeight.w800),
                     unselectedLabelStyle: _text(13),
-                    tabs: const [
+                    tabs: isPay
+                        ? const [
                       Tab(text: 'Bank & Statutory'),
                       Tab(text: 'Pay details'),
-                      Tab(text: 'Manage tax'),
-                      Tab(text: 'Loans'),
-                    ],
+                    ]
+                        : const [Tab(text: 'Manage tax')],
                   ),
                 ),
                 if (provider.errorMessage != null)
@@ -248,51 +382,15 @@ class _SalaryScreenState extends State<SalaryScreen> {
                   ),
                 Expanded(
                   child: TabBarView(
-                    children: [
+                    children: isPay
+                        ? [
                       _tabList(provider, [
                         _bankCard(provider),
                         _statutoryCard(provider),
                       ]),
-                      _tabList(provider, [
-                        _payToggle(),
-                        if (_payView == 0)
-                          ..._overview(provider.revisions)
-                        else
-                          _slipsCard(provider),
-                      ]),
-                      _tabList(provider, [
-                        _taxChips(),
-                        if (_taxView == 0)
-                          TaxComputationView(
-                            data: provider.computation,
-                            regime: provider.computationRegime,
-                            loading: provider.isComputationLoading,
-                            error: provider.computationError,
-                            onRegimeChanged: provider.changeComputationRegime,
-                          )
-                        else if (_taxView == 1)
-                          _previousEmployment(provider)
-                        else if (_taxView == 2)
-                            DeclarationsView(
-                              provider: provider,
-                              onRegimeChanged: _changeRegime,
-                              footer: _taxCard(provider),
-                            )
-                          else
-                            _form16Card(),
-                      ]),
-                      _tabList(provider, [
-                        if (provider.loans.isEmpty)
-                          _card(
-                            title: 'Loans',
-                            child: _empty(
-                              provider.loanError ?? 'No loans found',
-                            ),
-                          )
-                        else
-                          for (final loan in provider.loans) _loanCard(loan),
-                      ]),
-                    ],
+                      _tabList(provider, _payChildren(provider)),
+                    ]
+                        : [_tabList(provider, _taxChildren(provider))],
                   ),
                 ),
               ],
@@ -308,6 +406,40 @@ class _SalaryScreenState extends State<SalaryScreen> {
       ),
     );
   }
+
+  List<Widget> _payChildren(SalaryProvider provider) => [
+    _payToggle(),
+    if (_payView == 0)
+      ..._overview(provider.revisions)
+    else if (_payView == 1)
+      _slipsCard(provider)
+    else
+      SalaryTemplatesView(provider: provider),
+  ];
+
+
+
+  List<Widget> _taxChildren(SalaryProvider provider) => [
+    _taxChips(),
+    if (_taxView == 0)
+      TaxComputationView(
+        data: provider.computation,
+        regime: provider.computationRegime,
+        loading: provider.isComputationLoading,
+        error: provider.computationError,
+        onRegimeChanged: provider.changeComputationRegime,
+      )
+    else if (_taxView == 1)
+      _previousEmployment(provider)
+    else if (_taxView == 2)
+        DeclarationsView(
+          provider: provider,
+          onRegimeChanged: _changeRegime,
+          footer: _taxCard(provider),
+        )
+      else
+        _form16Card(provider),
+  ];
 
   Widget _tabList(SalaryProvider provider, List<Widget> children) {
     return RefreshIndicator(
@@ -480,15 +612,16 @@ class _SalaryScreenState extends State<SalaryScreen> {
     }
     return _card(
       title: 'Bank details',
-      action: _outlineButton(
-        label: _editingBank ? 'Cancel' : 'Edit',
-        onPressed: provider.isSavingBank
-            ? null
-            : () => setState(() {
-          _editingBank = !_editingBank;
-          _syncedPaymentKey = '';
-        }),
-      ),
+      // For Edit
+      // action: _outlineButton(
+      //   label: _editingBank ? 'Cancel' : 'Edit',
+      //   onPressed: provider.isSavingBank
+      //       ? null
+      //       : () => setState(() {
+      //     _editingBank = !_editingBank;
+      //     _syncedPaymentKey = '';
+      //   }),
+      // ),
       child: _editingBank ? _bankForm(provider) : _bankView(payment),
     );
   }
@@ -896,11 +1029,14 @@ class _SalaryScreenState extends State<SalaryScreen> {
       );
     }
 
-    return Row(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
         chip('Salary overview', 0),
-        const SizedBox(width: 8),
         chip('Pay slips', 1),
+        if (context.read<SalaryProvider>().isManager)
+          chip('Salary structure', 2),
       ],
     );
   }
@@ -1243,7 +1379,7 @@ class _SalaryScreenState extends State<SalaryScreen> {
     );
   }
 
-  Widget _form16Card() {
+  Widget _form16Card(SalaryProvider provider) {
     return _card(
       title: 'Form 16',
       child: Column(
@@ -1254,9 +1390,18 @@ class _SalaryScreenState extends State<SalaryScreen> {
             style: _text(12, color: AppColors.muted),
           ),
           const SizedBox(height: 14),
+          FinancialYearDropdown(
+            value: provider.form16Year,
+            onChanged: provider.isDownloadingForm16
+                ? null
+                : provider.changeForm16Year,
+          ),
+          const SizedBox(height: 12),
           _primaryButton(
-            label: 'Download Form 16',
-            onPressed: () => _missingApi('Download Form 16'),
+            label: provider.isDownloadingForm16
+                ? 'Downloading...'
+                : 'Download Form 16',
+            onPressed: provider.isDownloadingForm16 ? null : _downloadForm16,
           ),
         ],
       ),
@@ -1319,6 +1464,119 @@ class _SalaryScreenState extends State<SalaryScreen> {
           color: AppColors.appColor,
         ),
       ),
+    );
+  }
+}
+
+
+
+// ---------------- View ----------------
+
+class SalaryTemplatesView extends StatelessWidget {
+  const SalaryTemplatesView({super.key, required this.provider});
+
+  final SalaryProvider provider;
+
+  TextStyle _text(
+      double size, {
+        FontWeight weight = FontWeight.w500,
+        Color color = AppColors.title,
+      }) => TextStyle(
+    fontFamily: FontFamily.interFor(weight),
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
+
+  String _dash(String v) => v.isEmpty ? '—' : v;
+
+  String _dateTime(DateTime? d) {
+    if (d == null) return '—';
+    String two(int n) => n.toString().padLeft(2, '0');
+    final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    return '${two(d.day)}-${two(d.month)}-${d.year} • '
+        '${two(hour)}:${two(d.minute)} ${d.hour < 12 ? 'AM' : 'PM'}';
+  }
+
+  Widget _row(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 5,
+          child: Text(label, style: _text(13, color: AppColors.muted)),
+        ),
+        Expanded(
+          flex: 6,
+          child: Text(value, style: _text(13, weight: FontWeight.w700)),
+        ),
+      ],
+    ),
+  );
+
+  Widget _box(Widget child) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: child,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (provider.isTemplatesLoading) {
+      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    }
+    if (provider.templatesError != null) {
+      return _box(Text(provider.templatesError!, style: _text(13)));
+    }
+    if (provider.templates.isEmpty) {
+      return _box(Text('No salary structures found', style: _text(13)));
+    }
+
+    return Column(
+      children: [
+        for (final t in provider.templates)
+          _box(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        t.name,
+                        style: _text(16, weight: FontWeight.w800),
+                      ),
+                    ),
+                    if (t.isDefault)
+                      Text(
+                        'Default',
+                        style: _text(
+                          11,
+                          weight: FontWeight.w800,
+                          color: AppColors.appColor,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _row('Structure type', _dash(t.structureType)),
+                _row('Structure by', _dash(t.structureBy)),
+                _row('Description', _dash(t.description)),
+                _row('Action by', _dash(t.actionBy)),
+                _row('Action at', _dateTime(t.updatedAt)),
+                // const Divider(height: 20, color: AppColors.border),
+                // for (final line in t.lines) _row(line.name, line.rule),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
